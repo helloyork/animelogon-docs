@@ -13,7 +13,7 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
 import { type Locale, i18n } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
-import { docsRoute } from '@/lib/shared';
+import { docsRoute, pageSourceUrl } from '@/lib/shared';
 import { getPageMarkdownUrl, isWrittenIn, source } from '@/lib/source';
 import { siteText } from '@/lib/site-text';
 
@@ -37,8 +37,10 @@ export default async function Page(props: DocsPageProps) {
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row items-center gap-2 border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover markdownUrl={markdownUrl} />
+        <MarkdownCopyButton markdownUrl={markdownUrl}>{siteText[locale].copyMarkdown}</MarkdownCopyButton>
+        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={`${pageSourceUrl}/${page.path}`}>
+          {siteText[locale].open}
+        </ViewOptionsPopover>
       </div>
       <DocsBody>
         {untranslated ? <Callout type="info">{siteText[locale].untranslated}</Callout> : null}

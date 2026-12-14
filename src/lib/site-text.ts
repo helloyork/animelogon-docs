@@ -15,6 +15,8 @@ const zh = {
   create: '创作指南',
   download: '下载',
   themeLibrary: 'AnimeLogon 的主题库',
+  copyMarkdown: '复制 Markdown',
+  open: '打开方式',
   untranslated: '这一页还没有英文版，下面是中文原文。',
 
   themes: '主题',
@@ -71,6 +73,8 @@ const en: typeof zh = {
   create: 'Creator guide',
   download: 'Download',
   themeLibrary: 'The AnimeLogon theme library',
+  copyMarkdown: 'Copy Markdown',
+  open: 'Open in',
   untranslated: 'This page has not been translated into English yet. The Chinese original is shown below.',
 
   themes: 'Themes',

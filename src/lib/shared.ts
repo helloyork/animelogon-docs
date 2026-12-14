@@ -6,6 +6,9 @@ export const siteUrl = 'https://animelogon.com';
 /** The product's source repository, linked from the nav. */
 export const productRepoUrl = 'https://github.com/helloyork/AnimeLogon';
 
+/** A page's source in this site's own repository, followed by its path under `content/docs`. */
+export const pageSourceUrl = 'https://github.com/helloyork/animelogon-docs/blob/main/content/docs';
+
 /** Where the releases are mirrored, for readers who cannot reach GitHub. */
 export const mirrorUrl = 'https://gitcode.com/nominaawa/AnimeLogon/releases';
 
