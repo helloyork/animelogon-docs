@@ -58,11 +58,25 @@ const zh = {
   plugins: '插件开发',
 
   requirements: 'x64：Windows 10 或 Windows 11。ARM64：Windows 11。',
-  downloads: 'GitHub 下载',
   mirror: 'GitCode 镜像',
   changelog: '更新日志',
   license: 'MPL 2.0 许可证',
   security: '安全政策',
+
+  downloadPage: {
+    title: '让锁屏动起来',
+    description: '下载 AnimeLogon 安装程序，适用于 Windows 10 和 Windows 11。',
+    button: '下载 AnimeLogon',
+    source: '下载源',
+    requirements: '系统要求',
+    processor: '处理器',
+    system: '系统',
+    windows10and11: 'Windows 10、Windows 11',
+    unsigned: '安装程序没有代码签名',
+    unsignedBody: 'Windows 显示「Windows 已保护你的电脑」时，请选择「更多信息」›「仍要运行」。',
+    installGuide: '安装指南',
+    allReleases: '全部版本',
+  },
 };
 
 const en: typeof zh = {
@@ -119,11 +133,25 @@ const en: typeof zh = {
   plugins: 'Plug-in development',
 
   requirements: 'x64: Windows 10 or Windows 11. ARM64: Windows 11.',
-  downloads: 'GitHub releases',
   mirror: 'GitCode mirror',
   changelog: 'Changelog',
   license: 'MPL 2.0 license',
   security: 'Security policy',
+
+  downloadPage: {
+    title: 'A lock screen that moves',
+    description: 'Download the AnimeLogon setup program for Windows 10 and Windows 11.',
+    button: 'Download AnimeLogon',
+    source: 'Download from',
+    requirements: 'System requirements',
+    processor: 'Processor',
+    system: 'System',
+    windows10and11: 'Windows 10, Windows 11',
+    unsigned: 'The setup program is not code signed',
+    unsignedBody: 'When Windows shows “Windows protected your PC”, select More info › Run anyway.',
+    installGuide: 'Installation guide',
+    allReleases: 'All releases',
+  },
 };
 
 export const siteText: Record<Locale, typeof zh> = { zh, en };

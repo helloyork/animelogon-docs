@@ -1,5 +1,5 @@
-import type { Locale } from '@/lib/i18n';
-import { mirrorUrl, productRepoUrl } from '@/lib/shared';
+import { type Locale, localizedPath } from '@/lib/i18n';
+import { changelogUrl, downloadRoute, productRepoUrl } from '@/lib/shared';
 import { siteText } from '@/lib/site-text';
 import s from './home.module.css';
 
@@ -8,9 +8,8 @@ export function Footer({ locale }: { locale: Locale }) {
   const text = siteText[locale];
   const file = (name: string) => `${productRepoUrl}/blob/master/${name}`;
   const links = [
-    [text.downloads, `${productRepoUrl}/releases`],
-    [text.mirror, mirrorUrl],
-    [text.changelog, file(locale === 'zh' ? 'CHANGELOG.zh-CN.md' : 'CHANGELOG.md')],
+    [text.download, localizedPath(downloadRoute, locale)],
+    [text.changelog, changelogUrl[locale]],
     [text.license, file('LICENSE')],
     [text.security, file('SECURITY.md')],
   ];

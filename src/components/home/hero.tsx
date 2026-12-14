@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { LockScreens } from '@/components/home/lock-screens';
 import { type Locale, localizedPath } from '@/lib/i18n';
-import { appName, guideRoute, productRepoUrl } from '@/lib/shared';
+import { appName, downloadRoute, guideRoute } from '@/lib/shared';
 import { siteText } from '@/lib/site-text';
 import s from './home.module.css';
 
@@ -27,9 +27,9 @@ export function Hero({ locale }: { locale: Locale }) {
           {text.description}
         </p>
         <div style={after(0.45)} className={`${s.enter} ${s.buttons}`}>
-          <a href={`${productRepoUrl}/releases/latest`} className={`${s.button} ${s.primary}`}>
+          <Link href={localizedPath(downloadRoute, locale)} className={`${s.button} ${s.primary}`}>
             {text.download}
-          </a>
+          </Link>
           <Link href={localizedPath(guideRoute, locale)} className={`${s.button} ${s.secondary}`}>
             {text.guide}
           </Link>

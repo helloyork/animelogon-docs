@@ -12,11 +12,19 @@ export const pageSourceUrl = 'https://github.com/helloyork/animelogon-docs/blob/
 /** Where the releases are mirrored, for readers who cannot reach GitHub. */
 export const mirrorUrl = 'https://gitcode.com/nominaawa/AnimeLogon/releases';
 
+/** What changed in each version, in the reader's language. */
+export const changelogUrl = {
+  zh: `${productRepoUrl}/blob/master/CHANGELOG.zh-CN.md`,
+  en: `${productRepoUrl}/blob/master/CHANGELOG.md`,
+};
+
 /** Public URL for the favicon (see `public/animelogon.ico`). */
 export const siteIconPath = '/animelogon.ico';
 
 /** The brand mark drawn in the nav and on the home page. */
 export const siteLogoPath = '/static/img/animelogon.svg';
+
+export const downloadRoute = '/download';
 
 export const docsRoute = '/docs';
 

@@ -1,0 +1,350 @@
+/* The download page: what there is to download on the left, and on the right a tilted wall of lock
+ * screens (wall.tsx) that reaches the edge of the window. It stands in the homepage's layout, whose
+ * colours and links (home.module.css) it uses. */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* Under the header, which is 56 px high. */
+  margin-top: -56px;
+  padding-top: 56px;
+  overflow: clip;
+  background: linear-gradient(to bottom, #0b0a22, var(--night) 720px);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1344px;
+  margin: auto;
+  padding: clamp(48px, 9vh, 104px) 32px clamp(56px, 9vh, 104px);
+}
+
+.content > * {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 4.4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.version {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: -24px 0 0;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.version a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.2s;
+}
+
+.version a:hover {
+  color: var(--ink);
+}
+
+/* ---------- The button and the source ---------- */
+
+.button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: 14px;
+  background: #fff;
+  color: #100d24;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  transition: background-color 0.2s;
+}
+
+.button:hover {
+  background: #e4e0f3;
+}
+
+.button svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.button small {
+  display: block;
+  color: rgb(16 13 36 / 0.68);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+}
+
+/* Out of its place above the fieldset, to stand on the line of the choices. */
+.sources legend {
+  float: left;
+  padding: 0;
+  color: var(--soft);
+}
+
+.sources > div {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.sources label {
+  padding: 6px 14px;
+  border-radius: 7px;
+  color: var(--soft);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+
+.sources label:hover {
+  color: var(--ink);
+}
+
+.sources label:has(:checked) {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+}
+
+.sources label:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.sources input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Requirements, and what Windows says ---------- */
+
+.heading {
+  margin: 0 0 12px;
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.table th,
+.table td {
+  width: 50%;
+  padding: 10px 18px;
+  text-align: left;
+}
+
+.table th {
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.table td {
+  border-top: 1px solid var(--line);
+}
+
+.table td:first-child {
+  font-weight: 500;
+}
+
+.notice {
+  display: flex;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid rgb(245 190 90 / 0.28);
+  border-radius: 12px;
+  background: rgb(245 190 90 / 0.07);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.notice svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: #f5be5a;
+}
+
+.notice h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.notice p {
+  margin: 4px 0 0;
+  color: var(--soft);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+/* ---------- The wall ---------- */
+
+.wall {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: calc(100% - max(32px, (100% - 1280px) / 2) - 30rem - 24px);
+}
+
+/* It fades towards the text on its left, and under the header. */
+.view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, rgb(0 0 0 / 0.5) 16%, #000 42%), linear-gradient(to bottom, transparent, #000 220px);
+  mask-composite: intersect;
+}
+
+.columns {
+  position: absolute;
+  /* Larger than the wall, so that the corners the tilt opens lie outside it. */
+  inset: -12% -22% -12% -10%;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  rotate: 12deg;
+}
+
+.column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: max(40%, 300px);
+  /* Its own height and not the wall's: the distance below is measured in it. */
+  height: fit-content;
+  animation: drift var(--seconds) linear infinite var(--direction);
+  will-change: transform;
+}
+
+.wall[data-paused='true'] .column {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(calc(-100% / var(--copies)));
+  }
+}
+
+.column video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 22px;
+  border-radius: 12px;
+  background: #14122a;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.wall .pause {
+  top: auto;
+  right: 28px;
+  bottom: 28px;
+  background: rgb(7 6 14 / 0.6);
+  translate: none;
+}
+
+/* ---------- Narrow screens: the wall is below the text ---------- */
+
+@media (max-width: 1023px) {
+  .content {
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  .content > * {
+    max-width: 36rem;
+  }
+
+  .wall {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 26rem;
+  }
+
+  .view {
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
+}
+
+@media (max-width: 767px) {
+  .content {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sources {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sources label {
+    flex: 1;
+    text-align: center;
+  }
+}

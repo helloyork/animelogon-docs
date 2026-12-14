@@ -36,6 +36,13 @@ commercially, without asking. They were cropped and scaled.
 | [Aurora in the Swedish Lapland sky](https://commons.wikimedia.org/wiki/File:Aurora_in_the_Swedish_Lapland_sky.jpg) | CangemiY | the Editor's pages |
 | [SnowyTreeTops@SunnyMist2014](https://commons.wikimedia.org/wiki/File:SnowyTreeTops@SunnyMist2014.jpg) | Gabriel Santiago | the Editor's pages |
 
+## On the download page
+
+The lock screens of the download page (`public/static/img/download`) are made of the footage and photographs of
+this file: the four lock screens of the homepage, the three results of the tutorials, the Editor's three examples,
+"Hakkoda Mountains, Part II- Foothills - Hakkoda6929" (`wall-autumn`) and "MountainsWithStars" (`wall-milky`). The
+photographs were set in motion by AnimeLogon's scene renderer.
+
 ## In the Editor's pages
 
 The screenshots in `public/static/img/docs/editor` show the Editor's own examples, whose photographs are

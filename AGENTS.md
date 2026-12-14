@@ -133,6 +133,13 @@ In Chinese, 「此」「该」「所选」 rather than 「它」「这个」, an
 - The code examples on these pages are under the [MIT License](LICENSE-MIT), the rest of the repository under the
   [MPL 2.0](LICENSE). Do not add code or text under a licence that does not allow this.
 
+## The download page
+
+- `src/app/[lang]/(home)/download`, `src/components/download`. The version, its date and its size are read from
+  AnimeLogon's latest release on GitHub (`src/lib/release.ts`) and need no change here for a release.
+- Its wall of lock screens is in `public/static/img/download`: three files each, as on the home page, 854 pixels
+  wide. The rules for what the home page shows hold here too.
+
 ## The home page
 
 - The words are in `src/lib/site-text.ts`, the parts in `src/components/home`, the pictures in

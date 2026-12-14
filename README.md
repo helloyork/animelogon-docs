@@ -47,7 +47,7 @@ Then open http://localhost:3000.
 | `public/static/img` | Images and films the pages use |
 | `public/static/files` | Files the tutorials offer to download |
 | [PHOTOS.md](PHOTOS.md) | Who took the photographs and films, and their licenses |
-| `src/app/[lang]` | The home page and the docs layout, per language |
+| `src/app/[lang]` | The home page, the download page and the docs layout, per language |
 | `src/app/api/search` | The search index, with a tokenizer for Chinese |
 | `src/app/llms*` | Each page as Markdown, for "copy as Markdown" and LLM readers |
 | `src/lib/i18n.ts` | Languages, and which one is the default |
