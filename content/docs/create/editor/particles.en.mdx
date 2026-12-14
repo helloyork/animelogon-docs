@@ -1,0 +1,117 @@
+---
+title: Particles
+description: Add falling or floating content such as snow, rain, petals and starlight.
+---
+
+A particle layer continuously produces many small shapes, used to show snow, rain, petals and points of light. A particle layer can be stacked between other layers, and can lie above or below components.
+
+![The properties of the particle layer “Falling snow”](/static/img/docs/editor/particles-window.en.webp)
+
+## Add particles [#add]
+
+Click **+** at the top of the layer list, then select a style under **Falling and floating**. The **Particles** group of the effect browser offers the same.
+
+| Style | Description |
+|---|---|
+| Petals | Petals that fall and rotate. |
+| Snow | Snowflakes that fall slowly. |
+| Rain | Raindrops that fall fast, elongated along the direction of motion. |
+| Fireflies | Points of light that move slowly and vary in brightness. |
+| Stars | Points of light that stay in place and vary in brightness. |
+| Light dust | Fine points of light that float slowly. |
+
+A new particle layer is placed below the topmost picture layer, so that particles do not cover the figure. When there is only the background, the particle layer is placed above the background. Drag an item in the layer list to change the stacking order.
+
+A particle layer fills the picture by default. After **Make movable** is selected, its position and size can be adjusted.
+
+When **Style** is changed, the particle parameters return to the defaults of the new style, and the pictures that were added are removed.
+
+## Parameters [#adjust]
+
+| Parameter | Description |
+|---|---|
+| Amount | The number of particles born each second. |
+| Size | The size of the nearest particles. |
+| Speed | The speed at which particles move when they are born. |
+| Wind | Moves particles horizontally. Above 0 they move right, and below 0 they move left. |
+| Color | The color of the particles. It also applies to particle pictures. |
+
+**Size**, **Speed** and **Wind** are in pixels of the picture and do not depend on the resolution of the display.
+
+Parameters under **Motion**:
+
+| Parameter | Description |
+|---|---|
+| Direction, Spread | The direction in which particles move when they are born, and the range over which the directions of the particles are spread. 0° is to the right and 90° is downward. |
+| Gravity | Downward acceleration. Below 0 it is upward. |
+| Drag | How fast a particle's own speed fades. |
+| Drift | How far particles drift from side to side. |
+| Spin | The angle rotated each second. |
+| Lifetime | The time from a particle's birth to its end. |
+| Fade | The share of its life a particle fades in over, and out over. |
+| Twinkle | How much the brightness varies. |
+| Streak | Elongates the particle along the direction of motion. Suited to raindrops. |
+
+**Turbulence and vortex** changes the path of particles. **Turbulence** makes neighboring particles drift in similar directions, like dust in an air current. **Vortex** makes particles rotate around **Vortex center**.
+
+## Born at [#born]
+
+**Born at** under **Motion** sets where particles appear:
+
+| Option | Position |
+|---|---|
+| Top, Bottom, Left, Right | Outside the corresponding edge of the layer. |
+| Center | The center point of the layer. |
+| Middle line | The horizontal middle line of the layer. |
+| Whole layer | A random position inside the layer. |
+| Painted area | The area painted under **Birth area**, for example the crown of a tree. |
+
+**Birth area** limits only where particles are born. After being born, particles can move out of the area. To limit where particles are shown, use the **Mask** of the layer.
+
+## Variety and distance [#variation]
+
+The following parameters are given as ranges, and each particle takes a random value within the range:
+
+| Parameter | What is random |
+|---|---|
+| Size variety, Speed variety, Spin variety | A multiple of the corresponding parameter. With a range of 50%–150%, the size of a particle is between half and one and a half times **Size**. |
+| Opacity variety | A proportion of the opacity. |
+| Starting angle | The angle of the particle when it is born. |
+
+**Distance** distributes particles from near to far. The farther away, the smaller, more transparent and slower the particles are; a particle at 100% is a quarter of the size of the nearest.
+
+**Focus** sets the distance that stays sharp, and **Blur** sets how blurred the other distances are. For example, with **Distance** at 0%–90%, **Focus** at 80% and **Blur** at 80%, near particles are large and blurred, and far particles are small and sharp.
+
+## Over lifetime [#life]
+
+**Over lifetime** uses curves to set how particles change from birth to end. After **Size over lifetime**, **Opacity over lifetime** or **Color over lifetime** is enabled, the corresponding curve is shown.
+
+<img src="/static/img/docs/editor/particles-life.en.webp" alt="The curve of Opacity over lifetime, in which particles appear gradually and then fade gradually" width="299" height="486" />
+
+The horizontal axis is the elapsed share of the lifetime, in percent. The vertical axis is a multiple, and at 1 the original size or opacity is kept. Double-click the curve to add a keyframe, and drag a keyframe to change its time and value. Each curve has at most 32 keyframes.
+
+When a curve is enabled, it replaces the corresponding **Final size**, **Final opacity** or **Final color** under **Motion**.
+
+## Use pictures [#pictures]
+
+By default, particles are shown as soft dots. Under **Pictures**, click **Add picture…** to use your own pictures, such as leaves. Pictures with a transparent background are recommended.
+
+Up to 8 pictures can be added, and each particle uses one of them at random. When the long side of a picture exceeds 256 pixels, it is reduced to 256 pixels automatically. To keep the original colors of a picture, set **Color** to white.
+
+## Performance and limits [#limits]
+
+- Each project has at most 8 particle layers.
+- The number of particles shown at the same time is about **Amount** times **Lifetime**, and does not exceed **Maximum** under **Advanced**. **Maximum** of all particle layers together does not exceed 20000.
+- Large particles that overlap take longer to draw. Lowering **Amount**, **Size** or **Lifetime** improves performance.
+
+Users can reduce the number of particles in all themes under **Settings › Performance › Particle density**.
+
+## Troubleshooting [#troubleshooting]
+
+### Particles disappear before they reach the bottom of the picture [#too-short]
+
+The lifetime of the particles is too short. Raise **Lifetime** under **Motion**, or raise **Speed**.
+
+### The number of particles does not increase after **Amount** is raised [#at-most]
+
+The number of particles shown at the same time has reached **Maximum**. Raise that value under **Advanced**.

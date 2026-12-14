@@ -1,0 +1,73 @@
+---
+title: Component overview
+description: Write clocks, task lists, weather and more for the lock screen with component.alc.
+---
+
+Components are what sits over a theme's wallpaper: a clock, the date, the battery, the music playing, tasks, the weather. This section describes the component format (format 2) and how to write, debug and publish components.
+
+AnimeLogon's built-in components use nothing but the public format this section describes, and make good starting points: `parser builtin` lists them all, and `parser builtin clock` prints the clock's `component.alc` (`--lang en` with its words in English alone). Their source files are in the `common/components/` folder of the AnimeLogon repository.
+
+<Callout>
+Components in AnimeLogon 1.0's format (`component.xml`) can still be imported and used. Write new components in format 2, as described here.
+</Callout>
+
+## A component's files [#folder]
+
+A component is a folder:
+
+```text
+my-component/
+  component.alc    the component: settings, data declarations, scripts and markup
+  assets/          images, Lottie animations and sounds
+  lib/             Lua modules the scripts load with require
+  *.alc            other .alc files component.alc imports
+```
+
+- `assets/` holds images (`.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.svg`), Lottie animations (`.json`) and sounds (`.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.wma`).
+- Import the folder itself (pick its `component.alc`), or pack it into an `.alcomp` file to share.
+- AnimeLogon reads everything when the component is imported: images are decoded into bitmaps and sounds into audio samples. The lock screen itself never decodes a file.
+
+## The format's rules [#rules]
+
+The lock screen is a sensitive and important part of the system. Everything done on it must be true to its intent, and the intent must be the person's, not the program's. The component format is designed so that a component states its intent plainly, and that is why it has the limits it has. Four rules follow:
+
+1. **What a component can do is what it declares.** A capability that is not declared does not exist.
+2. **A literal is only a value.** A piece of text is never used as the name of a function, an action or a variable.
+3. **The names AnimeLogon provides are reserved.** The list of reserved names is fixed by the version in `<meta format>`; every other name is the author's.
+4. **Anything not allowed is an error on its line.** Nothing is silently ignored.
+
+## What component.alc holds [#parts]
+
+`component.alc` starts with `<meta>`, followed by the declarations below in any order, and then the markup.
+
+| Element | What it does | See |
+|---|---|---|
+| `<meta>` | The format version, name, author, category and more; always first | [The file](./file.mdx) |
+| `<settings>` | What each placement can adjust in the theme editor | [Settings](./settings.mdx) |
+| `<feed>` | Data the person fills in on the Component data page | [Data](./data.mdx) |
+| `<store>` | Data the component keeps for itself | [Data](./data.mdx) |
+| `<var>` | Variables of each placement | [Data](./data.mdx) |
+| `<permissions>` | Network addresses, keys, system volume and brightness, media control and private data | [Permissions and the install confirmation](./permissions.mdx) |
+| `<fetch>` | Data fetched from the network on a schedule, without a script | [Network and fetching](./network.mdx) |
+| `<namespace>` | Actions other programs may call and events sent to them | [Talking to other programs](./namespace.mdx) |
+| `<signal>` | Notices the background script sends the interface script | [The interface script](./frontend.mdx) |
+| `<script lang="lua" context="service">` | The background script | [The background script](./backend.mdx) |
+| `<script lang="lua">` | The interface script | [The interface script](./frontend.mdx) |
+| `<import file="…"/>` | Another `.alc` file, read in its place | [The file](./file.mdx#import) |
+| Panels (`<div>`s) and `<style>` | The markup and its styles: what the component shows on the lock screen | [Markup and styles](./markup.mdx) |
+
+Most components need only `<meta>`, `<settings>` and markup. Add `<feed>` when the person should fill in data, and scripts with the declarations they need when the component changes data on the lock screen, reaches the network or works with other programs.
+
+## What you need [#what-you-need]
+
+- **AnimeLogon.** Its app can import and preview components in a sandbox without touching the themes in use; see [Developing and debugging](./tools.mdx#sandbox).
+- **A text editor.** `component.alc` is a UTF-8 text file.
+- **The development tools (optional).** `parser`, installed with AnimeLogon from 1.1 on, checks and packs components, and with `parser dev` runs a component with scripts on the desktop; alc works through it. Building AnimeLogon from source also builds `skin_preview` (drawing a component over a picture). See [Developing and debugging](./tools.mdx).
+
+## Where to start [#start]
+
+- [Quick start](./quick-start.mdx): write a first clock component and try it in AnimeLogon.
+- [Examples](./examples.mdx): from a simple clock to a complete component that talks to Home Assistant.
+- [Markup and styles](./markup.mdx): panels written in ALC (HTML/CSS-like syntax), and where a component sits on the screen.
+- [CSS reference](./css.mdx): the CSS properties, values and selectors a component may use.
+- [Data](./data.mdx): what settings, the Component data page, the store and variables are each for.

@@ -1,0 +1,67 @@
+---
+title: Editor
+description: Create animated themes from pictures, PSD files or videos.
+---
+
+The Editor is the theme-making tool of AnimeLogon. It turns a picture, a PSD file or a video into an animated theme. Edits are saved as a project; when the theme is built, it is added to the theme library.
+
+To open the Editor:
+
+- On **Themes** or **Discover**, select **Create a wallpaper**.
+- In the menu of a theme that you made or imported, select **Edit › New project from this theme**. See [Projects](./projects.mdx#from-theme).
+
+![The Editor window with a project open](/static/img/docs/editor/window.en.webp)
+
+## Tutorials [#tutorials]
+
+When using the Editor for the first time, follow one of these tutorials to make a complete theme. The pictures they use can be downloaded there.
+
+- [Make a moving landscape wallpaper](../tutorials/moving-landscape.mdx): add water, clouds, light dust and a camera movement to a photograph.
+- [Put the clock behind the foreground](../tutorials/clock-behind.mdx): separate the cliff in a photograph so that it covers part of the clock.
+- [Make a branch sway in the wind](../tutorials/swaying-branch.mdx): create swaying with bones.
+
+## Workflow [#workflow]
+
+1. [Create a project](./projects.mdx) and select a picture, a PSD file or a video.
+2. Use [cut out](./cut-out.mdx) to separate the content that is to move on its own, such as a figure, into a layer.
+3. Add [effects](./effects.mdx) to layers, or create animation with [bones](./bones.mdx) and [keyframes](./timeline.mdx).
+4. Add components and adjust the stacking order of components and layers.
+5. Check the result with the lock screen preview, then [build the theme](./building.mdx).
+
+Steps 2 to 4 are optional.
+
+## Window [#window]
+
+| Area | Description |
+|---|---|
+| Layers (left) | Lists the layers and components of the lock screen in stacking order; the item at the top is shown in front. **+** at the top adds content. **Exposed properties** and **Theme settings** are at the bottom. |
+| Stage (center) | Shows the lock screen. The selected item can be moved, resized and rotated directly. |
+| Timeline (bottom) | Holds the playback controls, tracks and keyframes. It appears after a layer or an effect is added. |
+| Properties (right) | Shows the properties of the selected item. For a component, the content is the same as the component settings on the theme page. |
+
+The three buttons at the right end of the toolbar show or hide the layers, the timeline and the properties. Their shortcuts are <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Ctrl</kbd>+<kbd>J</kbd> and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd>. Drag the upper edge of the timeline to change its height.
+
+## Tools [#tools]
+
+The current tool determines what the pointer does on the stage. The options of the tool are shown in the toolbar.
+
+| Tool | Purpose |
+|---|---|
+| Select | Select, move, resize and rotate layers and components. |
+| Cut out | Create a selection and separate its content into a layer. |
+| Bones | Create bones, and edit weights, poses, the mesh and shapes. |
+| Mask | Limit where a layer is shown or where an effect applies. |
+
+**Cut out** and **Bones** require a layer to be selected first. **Mask** requires a layer or an effect to be selected first.
+
+## Saving and undoing [#saving]
+
+Changes are saved automatically to the project folder. Press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo and <kbd>Ctrl</kbd>+<kbd>Y</kbd> to redo. When the pointer is over **Undo**, the action that would be undone is shown.
+
+Press <kbd>F1</kbd> to see all [keyboard shortcuts](./shortcuts.mdx).
+
+## Lock screen preview [#preview]
+
+**Preview lock screen** (<kbd>F5</kbd>) simulates the lock screen in the whole window. Press any key to simulate waking, and press <kbd>Esc</kbd> to close it.
+
+The arrow next to **Preview lock screen** selects another aspect ratio, including 16:10, 21:9, 32:9, 4:3 and 9:16.

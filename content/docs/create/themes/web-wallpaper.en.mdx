@@ -1,0 +1,263 @@
+---
+title: Web wallpaper development
+description: The folder of a web wallpaper, declaring settings in project.json, the interfaces a page can use, and its limits and debugging.
+---
+
+A web wallpaper is a folder with an HTML page and its resources. AnimeLogon shows the page on the lock screen and the sign-in screen with its own Chromium runtime, and provides a JavaScript interface compatible with that of Wallpaper Engine. A Wallpaper Engine web wallpaper written for the same interface can usually be imported unchanged.
+
+For importing and using them, see [Web wallpapers](../../guide/themes/web-wallpapers.mdx).
+
+## Example [#example]
+
+This example draws falling snow, has four settings, and makes the snow fall faster with the sound. Its folder holds three files:
+
+```text
+snow\
+  project.json     the name, the page and the settings
+  index.html       the page
+  snow.js          the script
+```
+
+```json title="project.json"
+{
+  "title": "Snowy night",
+  "type": "web",
+  "file": "index.html",
+  "general": {
+    "properties": {
+      "snowcolor": { "order": 1, "type": "color", "text": "Snow color", "value": "1 1 1" },
+      "count": {
+        "order": 2, "type": "slider", "text": "Snowflakes",
+        "min": 50, "max": 600, "step": 10, "value": 250
+      },
+      "react": { "order": 3, "type": "bool", "text": "Follow the sound", "value": true },
+      "strength": {
+        "order": 4, "type": "slider", "text": "Strength",
+        "min": 0, "max": 2, "step": 0.1, "precision": 1, "value": 1,
+        "condition": "react.value == true"
+      }
+    }
+  }
+}
+```
+
+```html title="index.html"
+<!doctype html>
+<meta charset="utf-8">
+<title>Snowy night</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: linear-gradient(#0b1026, #33457a); }
+  canvas { width: 100%; height: 100%; display: block; }
+</style>
+<canvas></canvas>
+<script src="snow.js"></script>
+```
+
+```js title="snow.js"
+const canvas = document.querySelector('canvas');
+const context = canvas.getContext('2d');
+const settings = { color: 'rgb(255 255 255)', count: 250, react: true, strength: 1 };
+let loudness = 0;
+
+window.wallpaperPropertyListener = {
+  // All settings once the page has loaded, then only those that changed.
+  applyUserProperties(properties) {
+    if (properties.snowcolor) {
+      const channels = properties.snowcolor.value.split(' ').map((v) => Math.round(v * 255));
+      settings.color = `rgb(${channels.join(' ')})`;
+    }
+    if (properties.count) settings.count = properties.count.value;
+    if (properties.react) settings.react = properties.react.value;
+    if (properties.strength) settings.strength = properties.strength.value;
+  },
+};
+
+// 128 levels: 64 for the left channel, then 64 for the right, from low to high frequencies.
+window.wallpaperRegisterAudioListener?.((levels) => {
+  loudness = (levels[2] + levels[3] + levels[66] + levels[67]) / 4;
+});
+
+function resize() {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+}
+addEventListener('resize', resize);
+resize();
+
+const flakes = Array.from({ length: 600 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  size: 0.5 + Math.random(),
+}));
+let before = performance.now();
+
+function draw(now) {
+  const seconds = Math.min(now - before, 100) / 1000;
+  before = now;
+  const push = settings.react ? 1 + loudness * settings.strength * 4 : 1;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = settings.color;
+  for (const flake of flakes.slice(0, settings.count)) {
+    flake.y = (flake.y + seconds * 0.05 * flake.size * push) % 1;
+    const radius = (flake.size * canvas.height) / 400;
+    context.beginPath();
+    context.arc(flake.x * canvas.width, flake.y * canvas.height, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+```
+
+In **Import…**, select **Theme** › **Web wallpaper (folder)**, then choose the folder. After the import, the four settings are in the **Picture** section of the theme page:
+
+![The preview of the example on the theme page, and its four settings](/static/img/docs/themes/web-settings.en.webp)
+
+## Folder [#folder]
+
+- The page is the one `project.json` names in `file`, with the extension `.html` or `.htm`. If it names none, or there is no `project.json`, the page is `index.html`.
+- The whole folder is copied on import. Later changes to the original folder do not affect the imported theme.
+- It holds at most 20,000 files in 32 levels of folders, each file at most 1 GB, and 2 GB in all. It must not contain links.
+- Refer to the files of the folder by relative paths.
+
+`project.json` has the format of Wallpaper Engine:
+
+| Field | Description |
+|---|---|
+| `type` | `"web"`. |
+| `title` | The name of the wallpaper, which becomes the name of the theme. Without it, the name of the folder is used. |
+| `file` | The page. |
+| `preview` | The file name of a preview picture. It becomes the still picture if the page cannot be drawn. |
+| `general.properties` | The [settings](#settings) of the wallpaper. |
+| `general.localization` | [Translations](#localization) of the names of the settings. |
+
+## Settings [#settings]
+
+Each entry of `general.properties` is one setting on the theme page. The key is the name of the property: letters, digits, `_` and `$`, at most 64 characters. The page receives the value under this name.
+
+| `type` | Control | Other fields | What the page receives |
+|---|---|---|---|
+| `bool` | Switch | `value` | `true` or `false` |
+| `slider` | Slider | `value`, `min`, `max`, `step`, `precision` (decimal places) | A number |
+| `combo` | List | `value`, `options` (an array of objects with `label` and `value`) | The `value` of the chosen option |
+| `color` | Color | `value` as `"r g b"`, each channel from 0 to 1 | A string in the same format |
+| `textinput` | Text box | `value`, at most 128 characters | A string |
+| `file` | File picker | `fileType`: `"image"` or `"video"`; without it, any type | The address of the file, or an empty string if none is chosen |
+| `text` | Explanatory text | — | — |
+| `group` | Group title | — | — |
+
+All types support these fields:
+
+| Field | Description |
+|---|---|
+| `text` | The name shown. Without it, the name of the property is shown. |
+| `order` | The position, in ascending order. The settings after a `group` belong to that group. |
+| `condition` | When the setting is shown, for example `"react.value == true"`. It supports `==`, `!=`, `!`, `&&`, `\|\|` and parentheses, and compares with `true`, `false`, numbers and strings. A condition that is not recognized is ignored, and the setting is always shown. |
+
+Settings, explanatory texts and groups are at most 256 in all. A type that is not supported, such as `directory`, is not shown on the theme page, and the page receives no value for it.
+
+### Receive the settings [#listener]
+
+Define these functions in `window.wallpaperPropertyListener`:
+
+| Function | Called |
+|---|---|
+| `applyUserProperties(properties)` | Once the page has loaded, with all settings; then each time settings change, with only those that changed. The value of each is `properties.<name>.value`. |
+| `applyGeneralProperties(properties)` | Once the page has loaded, and when the frame rate changes. `fps` is the frame rate limit, and `language` the interface language: `zh-chs`, `zh-cht`, `en-us` or `ja-jp`. |
+| `setPaused(paused)` | With `true` when the display turns off or the performance settings keep the wallpaper still, and with `false` when it goes on. About half a second after the pause, the page's scripts, timers, sound and video all stop, and later continue from where they stopped. |
+
+Define the listener before the page has finished loading. `requestAnimationFrame` runs at the frame rate limit, so the page does not need to limit its own frame rate.
+
+### Translations [#localization]
+
+`text` and the `label` of an option can be a key, with the words for each language in `general.localization`:
+
+```json
+"general": {
+  "localization": {
+    "zh-chs": { "ui_count": "雪花数量" },
+    "en-us": { "ui_count": "Snowflakes" }
+  },
+  "properties": {
+    "count": { "type": "slider", "text": "ui_count", "min": 50, "max": 600, "value": 250 }
+  }
+}
+```
+
+The languages are `zh-chs`, `zh-cht`, `en-us` and `ja-jp`. If the interface language has no words, those of English, Simplified Chinese, Traditional Chinese and Japanese are used, in this order.
+
+## Sound [#sound]
+
+`window.wallpaperRegisterAudioListener(callback)` calls `callback` every 31 milliseconds with an array of 128 levels: 64 for the left channel, then 64 for the right, from low to high frequencies. The levels are those of the sound the lock screen plays. On the theme page and in the lock screen preview, they are those of the sound the computer plays.
+
+- Without sound, every level is 0.
+- Levels can be greater than 1. At the same loudness, high frequencies have higher levels than low ones, so scale them as needed.
+- The levels are not smoothed. For gentle changes, smooth them in the page.
+
+Sound that the page plays is the wallpaper's own sound. It plays only while the source of the theme's background music is **Web wallpaper's own sound**, and AnimeLogon controls its volume.
+
+## What's playing [#media]
+
+While **Settings** › **Components** › **Show what's playing** is on, a page on the lock screen or in the lock screen preview can read what is playing. The interface is that of Wallpaper Engine:
+
+| Function | What the callback receives |
+|---|---|
+| `wallpaperRegisterMediaStatusListener` | `enabled` |
+| `wallpaperRegisterMediaPropertiesListener` | `title`, `artist`, `albumTitle`, `albumArtist` and others |
+| `wallpaperRegisterMediaThumbnailListener` | `thumbnail` (the cover as a `data:` URL, at most 256 pixels a side), `primaryColor`, `secondaryColor`, `tertiaryColor`, `textColor`, `highContrastColor` |
+| `wallpaperRegisterMediaPlaybackListener` | `state`; compare it with `PLAYBACK_STOPPED`, `PLAYBACK_PLAYING` and `PLAYBACK_PAUSED` of `wallpaperMediaIntegration` |
+| `wallpaperRegisterMediaTimelineListener` | `position` and `duration` in seconds |
+
+Each function calls its callback once when it is registered, and again when its content changes. Before the first sign-in after the computer starts, and in the preview on the theme page, `enabled` is `false` and the other callbacks are not called.
+
+## Pointer and clicks [#pointer]
+
+While **Settings** › **Components** › **Interactive lock screen content** is on, the page receives pointer movement. While **Interactive** is on for the theme, it also receives the left mouse button: press, drag and release. A page never receives keyboard input.
+
+While **Interactive** is on for the theme, the whole page takes clicks by default, and a click does not wake the lock screen. If only some areas need clicks, declare them with AnimeLogon's own interface. A click anywhere else then still wakes the lock screen:
+
+```js
+const button = document.querySelector('button').getBoundingClientRect();
+window.animelogon?.setClickableRegions([
+  { x: button.x, y: button.y, width: button.width, height: button.height },
+]);
+```
+
+Coordinates are in CSS pixels, for at most 32 rectangles. Call the function again when the elements move.
+
+## Storage [#storage]
+
+`localStorage` is kept between runs and holds at most 5 MB. The lock screen and the sign-in screen use one store, shared by all accounts on the computer. The previews in the settings app use another, so what is saved in a preview does not appear on the lock screen. Both are deleted with the wallpaper.
+
+`sessionStorage`, IndexedDB and cookies are empty at each run.
+
+## Limits [#limits]
+
+- A page has no network access. It can load only the files of its folder, `data:` and `blob:` URLs, and the files the user selects with **Choose a file…**. Put the libraries and fonts it uses into the folder.
+- Video and audio in H.264, HEVC and AAC are not supported. Use WebM (VP8, VP9 or AV1) for video, and Opus, Vorbis, MP3, FLAC or WAV for audio.
+- Pop-up windows, dialogs and permission requests, such as those for the microphone or the location, are refused.
+- A page uses at most 3 GB of memory and half of the processor.
+- If a page draws nothing within 15 seconds, stops responding or exceeds its memory limit, the lock screen shows the still picture instead. After three locks in a row on which the page could not be shown, the lock screen shows only the still picture. See [Safety and limits](../../guide/themes/web-wallpapers.mdx#sandbox).
+
+### Still picture [#still]
+
+On import, AnimeLogon runs the page with the default values of its settings, and keeps the first picture with content after loading as the still picture. The lock screen shows the still picture first and then fades into the page. To avoid a visible jump, draw the complete picture as soon as the page has loaded, rather than starting from an empty or single-colored one.
+
+## Debugging [#debugging]
+
+1. Open the page in a browser, and use its developer tools for the layout and the scripts. A browser does not provide AnimeLogon's interface, so call the `wallpaperRegister…` functions with `?.`, as the example does.
+2. Call the listener in the console of the developer tools to check how the page responds to settings:
+
+   ```js
+   wallpaperPropertyListener.applyUserProperties({ count: { value: 600 }, snowcolor: { value: '0.6 0.8 1' } });
+   ```
+
+3. Import the folder into a [sandbox](../components/tools.mdx#sandbox). Check the settings on the theme page, and the sound, clicks and what's playing in **Preview lock screen**. After you change the page, import it again.
+
+AnimeLogon does not record what a page writes to the console.
+
+## Share [#sharing]
+
+When you [export a theme package](../../guide/themes/sharing.mdx#package), a web wallpaper is saved as `wallpaper.alweb`, with the current values of the theme as the defaults of its settings. Files the user selected and the state of **Interactive** are not exported.
+
+`wallpaper.alweb` is created by AnimeLogon. It holds the content of the folder (`web.pak`) and the settings (`settings.xml`). To create this file with another program, see the [format description](https://github.com/helloyork/AnimeLogon/blob/develop/skills/animelogon-components/reference/theme-package.md#web-wallpapers-wallpaperalweb) in the AnimeLogon repository.

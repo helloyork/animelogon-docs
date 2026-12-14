@@ -1,0 +1,68 @@
+---
+title: How the lock screen behaves
+description: When the lock screen appears, how to wake it, and what you can do on it.
+---
+
+## When it appears [#when]
+
+AnimeLogon shows the current theme in these cases:
+
+- **When you lock the computer**: press <kbd>Win</kbd>+<kbd>L</kbd>, select **Lock** in the Start menu, or let Windows lock automatically according to its own settings.
+- **The sign-in screen at startup**: after startup or a restart, when nobody has signed in yet.
+
+When **Settings** › **General** › **Show the sign-in screen after a restart** is on (the default), the sign-in screen appears first after a restart caused by, for example, a Windows update, instead of signing in automatically and locking.
+
+## Waking [#wake]
+
+These actions wake the lock screen and show the Windows sign-in screen, with the theme's wake transition:
+
+- Press any key on the keyboard.
+- Click or tap anywhere outside the interactive content. The right and middle mouse buttons currently wake it too.
+- Swipe up from the bottom edge of the screen with a finger or a pen. This wakes it even when the swipe starts on a component's button.
+
+These actions don't wake the lock screen:
+
+- **Volume keys and media keys**: Windows handles them to change the volume and control playback, and components on the lock screen that read the volume show the change.
+- **The first key press, click or touch while the screen is dimmed or off**: it only turns the screen on.
+- **Keys pressed while holding <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or <kbd>Win</kbd>**: Windows always handles them.
+
+When you wake the lock screen, it gives way on every display at once. With several displays connected, Windows shows the sign-in screen on only one of them. For what the other screens show, see [Multiple displays](./displays.mdx).
+
+## Using the lock screen [#interact]
+
+When **Settings** › **Components** › **Interactive lock screen content** is on (the default), you can use component buttons and sliders directly without waking the lock screen, for example to skip songs, change the volume and brightness, or turn to a component's next page. A component responds when the mouse points at it and when you press it.
+
+- Only the interactive parts of a component receive clicks. A click anywhere else wakes the lock screen as usual.
+- A component can take over a key, for example to turn pages with the arrow keys. Each time the screen locks, components take one key press at most, all together, and after that every key wakes the lock screen as usual. <kbd>Esc</kbd>, <kbd>F11</kbd> and <kbd>Fn</kbd> always wake it and can't be taken over.
+- Playback control is available only when the signed-in user locks their own account.
+
+When **Interactive lock screen content** is off, a click anywhere wakes the lock screen, and components don't take over keys.
+
+## When the screen turns off [#display]
+
+Windows turns the screen off about 1 minute after locking. To keep the lock screen on, choose **Always** or **Only when plugged in** in **Settings** › **Lock screen** › **Keep the display on while locked**. After you wake the lock screen, Windows still decides when the screen turns off.
+
+## The password screen [#password-screen]
+
+After you wake the lock screen, what you see is Windows' own sign-in screen, and Windows handles the password and PIN entry. The background of that screen is the current theme's picture. See [Sign-in screen background](./sign-in-background.mdx).
+
+Background music keeps playing onto the password screen and stops when you reach the desktop.
+
+**Settings** › **Lock screen** › **Return to the lock screen from the password screen** sets a time (default **Never**). After you wake the lock screen, if there is no keyboard, mouse, pen or touch input for that time, the lock screen shows again.
+
+## Reaching the desktop [#desktop]
+
+After you sign in or unlock and reach the desktop, a greeting plays if the theme has one turned on. See [Background music and greeting](../themes/sound.mdx#greeting).
+
+## Locked versus at startup [#startup]
+
+Nobody has signed in on the sign-in screen at startup, so some content appears only when the signed-in user locks their own account:
+
+| Content | When you lock your own account | The sign-in screen at startup |
+|---|---|---|
+| Personal information such as what's playing, notifications, the calendar and the account picture | Shown | Not shown |
+| Media control | Available | Not available |
+| Components using the network | Allowed when **Allow components to use the network** is on | Never |
+| What you fill in on the **Component data** page | Shown | Shown |
+
+When another account is locked, your personal information doesn't appear on the lock screen either.

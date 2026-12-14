@@ -1,0 +1,67 @@
+---
+title: Component library
+description: Browse the installed components, import new ones and add them to a theme.
+---
+
+Components are the things drawn over the wallpaper, such as a clock, the date, the battery and the music that is playing. The **Components** page lists all the components installed on this computer, and any theme can use them.
+
+To add, place and adjust components in a theme, see [Editing a theme](../themes/editing.mdx#components). To write a component yourself, see [Component development](../../create/components/index.mdx).
+
+## Browse [#browse]
+
+On the left, filter by:
+
+- **All**, **In use**, **Recently added**.
+- **Kind**: Time and date, Weather, Media and music, Schedule and tasks, System status, Text and greetings, Pictures and decoration, Controls, Other.
+- **Source**: Built-in, Installed on its own, Installed with a theme, Installed with a plug-in.
+
+At the top you can search for a component and choose how to sort: by name, by date added or by number of uses.
+
+## Details [#details]
+
+Select a component, and its details appear on the right:
+
+![The component library with a component's details](/static/img/docs/using-components/component-library.en.webp)
+
+- A preview (drawn with sample data; the author can also provide their own preview) and a description.
+- The author, source and date added.
+- **Permissions**: what the component can do on the lock screen, such as use the network, read notifications or control playback. See [Component permissions](./permissions.mdx).
+- **Data**: when the component needs content, **Open Data** goes to the [**Component data** page](./data.mdx).
+- **Themes that show it**.
+- **Add to theme…**: choose a theme, and the component is added to it.
+- **Delete**: removes the component from this computer. A component that a theme uses stops showing in those themes after you delete it. You can't delete built-in components.
+
+Press <kbd>Esc</kbd> or select **Close details** to collapse the panel.
+
+### Troubleshooting [#troubleshooting]
+
+A component with scripts has **Troubleshooting** in its details:
+
+- **View logs**: the output of the component's scripts, split into the interface script, the background script (lock screen) and the background script (sign-in screen at startup). You can copy it.
+- **Last crash**: a record of the script's most recent crash or timeout. You can select **Copy crash details**.
+
+A script is turned off after 3 crashes or timeouts in a row, until the component is updated to a new version. When you report a problem, give the component's author the logs and the crash details.
+
+## Import a component [#import]
+
+You can import a component in any of these ways:
+
+- On **Components**, select **Import…**. Or, on **Themes**, select **Import…** and then **Component**.
+- Double-click a `.alcomp` component package file.
+- When you add a component on the theme page, select **Import component file…**.
+
+The files you can import:
+
+| File | Description |
+|---|---|
+| `.alcomp` | A packaged component, for sharing. |
+| `component.alc` | The source file of a component. What gets imported is the whole folder it is in. |
+| `.xml` | A component in the AnimeLogon 1.0 format. |
+
+When a component needs extra permissions, **Review component permissions** appears before the import and lists what the component can do, item by item. See [Component permissions](./permissions.mdx). Importing needs administrator rights, which are usually requested once from the time a Settings window opens until it closes (every time, if your account is not an administrator and you type an administrator’s password).
+
+When you import a theme package, the components in it are installed as well, and their source shows **Installed with a theme**. When you delete that theme, the components that no other theme uses are deleted with it. Components that you imported on their own aren't deleted with a theme.
+
+## Turn off all components [#turn-off]
+
+When **Settings** › **Components** › **Show components** is off, every theme shows only its wallpaper. See [Settings](../settings.mdx#components).

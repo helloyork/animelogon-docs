@@ -1,0 +1,90 @@
+---
+title: Theme library
+description: Browse, apply, favorite and manage themes.
+---
+
+**Themes** is the first page you see when you open AnimeLogon. The current theme is at the top, and **My themes** below lists all the themes on this PC. **Create a wallpaper** at the top right opens the [Editor](../../create/editor/index.mdx), and **Import…** imports themes and components.
+
+![The theme library](/static/img/docs/themes/library.en.webp)
+
+## The current theme [#current]
+
+The current theme is shown as a large picture. Next to it are its wallpaper, components and author, and three buttons:
+
+- **Customize**: opens the theme page, where you adjust the picture and components. See [Edit a theme](./editing.mdx).
+- **Preview lock screen**: shows the lock screen full screen. See below.
+- **Add to favorites** (the heart button): adds this theme to your favorites, or removes it.
+
+While the rotation is on, this area shows **Current theme · Rotating**.
+
+When **Multiple displays** is set to **Different on each display**, this area lists each display and the theme it shows. Click the picture of a display to edit its theme. See [Multiple displays](../lock-screen/displays.mdx).
+
+## Apply a theme [#apply]
+
+In **My themes**, click a theme to apply it. A message says “Applied “…”. It shows the next time you lock your PC.” When you point at a video theme, its card plays the video.
+
+You can also right-click the AnimeLogon icon in the system tray and choose one of the recently used themes. The number of themes in the menu is set in **Settings** › **System tray** › **Themes in the menu**.
+
+While the theme rotation is on, manually choosing a theme that is not in the rotation list pauses the rotation. See [Theme rotation](./rotation.mdx).
+
+## The theme menu [#menu]
+
+When you point at a theme card, the **Customize** and **More** buttons appear on the corner of its picture. The **More** menu has:
+
+| Command | What it does |
+|---|---|
+| **Customize** | Opens the theme page. |
+| **Preview lock screen** | Previews this theme full screen. |
+| **Add to favorites** / **Remove from favorites** | Favorite themes are listed first, and their cards show a heart on the corner. |
+| **Add to rotation** / **Remove from rotation** | See [Theme rotation](./rotation.mdx). When the rotation uses time periods, this is the **Rotation lists** submenu, where you can select each list. |
+| **Edit** | A submenu with the commands in the table below. |
+| **Delete…** | Deletes the theme from this PC, together with the wallpapers and components that only this theme uses. Built-in themes cannot be deleted. |
+
+The **Edit** submenu has:
+
+| Command | What it does |
+|---|---|
+| **Duplicate…** | Creates a copy of this theme as it is now, including the changes you made to it. |
+| **Rename…** | Changes the name of the theme. Built-in themes cannot be renamed. |
+| **Credits…** | Changes the author, the original title and the Steam Workshop ID. They are filled in for themes imported from Wallpaper Engine. Leave all three empty to credit no one. Built-in themes cannot be changed. |
+| **Export theme package…** | Saves the theme as an `.altheme` file. See [Export and share](./sharing.mdx). |
+| **Export preview…** | Creates a cover picture and a preview video. See [Export and share](./sharing.mdx#preview). |
+| **New project from this theme** | Creates a project in the [Editor](../../create/editor/projects.mdx#from-theme) from a copy of this theme. Only for themes you made or imported yourself. |
+| **Reset** | Clears all changes to this theme, including a replaced wallpaper and added components. It appears only when the theme has been changed. |
+
+Commands with a shield icon need administrator rights. A settings window usually asks for them only once, from when it opens until it closes, and does not ask again for later actions; installing a plug-in always asks again. If your account is not an administrator and you type an administrator’s password, every change asks.
+
+After you delete the theme in use, the lock screen uses the Default theme. Components that were installed with the theme and that no other theme uses are deleted with it. Components that you installed separately stay in the component library.
+
+## Favorites [#favorites]
+
+Favorite themes are listed first on **Themes**. They are also listed first in other places where you choose a theme, such as the rotation list and the theme of each display. When you add a theme to your favorites or remove it, it moves to its new place right away.
+
+## Arrange themes [#order]
+
+In **My themes**, drag a card to another place to change the order of the themes. Press Esc while dragging to cancel. You can also move to a card with Tab, then press Alt and an arrow key.
+
+Favorite themes always come before the other themes, and each of the two groups has its own order. Other places where you choose a theme list the themes in the same order. Newly imported themes are listed last.
+
+## Create a theme [#new]
+
+To create a theme from a picture, a video or a theme package, select **Import…**. See [Import](./import.mdx). A theme created from a picture or a video starts with one clock component.
+
+To use a wallpaper that is already in your library for a new theme, select **Edit** › **Duplicate…** in a theme's menu, then [change the wallpaper of the new theme](./import.mdx#change-wallpaper).
+
+To make a theme with layers, motion and bones, select **Create a wallpaper**. See the [Editor](../../create/editor/index.mdx).
+
+## Preview the lock screen [#preview]
+
+**Preview lock screen** shows the theme full screen as it looks on the lock screen. Videos, components and background music match the real lock screen:
+
+- Press any key, or click an empty area, to simulate waking: the theme's wake transition plays, and then a mock-up of the Windows sign-in screen appears.
+- You can use the buttons and sliders of components directly, as on the real lock screen.
+- You can turn the sound of the preview on or off.
+- Press <kbd>Esc</kbd> or select **Close preview** to go back.
+
+Next to the **Preview lock screen** button on the theme page is a drop-down menu. It lets you preview with another screen shape, for example to check the cropping on a wide display.
+
+## When the drive of the theme library is not available [#drive-away]
+
+When the drive that holds the theme library is temporarily unavailable (for example, BitLocker is not unlocked yet), **Themes** shows a notice at the top, and the lock screen shows the default wallpaper. Everything returns to normal when the drive is available again.

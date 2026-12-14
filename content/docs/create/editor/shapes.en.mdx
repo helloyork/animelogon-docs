@@ -1,0 +1,120 @@
+---
+title: Shapes and eyes
+description: Create local deformations with shapes, and generate blinking and eye movement for figures.
+---
+
+A shape records the state of a layer after a local deformation, and **Weight** controls how far the deformation goes. Shapes suit deformations of small extent, such as a bend at the tip of a branch or of hair, or the turn of a hem. Blinking and eye movement are generated automatically by the **Eyes** tool. Shapes use the mesh of the bones, so [bones](./bones.mdx#draw) must be created for the layer first.
+
+## Create a shape [#create]
+
+1. Select a layer, click **Bones** on the toolbar, then select the **Shapes** mode.
+2. Click **Add shape** in the properties panel.
+3. Select **Push**, then drag on the stage to deform the picture.
+4. Select **View**, then change **Weight** in the properties panel to preview the deformation.
+5. Add [keyframes](./timeline.mdx) to **Weight**.
+
+While a shape is being edited, playback is paused automatically, and the stage shows the shape at a weight of 100%.
+
+![The Shapes mode: the tip of a twig is bent upwards with Push](/static/img/docs/editor/shapes-push.en.webp)
+
+### Tools [#tools]
+
+| Tool | What it does |
+|---|---|
+| View | Shows the picture at the current weight, without editing the shape. |
+| Push | Moves the picture within the brush along the direction of the drag. |
+| Smooth | Makes the transition of the deformation more even. |
+| Restore | Returns the area the brush passes over to its state before deformation. |
+| Vertices | Selects the vertices of the mesh, which can then be moved, scaled or rotated. **Lock mesh** must be enabled. |
+| Eyes | Generates blinking and eye movement. See [Blink](#blink). |
+
+**Push**, **Smooth** and **Restore** use the brush, whose size, softness and strength are set in the properties panel. When **Symmetric** is enabled, the brush acts on both sides of the axis of symmetry at once; drag the axis on the stage to change its position.
+
+### Weight [#weight]
+
+At a weight of 0%, the picture is as it was; at 100%, the picture is fully deformed. Weight supports keyframes, and can also [follow sound or data](./values.mdx). Several shapes can be used at once, and their deformations are added. The properties panel of the layer also lists the weight of each shape.
+
+### Mirror and clear [#mirror]
+
+Click the **More options** button at the right of a shape name for the following commands. **Mirror left and right** flips the deformation about the axis of symmetry; select **Duplicate** first and mirror the copy to obtain the matching shape for the other side. **Clear changes** removes the deformation and keeps the name of the shape and the keyframes of its weight.
+
+### Lock mesh [#lock-mesh]
+
+After the density, margin or refined area of the mesh is changed, the Editor regenerates the mesh and transfers the shapes to the new mesh. Shapes that cannot be transferred are deleted, and “The rebuilt mesh can’t keep these shapes” is shown. Work in this order: refine the parts to be deformed in the [Mesh](./bones.mdx#mesh) mode, enable **Lock mesh**, then create shapes.
+
+## Blink [#blink]
+
+The **Eyes** tool generates the closed eye from the outline of the eye, and creates a blinking animation with random intervals. The tool suits pictures of figures whose eyes are clear and unobstructed; see [Pictures that do not suit it](#unsuitable).
+
+1. Select the layer of the figure, click **Bones** on the toolbar, select the **Shapes** mode, then select **Eyes**.
+2. Zoom in on the stage, then drag a selection box around one eye. The box must contain all the lashes. The Editor detects the outline of the eye automatically.
+3. Select the other eye in the same way. Select the eyes one at a time for more accurate detection.
+4. Check the three lines of each eye, and drag the handles to match the picture.
+5. Click **Generate**.
+6. Drag **Closed preview** to check the closed eye.
+
+After generation, an **Eyes** group is added above the figure layer, and two [clips](./clips.mdx), **Blink** and **Double blink**, are added to the timeline. Change **Random interval** of a clip to adjust how often the eyes blink.
+
+### Lines [#lines]
+
+<img src="/static/img/docs/editor/eye-lines.en.webp" alt="The three lines of an eye: the upper lash edge is red, the lash line is yellow, the lower lid is blue, and the handles at both ends are the corners" width="600" height="300" />
+
+| Line | Color | Position |
+|---|---|---|
+| Upper lash edge | Red | The upper edge of the upper lashes |
+| Lash line | Yellow | Where the upper lashes meet the eyeball |
+| Lower lid | Blue | The lower edge of the eyeball |
+
+The ends of the three lines are the corners of the eye, shared by all three lines. The three lines must enclose the eye completely; otherwise some of the white of the eye remains after the eye closes.
+
+After a handle is selected, the arrow keys move it 1 pixel at a time, and <kbd>Shift</kbd>+arrow key moves it 10 pixels at a time. When the lines are changed after generation, click **Regenerate**; the animation and the skin repairs are both kept.
+
+### Parameters of the closed eye [#closed]
+
+<img src="/static/img/docs/editor/shapes-eyes.en.webp" alt="The parameters of Lines and Closing" width="297" height="623" />
+
+| Parameter | Description |
+|---|---|
+| Closed preview | Previews the closing of the eye on the stage. Click **Show as animated** at the right to resume playing the animation. |
+| Closed line position | The height of the lashes when the eye is closed. As the value increases, the position moves down. |
+| Lash thickness | The thickness of the lashes when the eye is closed. |
+| Closed line curve | How much the lashes curve when the eye is closed. As the value increases, the middle moves down; with a negative value, the middle moves up. |
+| Skin fill | How the skin revealed after the eye closes is filled. **Texture** continues the surrounding lines and colors, and **Smooth** uses colors that change evenly. |
+
+### Skin repair [#repair]
+
+When the skin shows stray colors after the eye closes, repair it with the brush:
+
+1. Enable **Brush** under **Skin repair**. The stage shows the closed eye, and areas that cannot be repaired are dimmed.
+2. Select the way of sampling. **Clone** copies the picture at the sampling point, and **Color** uses the color at the sampling point.
+3. Hold <kbd>Alt</kbd> and click intact skin to set the sampling point.
+4. Drag over the places to be repaired. **Clear repairs** removes all repairs.
+
+### Single layer [#single-layer]
+
+By default, the Editor separates the lashes, the lids and the eyeball into separate layers, and fills the skin revealed when the eye closes. After the first generation, **Single layer** appears under **Closing**. When it is enabled, the Editor only compresses the eye with a shape, and adds no layers. This way leaves no marks from filling, but some of the white of the eye may remain at the corners, the lashes are less sharp, and eye movement is not supported. When the height of the eye is under 8 pixels, only this way is supported.
+
+## Eye movement [#gaze]
+
+**Eye movement** makes the figure look in other directions from time to time.
+
+1. Enable **Eye movement** under **Closing**. The Editor detects the iris and shows a purple ellipse on the stage.
+2. Drag the handles of the ellipse so that it encloses the whole iris, including the part covered by the lid. The left and right sides must line up with the edges of the iris.
+3. After the ellipse is changed, click **Regenerate**.
+4. Drag **Gaze preview, horizontal** and **Gaze preview, vertical** to check the picture with the iris at either side. If the iris is covered too much at the corners of the eye, lower **Movement range**.
+
+After it is enabled, an **Iris** layer is added to the **Eyes** group, and two clips, **Gaze** and **Small gaze movements**, are added to the timeline. **Gaze, horizontal** and **Gaze, vertical** of the **Iris** layer control the direction of the gaze, with 50% being the direction in the original picture; **Gaze center** must stay at 100%.
+
+## Pictures that do not suit it [#unsuitable]
+
+| Picture | Problem |
+|---|---|
+| Hair covers the eyes | The hair breaks when the eye closes, and the lids show patches of color. Use a layered PSD file, and put the hair that covers the eyes in a separate layer. |
+| The face is too small | There is too little detail in the eyes, and the blink is hardly visible. |
+| The figure faces away | There are no eyes in the picture, so nothing can be generated. |
+| The iris is neither round nor elliptical | When the eye moves, the corners of the iris remain in place. Blinking is not affected. |
+
+## Limits [#limits]
+
+- Each layer can have at most 16 shapes and two eyes.
+- The lash, lid and iris layers of an **Eyes** group all count toward the number of layers that can have bones (8 at most).

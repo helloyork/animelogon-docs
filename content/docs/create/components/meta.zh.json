@@ -1,0 +1,31 @@
+{
+  "title": "组件开发",
+  "icon": "Puzzle",
+  "pages": [
+    "---入门---",
+    "index",
+    "quick-start",
+    "tools",
+    "examples",
+    "---编写组件---",
+    "file",
+    "markup",
+    "css",
+    "graphics",
+    "expressions",
+    "motion",
+    "interaction",
+    "settings",
+    "translation",
+    "---数据与脚本---",
+    "data",
+    "runtime-data",
+    "frontend",
+    "backend",
+    "network",
+    "namespace",
+    "permissions",
+    "---发布---",
+    "packaging"
+  ]
+}

@@ -1,0 +1,51 @@
+---
+title: Component data page
+description: Fill in what components show, such as to-do items, dates to count down to, server addresses and access tokens.
+---
+
+Some components need you to provide content before they can show anything, for example to-do items, days to count down to, or the address and access token of a smart home server. You fill in this content on the **Component data** page at the top of the window.
+
+![The Component data page](/static/img/docs/using-components/data.en.webp)
+
+## Fill in [#fill-in]
+
+The left side lists the themes in the theme library. Select a theme, and the right side shows a card for each of its components that needs data. Components that aren't used in any theme are listed last, under **Other components**.
+
+You can also select a component on the theme page and then select **Edit component data**, under the component's name, to go straight to its card.
+
+The component declares what a card contains. Common items are:
+
+- Text, numbers, switches and drop-down options.
+- **List**: type in **Add an item** at the bottom. What you type becomes a new item when you press Enter or stop typing for a moment. Drag the handle to change the order, and delete an item with the button at its end.
+- **Address**: the address of your own server, for example `http://192.168.1.10:8123`.
+- **Token**: see below.
+
+What you fill in is saved automatically: when you leave the box, press Enter or stop typing for a moment, and before the window closes. When it saves, AnimeLogon checks what you entered against the component's requirements. A value the component doesn't accept is put back, and you see a notice.
+
+When the same component is used in several themes, its card says “Also used in …”. Its data exists only once, so a change in one place changes all of those themes.
+
+## Shared on this computer [#shared]
+
+What you fill in on the **Component data** page is shared by every user of this computer, and it also shows on the sign-in screen at startup. Don't enter anything here that you don't want other people who use this computer to see.
+
+## Tokens [#secrets]
+
+Content such as access tokens and private links is stored encrypted:
+
+- Tokens aren't saved automatically. After you enter one, select **Save**. It isn't shown again; the card shows only **Set** or **Not set**.
+- To replace it, enter a new value and save. To remove it, select **Clear**.
+- Only the component's background script can read a token. Tokens aren't included when you export a theme.
+
+## Lock this page [#lock]
+
+On a computer that the family shares, you can select **Lock this page**:
+
+- Once locked, opening the page needs administrator rights. If AnimeLogon isn't running as an administrator, a User Account Control prompt appears first, and only after you confirm it can you view or change component data.
+- The lock applies to every user of this computer. It only limits access to this page and doesn't affect how components show on the lock screen and the sign-in screen.
+- Both locking and unlocking need administrator rights.
+
+You can also lock and unlock from the command line. See [Command line](../reference/command-line.mdx#app).
+
+## When it can't read or save [#unavailable]
+
+The **Component data** page reads and writes component data through the AnimeLogon service. When AnimeLogon is turned off or can't reach the service, the page shows a notice and can't read or save for the time being.

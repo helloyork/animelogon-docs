@@ -1,0 +1,344 @@
+---
+title: Examples
+description: "Some complete components: an analog clock, a water counter, today's tasks and Home Assistant light switches."
+---
+
+Every component on this page passes the import's checks and can be copied as it is. The pictures are drawn by `skin_preview`.
+
+## Dial: absolute placing and turning [#dial]
+
+An analog clock whose hands turn with the time. The person can change its color, turn the second hand off, and adjust its shadow under Properties.
+
+![Dial](/static/img/docs/components/dial.png)
+
+```svelte title="dial/component.alc"
+<meta format="2" name="Dial" author="Your name" category="time"/>
+
+<settings>
+  <color id="ink" label="Color" default="#FFFFFF"/>
+  <toggle id="seconds" label="Second hand" default="true"/>
+  <properties>
+    <shadow blur="0.06" opacity="0.4"/>
+  </properties>
+</settings>
+
+<div anchor="top-right" size="5" extend="shadow" class="dial" style:color={Settings.ink}>
+  {#each {0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330} as a}
+    <span class="mark" style:transform={"rotate(" .. a .. "deg) translateY(-1.45em)"}></span>
+  {/each}
+  <span class="hand hour" style:rotate={Time.hour % 12 * 30 + Time.minute / 2 .. "deg"}></span>
+  <span class="hand minute" style:rotate={Time.minute * 6 .. "deg"}></span>
+  {#if Settings.seconds}
+    <span class="hand second" style:rotate={Time.second * 6 .. "deg"}></span>
+  {/if}
+</div>
+
+<style>
+  .dial { position: relative; width: 4em; height: 4em; }
+  .dial::before { content: ""; position: absolute; inset: 0.1em; border: 0.05em solid currentColor; border-radius: 50%; opacity: 0.5; }
+  .mark, .hand { position: absolute; left: 2em; bottom: 2em; background: currentColor; transform-origin: 50% 100%; }
+  .mark { width: 0.08em; height: 0.3em; margin-left: -0.04em; }
+  .hand.hour { width: 0.12em; height: 1.1em; margin-left: -0.06em; border-radius: 0.06em; }
+  .hand.minute { width: 0.07em; height: 1.6em; margin-left: -0.035em; border-radius: 0.035em; }
+  .hand.second { width: 0.03em; height: 1.7em; margin-left: -0.015em; background: #FF6060; }
+</style>
+```
+
+- The panel is a box 4 em square with `position: relative`; the marks and hands are placed absolutely with their foot at the middle, and `transform-origin: 50% 100%` turns them about it.
+- The marks come from `{#each}`: `rotate(…) translateY(-1.45em)` moves each out to the edge, then turns it about the middle.
+- The ring round the edge is a round border drawn by `::before`.
+- The shadow is the ready-made `<shadow/>` group, which the panel names in `extend="shadow"`.
+
+## Water: counting without a background script [#water]
+
+Each press adds a glass, and the count starts again each day. The interface script writes the store directly: one copy for the whole computer, pressed on anybody's lock screen, and on the sign-in screen at startup too. The install confirmation lists only Interface script.
+
+```svelte title="water/component.alc"
+<meta format="2" name="Water" author="Your name" category="tasks"/>
+
+<store>
+  <number id="glasses" default="0"/>
+  <text id="day" default="" max="10"/>
+</store>
+
+<script lang="lua">
+  function drink()
+    local today = os.date("%Y-%m-%d")
+    if Store.day ~= today then
+      Store.day = today
+      Store.glasses = 0
+    end
+    Store.glasses = Store.glasses + 1
+  end
+</script>
+
+<div anchor="bottom-right" size="3">
+  {@const today = string.format("%04d-%02d-%02d", Time.year, Time.month, Time.day)}
+  <button on:click={drink()}>{Store.day == today and Store.glasses or 0} / 8</button>
+</div>
+
+<style>
+  button { font-variant-numeric: tabular-nums; transition: scale 0.1s; }
+  button:active { scale: 0.95; }
+</style>
+```
+
+## Today: the Component data page, variables, fetching and a namespace [#today]
+
+Shows the time, the weather and the tasks the person writes on the Component data page; pressing a task ticks it, buttons or the space bar turn the page, and the bell pauses the music or turns the volume down. A sync tool on the computer can replace the task list from the command line, and hears when the person ticks a task on the lock screen.
+
+![Today](/static/img/docs/components/today.en.png)
+
+```svelte title="today/component.alc"
+<meta format="2" name="Today" author="Your name" category="tasks"/>
+
+<settings>
+  <color id="ink" label="Color" default="#FFFFFF"/>
+  <toggle id="seconds" label="Show seconds" default="false"/>
+  <place id="where" label="Place" default="31.23,121.47"/>
+</settings>
+
+<feed>
+  <list id="tasks" label="Tasks" max="100">
+    <text id="title" label="Task" max="200" required="true"/>
+    <toggle id="done" label="Done"/>
+    <item title="Hand in the report" done="true"/>
+    <item title="Call home"/>
+  </list>
+</feed>
+
+<store>
+  <number id="ticked" default="0"/>
+</store>
+
+<var>
+  <number id="page" default="1"/>
+  <fetch id="wx" type="json" every="30m"
+         url="https://api.open-meteo.com/v1/forecast?latitude={Settings.where.lat}&amp;longitude={Settings.where.lon}&amp;current=temperature_2m"/>
+</var>
+
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="Fetches the weather for the place you choose"/>
+  <media allow="read pause" description="The bell pauses what is playing"/>
+  <system allow="volume" description="The bell turns the sound down when nothing plays"/>
+  <keys key="space" action={turn(1)} description="Space turns to the next page of tasks"/>
+</permissions>
+
+<namespace name="you.today">
+  <action name="set-tasks" handler={Service.setTasks} description="A sync tool on this computer replaces the task list"/>
+  <event name="ticked" description="A task was ticked on the lock screen"/>
+</namespace>
+
+<script lang="lua" context="service">
+  -- A sync tool runs: animelogon.exe call you.today set-tasks "[{\"title\":\"Buy milk\"}]"
+  function Service.setTasks(text)
+    local tasks, why = json.decode(text)
+    if not tasks then return nil, why end
+    Feed.tasks = tasks              -- checked against the list's fields: a wrong one stops here
+    return "ok"
+  end
+
+  -- A task was ticked on the lock screen: tell whoever listens (animelogon.exe listen you.today ticked)
+  onChange(function(object, keys, from)
+    if object == "Feed" and from == "screen" then
+      Events.ticked(json.encode(Feed.tasks))
+    end
+  end)
+</script>
+
+<script lang="lua">
+  function turn(by)
+    local pages = math.max(1, math.ceil(#(Feed.tasks or {}) / 5))
+    page = (page - 1 + by) % pages + 1
+  end
+
+  function tick(i)
+    local t = Feed.tasks and Feed.tasks[i]
+    if not t then return end
+    t.done = not t.done             -- written straight to the Feed: the Component data page shows it too
+    if t.done then Store.ticked = Store.ticked + 1 end
+  end
+
+  function hush()
+    if Media.state == "playing" then Media.pause() else System.setVolume(0.2) end
+  end
+</script>
+
+<div anchor="top-left" size="4" label="Today" class="today" style:color={Settings.ink}>
+  <p class="row">
+    <span class="time">{Time.text}</span>
+    {#if Settings.seconds}
+      <span class="seconds">{string.format("%02d", Time.second)}</span>
+    {/if}
+    <span class="temp">{wx and wx.current and round(wx.current.temperature_2m) .. "°" or "--°"}</span>
+  </p>
+  <p class="date">{Time.date}</p>
+  {@const p = page or 1}
+  {#each Feed.tasks as t, i}
+    {#if i > p * 5 - 5 and i <= p * 5}
+      <button class="task" class:done={t.done} on:click={tick(i)}>{i}. {t.title}</button>
+    {/if}
+  {:else}
+    <p class="task empty">Nothing to do today</p>
+  {/each}
+  <p class="row bar">
+    <button on:click={turn(-1)}>‹</button>
+    <span class="page">{p}</span>
+    <button on:click={turn(1)}>›</button>
+    <button class="hush" on:click={hush()}>&#xE74F;</button>
+    <span class="ticked">{Store.ticked} done</span>
+  </p>
+</div>
+
+<style>
+  .today { padding: 0.4em 0.6em; border-radius: 0.35em; background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(0.15em); }
+  .row { display: flex; align-items: baseline; gap: 0.3em; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .seconds { font-size: 0.4em; opacity: 0.7; }
+  .temp { font-size: 0.45em; opacity: 0.8; }
+  .date { margin-top: 0.15rem; font-size: 0.35em; }
+  .task { display: block; margin-top: 0.1rem; font-size: 0.4em; transition: scale 0.1s; }
+  .task:active { scale: 0.97; }
+  .task.done { text-decoration: line-through; opacity: 0.5; }
+  .empty { opacity: 0.6; }
+  .bar { margin-top: 0.15rem; font-size: 0.35em; }
+  .page { opacity: 0.7; }
+  .hush { margin-left: 0.5em; font-family: "Segoe Fluent Icons"; }
+  .ticked { margin-left: 0.5em; font-size: 0.86em; opacity: 0.5; }
+</style>
+```
+
+- Ticking needs no background script: the interface script writes `Feed.tasks[i].done` directly, and the Component data page shows it too.
+- The page is kept in `<var>`'s `page`, read and set by its name; each placement has its own, and it is still there at the next lock screen. The markup's `{@const p = page or 1}` covers `page` being `nil` before the script first runs.
+- The weather comes from a `<fetch>` in `<var>`, which no script sets, fetched for each placement's own Place setting.
+- The background script does only what it must: answer calls from outside and send events out. A sync tool uses it like this:
+
+  ```powershell
+  $animelogon = "$env:ProgramFiles\AnimeLogon\animelogon.exe"
+  $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+  Get-Content tasks.json -Raw -Encoding UTF8 | & $animelogon call you.today set-tasks - | Out-Host
+  & $animelogon listen you.today ticked
+  ```
+
+  where `tasks.json` holds something like `[{"title":"Buy milk"},{"title":"Pay the bills","done":true}]`.
+
+## Lights: your server, a token and import [#lights]
+
+Lists the lights in Home Assistant, each switched on or off with a press. The person fills in the server's address and a long-lived access token on the Component data page.
+
+![Lights](/static/img/docs/components/lights.en.png)
+
+```svelte title="lights/component.alc"
+<meta format="2" name="Lights" author="Your name" category="control"/>
+
+<import file="feed.alc"/>
+
+<permissions>
+  <http host={Feed.ha} description="Reads and switches the lights in your Home Assistant"/>
+</permissions>
+
+<store>
+  <list id="lights" max="20">
+    <text id="entity" max="100"/>
+    <text id="name" max="100"/>
+    <toggle id="on"/>
+  </list>
+</store>
+
+<script lang="lua" context="service">
+  local function auth()
+    return "Bearer " .. Secret.token:read()
+  end
+
+  local function load()
+    if not Secret.token then Feed.status = "Fill in the access token" return end
+    local res, why = fetch(Feed.ha .. "/api/states", { headers = { Authorization = auth() } })
+    if not (res and res.ok) then
+      Feed.status = "Cannot reach Home Assistant: " .. tostring(why or res.status)
+      return
+    end
+    local lights = {}
+    for _, s in ipairs(json.decode(res.body) or {}) do
+      if s.entity_id:sub(1, 6) == "light." and #lights < 20 then
+        lights[#lights + 1] = { entity = s.entity_id, name = s.attributes.friendly_name or s.entity_id, on = s.state == "on" }
+      end
+    end
+    Store.lights = lights
+    Feed.status = "Updated " .. os.date("%H:%M")
+  end
+
+  function Service.switch(i)
+    local l = Store.lights[i]
+    if not l then return nil, "gone" end
+    local res, why = fetch(Feed.ha .. "/api/services/light/toggle", {
+      method = "POST",
+      headers = { Authorization = auth(), ["Content-Type"] = "application/json" },
+      body = json.encode({ entity_id = l.entity }),
+    })
+    if not (res and res.ok) then return nil, why or tostring(res.status) end
+    l.on = not l.on
+    return true
+  end
+
+  load()
+  every(60, load)
+</script>
+
+<div anchor="top-right" size="3">
+  {#each Store.lights as l, i}
+    <button class:off={not l.on} on:click={Service.switch(i)}>{l.name}</button>
+  {:else}
+    <p class="empty">{Service.ready and "No lights" or "Lights"}</p>
+  {/each}
+</div>
+
+<style>
+  button { display: block; margin-top: 0.1em; transition: opacity 0.2s, scale 0.1s; }
+  button.off { opacity: 0.5; }
+  button:active { scale: 0.97; }
+  button:state(pending) { opacity: 0.35; }
+  .empty { font-size: 0.5em; opacity: 0.6; }
+</style>
+```
+
+```svelte title="lights/feed.alc"
+<feed>
+  <note text="Fill in your Home Assistant address and a long-lived access token."/>
+  <host id="ha" label="Home Assistant address" schemes="http https"/>
+  <secret id="token" label="Access token"/>
+  <status id="status" label="Status"/>
+</feed>
+```
+
+- `<host>` lets the person fill in their own server's address, and `<http host={Feed.ha}>` allows it.
+- Only the background script reads the token's value, with `Secret.token:read()`; the markup and the interface script can only tell whether it is filled in.
+- The background script writes the `<status>`, which the Component data page shows on the card, so the person can see how the connection is.
+- While a button's call of the background script waits for an answer, `:state(pending)` fades it.
+- `<import>` reads `feed.alc` in its place.
+
+## More examples [#more]
+
+The `skills/animelogon-components/examples/` folder of the AnimeLogon repository has more format 2 components (`format2-*`), each of which passes the import's checks:
+
+| Example | Shows |
+|---|---|
+| `format2-dial` | A dial placed absolutely and turned, with a breathing dot |
+| `format2-pages` | Pages turned with a button |
+| `format2-volume` | Sliders for the system volume and brightness |
+| `format2-media` | Playing, pausing and seeking |
+| `format2-cover` | The album cover and the account picture cut to circles |
+| `format2-details` | More shown when space is pressed |
+| `format2-wallpaper` | Muting the background music and setting its volume |
+| `format2-chime` | A chime on the hour and a click on a button |
+| `format2-system` | The processor, memory and network, with a chart of the last minute |
+| `format2-reflection` | A spectrum with a reflection |
+| `format2-animated` | Lottie animation parts that follow whether music plays |
+| `format2-todo` | Tasks from the Component data page |
+| `format2-todo-backend` | Ticking handled by a background script |
+| `format2-pushed-todo` | Tasks synced through a namespace with a PowerShell script |
+| `format2-weather-sources` | The weather for each placement with a `<fetch>` in `<var>` |
+| `format2-headlines` | A feed's headlines with `<fetch>` and a handler that keeps them in `<var>` |
+| `format2-weather` | The weather from a background script, with an optional token |
+| `format2-flip` | Cards flipped by an interface script that remembers the card and takes a key |
+
+The built-in components are good references too: `parser builtin` lists them all, and `parser builtin <id>` (`parser builtin clock`, for one) prints its `component.alc`; `--lang en` prints it with its words in English alone.

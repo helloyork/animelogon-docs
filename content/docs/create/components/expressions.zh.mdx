@@ -1,0 +1,133 @@
+---
+title: 表达式与块
+description: 标记中可用的表达式、函数，以及 {#if}、{#each}、{#key}、{@const} 四种块。
+---
+
+## 表达式 [#expressions]
+
+标记中的 `{…}` 为表达式，采用 Lua 5.4 语法的表达式部分：
+
+- 值：数字、字符串、`true`、`false`、`nil`、表 `{1, 2, x = 3}`
+- 取值：`a.b`、`a[1]`
+- 运算：`+ - * / // % ^`、连接 `..`、比较 `== ~= < <= > >=`、`and`、`or`、`not`、长度 `#`
+- 不等于写作 `~=`，而非 `!=`；`and`、`or`、`not` 相当于 `&&`、`||`、`!`；`条件 and a or b` 在两个值中选择一个，相当于 JavaScript 的 `条件 ? a : b`
+
+```svelte
+<p>{Battery.percent and Battery.percent .. "%" or "无电池"}</p>
+```
+
+**`nil` 的规则。** 没有值的数据为 `nil`。`nil` 参与算术运算或连接时，结果仍为 `nil`，而 `nil` 不显示任何内容：`{wx.current.temperature_2m .. "°"}` 在获取到温度之前不显示任何内容。可使用 `or` 提供替代值：`{Battery.percent or "--"}%`。
+
+**样式中的 `nil`。** `style="..."` 中任意一个表达式没有值时，整个属性不生效，包括其中的其他声明；某个值不符合属性的要求（例如长度缺少单位）时也是如此。请为表达式提供替代值，或使用 `style:属性={…}` 单独编写该声明，使没有值的情况仅影响该声明：
+
+```svelte
+<p style="width: {Battery.percent or 0}%; color: #FF8080">…</p>
+<p style:width={Battery.percent .. "%"} style="color: #FF8080">…</p>
+```
+
+`parser check` 对以上两种情况给出警告，见[开发与调试](./tools.mdx#parser)。
+
+表达式由 AnimeLogon 计算，每次计算的工作量存在上限，见[一次计算的上限](#limits)。
+
+## 函数 [#functions]
+
+| 函数 | 说明 |
+|---|---|
+| `math.floor`、`math.ceil`、`math.abs`、`math.min`、`math.max`、`math.sqrt`、`math.sin`、`math.cos`、`math.atan` | 与 Lua 相同。 |
+| `math.pi`、`math.huge` | 常数。 |
+| `round(x)` | 四舍五入为整数。 |
+| `clamp(x, lo, hi)` | 将 `x` 限制在 `lo` 至 `hi` 之间。 |
+| `lerp(a, b, t)` | 在 `a` 与 `b` 之间按 `t` 插值。 |
+| `upper(s)`、`lower(s)` | 转为大写、小写。 |
+| `sub(s, i, j)` | 截取子串。 |
+| `len(s)` | 字符串长度。 |
+| `string.format(fmt, …)` | 格式化，支持 `%d %i %x %X %f %F %e %E %g %G %s %%`。 |
+| `tostring(x)`、`tonumber(x)` | 转为字符串、数字。 |
+| `days(date)` | 从今天到 `YYYY-MM-DD` 日期的天数：当天为 0，已过去的日期为负数；参数不是日期时为 `nil`。 |
+| `t(key, args)` | 组件在锁屏语言中的文字，`args` 用于填充占位符，见[多语言](./translation.mdx#t)。 |
+| `Time.at(zone)` | 指定时区的当前时间，见[运行时数据](./runtime-data.mdx#time-zones)。 |
+| `Time.format(pattern, language, zone)` | 按格式（如 `"MM.dd"`）输出日期和时间，见[运行时数据](./runtime-data.mdx#time-format)。 |
+| `tween(value, seconds)`、`spring(value, stiffness, damping)` | 元素的文字仅包含此函数返回的数字时，数字逐步计数至新值，见[动画](./motion.mdx#counting)。属性和样式的平滑变化请使用 CSS 的 `transition`。 |
+
+`days()` 通常与 `<date>` 设置和 `t()` 配合使用，用于显示倒计时；各语言的表述和单复数由组件的[翻译表](./translation.mdx#plurals)决定：
+
+```svelte
+{@const left = days(Settings.day)}
+<p>{left and left > 0 and t("还有 {count} 天", {count = left}) or ""}</p>
+```
+
+## 块 [#blocks]
+
+块决定显示的内容。块中可包含面板、元素或文字。
+
+### if [#if]
+
+```svelte
+{#if Battery.percent and Battery.percent < 20}
+  <p style="color: #FF6060">{Battery.percent}%</p>
+{:else if Battery.percent}
+  <p>{Battery.percent}%</p>
+{:else}
+  <p style="opacity: 0.6">无电池</p>
+{/if}
+```
+
+### each [#each]
+
+`{#each 列表 as 项, 序号}` 为列表的每一项重复其内容，序号从 1 开始。`{:else}` 的内容在列表为空或不存在时显示。
+
+```svelte
+{#each Feed.tasks as task, i}
+  <p class:done={task.done}>{i}. {task.title}</p>
+{:else}
+  <p style="opacity: 0.6">今天没有待办事项</p>
+{/each}
+```
+
+### key [#key]
+
+`{#key 值}` 的值变化时，其中的内容视为新内容：原有元素按 `out:` 离场，新元素按 `in:` 入场，其中的 CSS 动画从头播放，与 Svelte 的 `{#key}` 相同。值相同时，内容保持不变。在以下翻页时钟示例中，数字每次变化时重新播放翻页动画：
+
+```svelte
+{#key Time.minute}
+  <span class="digit" in:rise={{ duration = 0.4 }}>{string.format("%02d", Time.minute)}</span>
+{/key}
+```
+
+两个值相同是指类型和内容均相同：数字 `1` 与字符串 `"1"` 不同；表按内容比较。
+
+### const [#const]
+
+`{@const 名字 = 表达式}` 为同一块中的后续内容定义一个值：
+
+```svelte
+{@const width = (Battery.level or 0) * 4}
+<span class="bar" style:width={width .. "em"}></span>
+```
+
+## 一次计算的上限 [#limits]
+
+以下上限用于防止组件失控，正常组件的用量远低于上限：
+
+- 一次计算最多 200,000 步。表达式的每一步、`{#each}` 的每次重复、标记中的每个元素和每段文字各计为一步。达到上限后，其余内容不再计算，也不显示。
+- 一个 `{#each}` 最多重复 1000 次，其余的项不显示。
+- 表达式得到的字符串最多 4096 个字符：`..` 连接、`string.format` 和 `t()` 的结果超过此长度时为 `nil`。
+- 一次计算显示的文字合计最多 65,536 个字符，`::before` 和 `::after` 的 `content` 也计算在内，超出的部分不显示。
+
+在锁屏上，同时显示的组件还共用锁屏的计算时间：每一帧仅计算可在 0.25 秒内完成的组件，其余组件推迟到后续帧计算，以确保锁屏始终及时响应按键和点击。如果连续 5 秒未能完成全部计算（例如数十个放置使用同一个计算缓慢且每秒重新计算的组件），则从最耗时的组件开始隐藏，直至其余组件每秒合计不超过 0.8 秒；已隐藏的组件在本次锁屏结束前不再显示。设置程序中的预览不隐藏组件。
+
+CSS 的上限见 [CSS 参考](./css.mdx#limits)。
+
+## 重新计算的时机 [#updates]
+
+组件上一次计算时读取的数据变化时，AnimeLogon 重新计算并绘制该组件：
+
+- 每分钟一次；上一次计算读取了 `Time.second` 或 `Time.at(…)` 的 `second`，或使用 `Time.format(…)` 输出了秒时，每秒一次。
+- 上一次计算读取了播放进度时，在音乐播放期间每秒一次。
+- 上一次计算读取的电池、播放内容、音量、亮度、壁纸声音、网络或键盘变化时；Feed 或 Store 变化时。
+- 上一次计算读取的 `System.cpu` 等运行状态读数变化时，最多每秒一次。读取了 `System.uptime` 时每秒一次，其值以每次计算的时刻为准；读取了 `System.restart` 时，仅在其值变化时重新计算。
+- 上一次计算读取的封面、帐户图片、通知（每隔几秒检查一次）、日历（每分钟）和专注状态（每两秒）变化时。
+
+仅计入实际读取的数据：某个设置启用时才读取的 `Time.second`，在该设置关闭期间不会使组件每秒计算；未执行的 `{#if}` 分支、未求值的 `and` 右侧均不计入。将整个 `Time`、`Time.at(…)`、`System` 等作为值使用时（例如 `{@const t = Time}`、`{#each Time as x}`，或使用计算得出的键读取，如 `Time[k]`），视为读取其全部字段。
+
+运行状态、网络和键盘数据仅在屏幕上有组件可能读取时采集；仅读取 `System.restart` 或 `System.uptime` 时，不采集运行状态。封面、帐户图片、通知、日历和专注状态仅在正在使用的主题中有组件可能读取时采集。

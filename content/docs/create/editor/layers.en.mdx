@@ -1,0 +1,105 @@
+---
+title: Layers and the outline
+description: Manage the stacking order, visibility and blending of layers and components.
+---
+
+A layer is a part of the picture that can be moved and adjusted on its own, such as a figure separated from the background, an imported picture or falling particles. The **Layers** list shows the layers and components of the lock screen in stacking order. The item at the top is shown in front, and the item at the bottom is the background.
+
+A component can lie between layers. A layer above a component covers it, for example to place a building or a figure in front of the clock.
+
+![The clock lies between the “Cabin” layer and the background, and the roof covers part of the clock](/static/img/docs/editor/layers-components.en.webp)
+
+## Add content [#add]
+
+**+** at the top of the **Layers** list adds the following:
+
+| Group | Content |
+|---|---|
+| Component | **Add component…** adds a component above all layers. **Add component under all layers…** adds a component between the background and the layers. |
+| Effect | Adds an effect to the selected layer, or adds **Slow camera**. See [Effects](./effects.mdx). |
+| Falling and floating | Petals, snow, rain, fireflies, light dust and stars. See [Particles](./particles.mdx). |
+| Layers | **Picture…** adds a picture layer, **Fill** adds a solid-color or gradient layer, and **Change background…** replaces the background. |
+
+To separate part of the picture into a layer, see [Cut out and mask](./cut-out.mdx).
+
+## Manage layers [#layers]
+
+Drag an item in the list to change the stacking order. Drag a layer onto a group to move it into that group. Right-click a layer for the following actions:
+
+| Action | Shortcut | Description |
+|---|---|---|
+| Hide, Show | <kbd>H</kbd> | The same as the eye button in the list. A hidden layer is not included in the built theme. |
+| Rename | <kbd>F2</kbd> | The name of a layer is shown in the outline on the theme page. Use a name that is easy to recognize. |
+| Duplicate | <kbd>Ctrl</kbd>+<kbd>D</kbd> | |
+| Group | <kbd>Ctrl</kbd>+<kbd>G</kbd> | Moves the selected layers into a new group, so that they can be moved, hidden or given effects together. A group cannot contain components. |
+| Ungroup | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> | |
+| Bring forward, Send backward | <kbd>Ctrl</kbd>+<kbd>]</kbd>, <kbd>Ctrl</kbd>+<kbd>[</kbd> | Also applies to components. |
+| Bring to front, Send to back | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>]</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>[</kbd> | Also applies to components. |
+| Delete | <kbd>Delete</kbd> | |
+
+Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> and click to select several layers.
+
+## Position and size [#transform]
+
+Drag a layer on the stage to change its position, and drag the handles on its border to resize or rotate it. The arrow keys move it 1 pixel, and 10 pixels while <kbd>Shift</kbd> is held.
+
+Under **Transform**, **Horizontal position**, **Vertical position**, **Width** and **Height** are in pixels of the picture. **Fill the picture** makes the layer the same size as the picture.
+
+The background fills the picture by default and cannot be moved. After **Make movable** is enabled under **Appearance** of the background, the background becomes an ordinary layer.
+
+## Blend modes [#blend]
+
+A blend mode determines how a layer is combined with the picture below it. Set **Blend mode** under **Transform**. The names and the calculations are the same as in Photoshop.
+
+| Blend mode | Suited to |
+|---|---|
+| Normal | Most layers. |
+| Screen, Add | Light rays, sparks and lens flares on a black background. Black parts are not visible. |
+| Multiply | Shadows and paper textures on a white background. White parts are not visible. |
+| Soft light, Overlay | Adjusting the tone and contrast of the picture with a **Fill** layer. |
+| Color, Hue | Changing the color of the picture below while keeping its brightness. |
+
+When the picture below is close to white, **Screen** and **Add** have little effect.
+
+## Attach to a bone or mesh [#attach]
+
+An attached layer moves with the bones of another layer. This suits content that keeps its position relative to a figure, such as hair ornaments, earrings and blush. The target layer must have [bones](./bones.mdx).
+
+1. Move the layer to the required position.
+2. Right-click the layer, select **Attach to**, then select **Mesh** or a bone.
+
+| Target | How it follows | Suited to |
+|---|---|---|
+| Bone | Moves and rotates with the bone. The shape of the layer does not change. | Rigid objects such as hair ornaments and earrings. |
+| Mesh | Bends together with the picture below. | Content that sits close to the picture, such as blush and patterns. |
+
+**Attachment** in the properties panel changes the target. When a layer is attached or detached, its position in the picture does not change. **Detach** restores an independent layer.
+
+The displacement caused by an effect of the target layer, such as **Breathing**, is not passed on to the attached layer.
+
+## The outline on the theme page [#outline]
+
+When a theme built from a project contains layers, the **Outline** on the theme page lists both layers and components. Layers are marked **Built into the theme**.
+
+<img src="/static/img/docs/editor/layers-outline.en.webp" alt="The Outline on the theme page, with layers marked Built into the theme" width="339" height="372" />
+
+On the theme page:
+
+- Components can be added, hidden and moved between layers.
+- Layers cannot be edited, hidden or deleted, and the order of the layers relative to each other is fixed.
+- **Add component** adds a component above all layers. It can then be dragged between the layers or under all of them.
+
+To let the user of a theme change values of a layer such as color or strength, set those values as [exposed properties](./values.mdx).
+
+## Limits [#limits]
+
+| Item | Limit |
+|---|---|
+| Layers (including the background, groups and particles) | 64 |
+| Nesting levels of groups | 4 |
+| Pictures and masks together | 32 |
+| Particle layers | 8 |
+| Layers with bones | 8 |
+| Levels of one layer attached to another | 4 |
+
+When a limit is reached, the Editor shows a message.

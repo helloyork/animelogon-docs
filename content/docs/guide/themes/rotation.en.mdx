@@ -1,0 +1,61 @@
+---
+title: Theme rotation
+description: Have the lock screen change themes at intervals, every time it locks, or by time period.
+---
+
+When you add two or more themes to a rotation list, the lock screen changes themes in order or at random at the times you set, and the background of the sign-in screen changes with it.
+
+## The rotation bar [#bar]
+
+The **Rotation** bar at the bottom of **Themes** shows the rotation list that is in effect:
+
+- The themes in the list are in order, and the theme being shown is marked. Drag to change the order. The cross that appears when you point at a theme removes it from the list.
+- Click a theme in the list to switch to it. It shows the next time you lock.
+- The text on the right describes the next change, for example “Switches to … in about 12 minutes” or “Switches at the next lock”.
+- **Add themes…** opens a dialog for choosing themes. The themes you choose are added to the end of the list.
+- The **By time period** switch and the **Rotation settings** button are described below.
+
+When the list has only one theme, it is shown all the time and does not change.
+
+## Add to a rotation list [#add]
+
+You can add a theme to a rotation list in either of these ways:
+
+- Select **Add to rotation** in the **More** menu of a theme card.
+- Select **Add themes…** in the rotation bar or in **Rotation settings**.
+
+To remove a theme, select **Remove from rotation** in the theme menu.
+
+## When it changes and in what order [#when]
+
+In **Rotation settings**, each rotation list has these settings:
+
+| Setting | Values |
+|---|---|
+| **Switch** | At intervals (in minutes or hours, at least 5 minutes), **Every time the screen locks**, **When the period begins**. |
+| **Order** | **In list order**, or **Shuffle**. When shuffling, every theme shows once before the order is shuffled again, and the same theme never shows twice in a row. |
+
+**Every time the screen locks** shows the next theme the next time you lock the screen or start the PC.
+
+Themes change only while you are signed in and the screen is not locked. The theme is never changed while the lock screen is showing, and the sign-in screen background of the new theme is prepared in advance.
+
+## Rotate by time period [#periods]
+
+Time periods show different themes at different times, for example one set during the day and one at night, or one on weekdays and one on weekends.
+
+![A time period in Rotation settings](/static/img/docs/themes/rotation.en.webp)
+
+1. In the rotation bar, turn on **By time period**, or in **Rotation settings**, select **Add period**.
+2. Set the **Start time** and **End time** of the period, or select **All day**. When the end time is earlier than the start time, the period runs past midnight and ends the next day.
+3. In **Repeat**, choose every day, weekdays, weekends, or select individual days of the week.
+4. Add themes to the period. When a period has only one theme, it is shown all the time. When it has several, they rotate by the period's own **Switch** and **Order** settings.
+
+At times outside the periods, the main rotation list is shown. In **Rotation settings** it is called **Other times**. When periods overlap, the one listed first has priority.
+
+Each time a period begins, it continues from where it stopped last time. When the rotation uses time periods, **Add to rotation** in the theme menu becomes the **Rotation lists** submenu, where you can select each period and **Other times**.
+
+## Pause and resume [#pause]
+
+When you manually apply a theme that is not in the current rotation list, the rotation pauses, and the rotation bar shows **Paused**. Select **Resume** to continue.
+
+While the rotation is running, the current theme on **Themes** shows **Current theme · Rotating**.

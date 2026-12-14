@@ -1,0 +1,122 @@
+---
+title: Bones
+description: Use bones to bend and sway branches, hair, ribbons and clothing in a picture.
+---
+
+Bones make a part of a layer bend and sway, for example branches, hair, ribbons and clothing. The picture near a bone deforms with the bone, and the rest stays still. Bones apply to picture layers. Before adding bones, use [cut out](./cut-out.mdx) to separate what is to move into a layer of its own.
+
+## Create a chain of bones [#draw]
+
+1. Select a layer, then click **Bones** on the toolbar.
+2. Select the **Add** mode, then select **Chain** and **Soft**.
+3. Drag from the root to the tip, drawing a line along the branch or the lock of hair. Alternatively, click the points one after another, then press <kbd>Enter</kbd> to finish, or <kbd>Esc</kbd> to cancel.
+
+The Editor divides the line into bones, calculates the weights and enables [sway](#sway). The start of the line is the root and stays in place; the end of the line is the tip and sways the most. When a soft chain is first added and the layer contains more than the chain covers, the Editor also creates **Torso**, which holds the rest in place. Draw chains only on the parts that are to sway.
+
+![The Add mode of the Bones tool: the layer of a twig has three chains of bones](/static/img/docs/editor/bones-add.en.webp)
+
+In this picture, **Bone 1** is a rigid chain that holds the main branch on the right in place; **Bone 2** and **Bone 3** are soft chains that make the two thin twigs sway.
+
+| Option | Description |
+|---|---|
+| Chain | Made up of several bones. Suited to branches, long hair, ribbons and hems. |
+| Single bone | Contains one bone only. Suited to adding a branch to an existing chain. Sway is not enabled by default. |
+| Soft | The picture bends smoothly along the bones. Suited to branches, leaves, hair and clothing. |
+| Rigid | The picture bends only at the joints. Suited to bodies and arms. Sway is not enabled by default. |
+| Segments | The number of bones in the chain, 12 at most. **Auto** determines the number from the length and curvature of the line. |
+
+When drawing starts from the end of an existing chain, the chain is extended; when it starts from a joint in the middle, the new chain becomes a child of the bone at that point. The bending, the number of segments and the parent bone can be changed on the **Bone** card in the properties panel.
+
+## Modes [#modes]
+
+| Mode | Purpose |
+|---|---|
+| Adjust | Drag a joint to change the position of a bone. Double-click a bone to add a joint, and press <kbd>Delete</kbd> to delete the selected joint. |
+| Add | Creates a chain of bones or a single bone. |
+| Weights | Changes how much each part of the picture moves with the bones. See [Weights](#weights). |
+| Pose | Sets the rotation angle and position of bones. See [Pose](#pose). |
+| Mesh | Changes the mesh used for deformation. See [Mesh](#mesh). |
+| Shapes | Creates local deformations, blinking and eye movement. See [Shapes and eyes](./shapes.mdx). |
+
+## Sway [#sway]
+
+**Sway** makes a chain of bones swing back and forth continuously, simulating a steady wind. After a chain is selected, enable and set it in the properties panel.
+
+<img src="/static/img/docs/editor/bones-sway.en.webp" alt="The parameters of Sway" width="297" height="352" />
+
+**Wind** sets the amount and the period together: **Breeze** is 6° and 5 seconds, **Wind** is 12° and 4 seconds, and **Gale** is 22° and 2.8 seconds.
+
+| Parameter | Change as the value increases |
+|---|---|
+| Angle | The angle through which the tip swings to either side increases. |
+| Period | The time of one swing back and forth increases, and the swing slows down. |
+| Tip lag | The lag of the tip behind the root increases. At 0%, the chain swings in sync. |
+| Phase | The starting position of the swing within the period moves later, to offset neighboring chains. |
+| Irregularity | The difference between one swing and the next increases. |
+| Lean | The angle at which the tip is steadily deflected increases. A negative value deflects it to the other side. |
+
+A new chain takes the settings of the previous chain, and its phase is offset automatically. **Apply sway to sibling bones** applies the current settings to the other chains with the same parent bone, and the phase of each chain is kept. Parameters such as **Angle** can [follow sound](./values.mdx). To edit each swing individually, use [Convert to keyframes](./curves.mdx#bake). To make hair sway with the animation of the body, use [physics](./physics.mdx).
+
+### Breathing and head sway [#torso]
+
+After **Torso** or another rigid chain made up of several bones is selected, **Breathing** and **Head sway** can be enabled. **Breathing** makes the chest rise and fall periodically, and **Head sway** makes the head sway at random through small angles. Drawing a rigid chain along the body replaces the **Torso** created automatically.
+
+## Weights [#weights]
+
+Weights determine how much each part of the picture moves with the bones. The Editor calculates the weights automatically from the positions of the bones and the colors of the picture. In the **Weights** mode, color shows the weights of the selected chain: red areas follow the bones fully, blue areas follow them slightly, and areas without color do not follow.
+
+![The Weights mode: color shows the weights of Bone 2](/static/img/docs/editor/bones-weights.en.webp)
+
+When the automatically calculated area is not accurate, use the brush to change the weights:
+
+| Control | What it does |
+|---|---|
+| Add, Subtract | Increases or decreases the weights where the brush passes. |
+| Smooth | Reduces the difference in weights between neighboring positions. |
+| Size, Strength | The size of the brush and the change made by one stroke. Press <kbd>[</kbd> or <kbd>]</kbd> to make the brush smaller or larger. |
+| Restore automatic weights | Clears all weights painted by hand in the layer. |
+| Lock weights | A chain that is locked is not affected by the brush. |
+
+## Pose [#pose]
+
+**Pose** sets the rotation angle and position of a single bone. It can be used together with sway and physics, and the rotation angles of all of them are added.
+
+1. Select the **Pose** mode, then select **Rotate** or **Move**.
+2. Drag a bone. Child bones move with their parent. While <kbd>Shift</kbd> is held, rotation goes in steps of 15°, and movement is only horizontal or vertical.
+3. To create an animation, enable **Auto key**, then set the pose at different moments.
+
+When **Auto key** is not enabled and the bone has no keyframes, the pose stays the same throughout the animation. **Reset pose** restores the selected bone, and **Reset all poses** restores all bones of the layer; when keyframes exist, only the value at the playhead is restored, and no keyframes are deleted. The **Pose** card in the properties panel also contains **Horizontal offset**, **Vertical offset**, **Length** and **Thickness**, all of which support keyframes.
+
+## Mesh [#mesh]
+
+Bones deform the picture by moving the vertices of the mesh. In most cases the mesh does not need to be changed.
+
+| Control | What it does |
+|---|---|
+| Density | How dense the mesh is. As the value increases, bending is smoother. |
+| Margin | How far the mesh extends beyond the edge of the picture. |
+| Refine | Uses the brush to raise the density of the mesh locally. Suited to parts that bend a lot. |
+| Pin | Uses the brush to mark areas that stay still while the bones sway. |
+| Lock mesh | Keeps the current mesh. When enabled, density and margin cannot be changed, and the mesh is not regenerated when bones are changed. |
+
+## Limits [#limits]
+
+Bones can be added to at most 8 layers, and each layer can have at most 64 bones.
+
+## Troubleshooting [#troubleshooting]
+
+### “The bones do not lie on the layer's picture.” is shown [#outside]
+
+The line lies entirely in a transparent area of the layer, or in an area hidden by a mask. Draw it again along the visible picture.
+
+### The body or the background sways with the hair [#body-moves]
+
+The area of the weights extends beyond the hair. In the **Weights** mode, use the **Subtract** brush to clear the excess, or in the **Mesh** mode use the **Pin** brush to mark that area.
+
+### The tips of the hair do not sway with the bones [#tip-still]
+
+The chain does not reach the tips of the hair, or the weights at the tips are too low. In the **Adjust** mode, move the joint at the end, or use the **Add** brush to raise the weights at the tips.
+
+### The edges of the hair tear [#torn]
+
+Long, thin hair suits only small amounts of swing. Lower **Angle** of **Sway**. Setting the playback speed of the timeline to 0.25× allows the picture to be checked at the largest angle of the swing.

@@ -1,0 +1,234 @@
+---
+title: 主题包格式
+description: 主题包的文件组成、theme.xml 的元素与属性，以及主题包的检查与打包。
+---
+
+主题包（`.altheme`）包含一个主题及其使用的文件。AnimeLogon 可以将主题库中的主题[导出为主题包](../../guide/themes/sharing.mdx#package)，[Editor](../editor/building.mdx#export) 也可以将工程导出为主题包。本页说明主题包的格式，适用于手动编写、批量生成和检查主题包。
+
+## 创建主题包 [#create]
+
+主题包由文件夹打包生成。`theme.xml` 描述主题的内容，其他文件由 `theme.xml` 引用：
+
+```text
+evening\
+  theme.xml
+  wallpaper.jpg
+  music\
+    rain.m4a
+    wind.m4a
+  greeting\
+    morning.wav
+  components\
+    today.alcomp
+```
+
+使用 [`alc`](../components/tools.mdx#alc) 创建并打包主题包：
+
+1. 运行 `alc new evening --template theme`，从模板创建文件夹。
+2. 编辑 `theme.xml`，并将引用的文件添加到文件夹中。
+3. 在文件夹中运行 `alc check`。检查规则与导入时相同，并报告错误所在的文件和行，以及组件不接受的设置值。
+4. 运行 `alc pack`，在 `.alc\build\` 中生成 `.altheme` 文件。
+5. 运行 `alc app`，在[沙盒](../components/tools.mdx#sandbox)中打开该主题包并查看效果。
+
+检查时不解码壁纸和音频文件。此类文件在导入时解码，无法解码时导入失败。
+
+## theme.xml [#theme-xml]
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="2" name="傍晚" author="你的名字">
+  <wallpaper ref="wallpaper.jpg" fit="fill" focus="0.5,0.4" brightness="0.9"/>
+  <wake style="slide" duration="0.6"/>
+  <music volume="0.7">
+    <sound ref="music/rain.m4a" name="雨声"/>
+    <sound ref="music/wind.m4a" name="风声"/>
+  </music>
+  <greeting volume="0.8">
+    <sound ref="greeting/morning.wav" name="早上好"/>
+  </greeting>
+  <component id="clock" ref="clock">
+    <set key="p1.anchor" value="bottom-left"/>
+    <set key="time.weight" value="300"/>
+  </component>
+  <component id="today" ref="components/today.alcomp"/>
+</theme>
+```
+
+| 元素 | 数量 | 内容 |
+|---|---|---|
+| [`<theme>`](#theme) | 1 | 根元素：格式版本、名称和作者 |
+| [`<wallpaper>`](#wallpaper) | 1 | 壁纸及其显示方式 |
+| [`<credit>`](#credit) | 最多 1 个 | 壁纸的出处 |
+| [`<wake>`](#wake) | 最多 1 个 | 唤醒过渡 |
+| [`<music>`](#music) | 最多 1 个 | 背景音乐 |
+| [`<greeting>`](#greeting) | 最多 1 个 | 问候 |
+| [`<component>`](#component) | 最多 64 个 | 组件 |
+| [`<layer>`](#layers) | 最多 8 个 | 遮挡组件的图层 |
+
+`theme.xml` 使用 UTF-8 编码，最大 64 KB。无法识别的元素和属性会导致检查和导入失败。
+
+### `<theme>` [#theme]
+
+| 属性 | 说明 |
+|---|---|
+| `format` | 必填。[格式版本](#format)。 |
+| `name` | 必填。主题名称，1 至 40 个字符。 |
+| `author` | 作者，最多 40 个字符。 |
+
+### 格式版本 [#format]
+
+`format` 表示读取该主题所需的最低版本。手动编写时使用 `2`；包含图层时使用 `3`。
+
+| `format` | 适用的内容 | 支持的版本 |
+|---|---|---|
+| `1` | 下列内容以外的主题 | AnimeLogon 1.0 及更高版本 |
+| `2` | 背景音乐、问候、署名、焦点、非默认的交叉淡化、超过 8 个组件、网页壁纸、格式 2 的组件、`clock`、`battery`、`media`、`countdown`、`spectrum` 以外的内置组件，以及 AnimeLogon 1.0 不支持的设置 | 取决于所用的功能，见[版本兼容](../../guide/themes/sharing.mdx#compatibility) |
+| `3` | 图层 | AnimeLogon 1.3 及更高版本 |
+
+### `<wallpaper>` [#wallpaper]
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `ref` | 必填 | 壁纸文件：`wallpaper.mp4`、`wallpaper.png`、`wallpaper.jpg`、`wallpaper.webp`，[网页壁纸](./web-wallpaper.mdx#sharing) `wallpaper.alweb`，或场景壁纸 `wallpaper.alscene`（AnimeLogon 1.3 及更高版本）。`default` 为 AnimeLogon 的内置壁纸，`none` 为黑色背景。 |
+| `fit` | 必填 | 契合度：`fill`（填充）、`fit`（适应）或 `stretch`（拉伸）。 |
+| `focus` | `0.5,0.5` | 焦点，格式为 `x,y`，自壁纸左上角起以 0 至 1 计，不含空格。契合度为 `fill` 时，裁切后的画面保留此点。 |
+| `brightness` | `1` | 亮度，0.1 至 1。 |
+| `blur` | `0` | 模糊，0 至 5，以屏幕高度的百分比计。 |
+| `crossfade` | `1` | 视频循环时首尾交叉淡化的秒数，0 至 5，且不超过视频时长的三分之一。首尾已衔接的视频使用 `0`。 |
+
+### `<credit>` [#credit]
+
+壁纸的出处，显示在主题库中，不显示在锁屏上。至少包含一个属性。
+
+| 属性 | 说明 |
+|---|---|
+| `name` | 原作名称，1 至 128 个字符。 |
+| `workshop` | 壁纸的 Steam 创意工坊 ID。 |
+
+包含 `<credit>` 时，`<theme>` 的 `author` 填写原作者。
+
+### `<wake>` [#wake]
+
+从锁屏切换到登录界面时的过渡。
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `style` | `fade` | 过渡效果：`fade`（淡出）、`zoom`（缩放淡出）、`slide`（上滑）或 `cut`（无）。 |
+| `duration` | `0.5` | 时长，0.1 至 2 秒。 |
+
+### `<music>` [#music]
+
+锁屏显示期间播放的背景音乐。省略 `<music>` 时，播放壁纸自身的声音。
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `ref` | — | 单个音频文件 `music.wav`、`music.mp3`、`music.m4a` 或 `music.flac`，循环播放。`video` 为壁纸自身的声音，`none` 为不播放。 |
+| `volume` | `1` | 音量，0 至 1。 |
+| `crossfade` | `1` | 循环或切换曲目时交叉淡化的秒数，0 至 5。 |
+
+使用多个音频文件时，以 1 至 32 个 `<sound>` 代替 `ref`，各曲目随机播放：
+
+| 属性 | 说明 |
+|---|---|
+| `ref` | 必填。`music/<名称>.wav`、`.mp3`、`.m4a` 或 `.flac`。 |
+| `name` | 曲目在 AnimeLogon 中显示的名称，最多 128 个字符。省略时显示文件名。 |
+
+每个音频文件最长 20 分钟。
+
+### `<greeting>` [#greeting]
+
+登录或解锁并进入桌面后播放的声音，每次从列表中随机选择一个。包含 1 至 16 个 `<sound>`，其属性与背景音乐的相同，`ref` 为 `greeting/<名称>.wav`、`.mp3`、`.m4a` 或 `.flac`。每个音频文件最长 30 秒。
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `on` | `true` | 导入后是否启用问候。 |
+| `volume` | `1` | 音量，0 至 1。 |
+
+### `<component>` 与 `<set>` [#component]
+
+`<component>` 放置一个内置组件，或主题包 `components\` 中的组件；`<set>` 指定该组件的设置、位置和大小。属性和可用的键见[随主题包分发](../components/packaging.mdx#theme-package)。
+
+组件按书写顺序叠放，后写的组件显示在先写的组件之上。
+
+## 图层 [#layers]
+
+图层是壁纸中的一部分，例如人物或山峰，显示在组件之上，用于遮挡组件。图层与组件按书写顺序叠放：
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="3" name="山后的月亮">
+  <wallpaper ref="wallpaper.jpg" fit="fill"/>
+  <component id="moon" ref="moon"/>
+  <layer id="hills" name="山" shape="layers/hills.png"/>
+  <component id="clock" ref="clock"/>
+</theme>
+```
+
+在此主题中，山遮挡月相组件，时钟显示在山之上。
+
+| 属性 | 说明 |
+|---|---|
+| `id` | 必填。图层的标识，规则与组件的 `id` 相同，且不能与主题中的组件或其他图层重复。 |
+| `name` | 必填。图层在主题页「大纲」中显示的名称，1 至 40 个字符。 |
+| `shape` | 图层的形状：`layers/<名称>.png`。 |
+| `own` | `true` 表示文件为图层的画面，而非形状。由 Editor 写入，默认为 `false`。 |
+
+形状文件的要求：
+
+- 使用 8 位灰度 PNG，覆盖整个壁纸，宽高比与壁纸相同。白色区域为图层，黑色区域不属于图层，灰色为半透明的边缘。
+- 也可以使用带透明度的 PNG，其中不透明的区域为图层。
+- 长边超过 4096 像素的图片会被缩小。
+
+图层显示壁纸在该时刻的画面，其形状不随视频移动，因此视频壁纸中仅适合将静止的部分设为图层。内置壁纸、黑色背景和插件的画面不支持图层：检查时不报告错误，但图层不会显示。
+
+手动制作形状文件之外，也可以在 Editor 中使用[抠图](../editor/cut-out.mdx)创建图层。
+
+## .altheme 文件 [#altheme]
+
+`.altheme` 是不压缩（存储）的 zip 文件，最大 1 GB，仅包含下列文件：
+
+| 文件 | 数量 | 限制 |
+|---|---|---|
+| `theme.xml` | 1 | 64 KB |
+| `wallpaper.mp4`、`.png`、`.jpg`、`.webp`、`.alweb` 或 `.alscene` | 最多 1 个 | 图片 256 MB |
+| `components/<名称>.alcomp` | 最多 64 个 | 每个 256 MB |
+| `components/<名称>.xml`（格式 1 的组件） | 与 `.alcomp` 合计最多 64 个 | 每个 64 KB |
+| `music.<扩展名>` 或 `music/<名称>.<扩展名>` | 最多 32 个 | 每个 256 MB，20 分钟 |
+| `greeting/<名称>.<扩展名>` | 最多 16 个 | 每个 32 MB，30 秒 |
+| `layers/<名称>.png` | 最多 8 个 | 每个 64 MB |
+| [`fonts/<SHA-256>.ttf`、`.otf` 或 `.ttc`](#fonts) | 最多 16 个 | 每个 32 MB |
+| [`pictures/<标识>.png`](#pictures) | 最多 16 个 | 每个 256 MB |
+| `preview.png` | 最多 1 个 | 16 MB |
+
+- `<名称>` 为 1 至 32 个字符，由小写字母、数字、`_` 和 `-` 组成，以字母或数字开头。不能使用 [Windows 保留的设备名](../components/packaging.mdx#alcomp)。
+- 除 `preview.png` 外，文件必须由 `theme.xml` 引用；引用的文件必须存在。
+- 不使用 `alc` 打包时，选择「存储」压缩方式，且不要加入文件夹条目。包含压缩、加密或 zip64 条目的文件无法导入。
+
+### 字体文件 [#fonts]
+
+组件的字体设置可以指定为电脑上安装的字体，或主题包携带的字体文件。使用字体文件时：
+
+1. 计算字体文件的 SHA-256：
+
+   ```powershell
+   (Get-FileHash SourceHanSans.otf).Hash.ToLower()
+   ```
+
+2. 将该文件以 SHA-256 命名，添加到 `fonts\` 中，例如 `fonts\3f1c…e9.otf`。扩展名与字体的格式一致。
+3. 将 SHA-256 设为字体设置的值：`<set key="font" value="3f1c…e9"/>`。
+
+导入后，字体文件添加到 AnimeLogon 的字体库，可供所有主题使用，删除主题时不会随之删除。分发字体文件前，请确认其许可允许再分发。
+
+### 图片设置 [#pictures]
+
+组件的[图片设置](../components/settings.mdx)的值为 64 位小写十六进制标识，对应的图片为 `pictures\<标识>.png`。导出主题包时选择「导出（含照片）」，AnimeLogon 会写入此类文件。
+
+## 导入 [#import]
+
+导入主题包时：
+
+- 主题和携带的组件分配新的标识。已安装内容相同的组件时，使用已安装的组件。
+- 壁纸、音频、字体和图片解码后保存到主题库。
+- 主题添加到主题库，不会自动应用。
+
+用户在主题页中的更改不会写入主题包，需要重新[导出](../../guide/themes/sharing.mdx#package)。

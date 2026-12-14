@@ -1,0 +1,269 @@
+---
+title: Network and fetching
+description: Declare the addresses a component may reach, fetch on a schedule with <fetch>, and make requests, use tokens and decode feeds and images in the background script.
+---
+
+## When a component may use the network [#conditions]
+
+A component reaches the network only while all of these hold:
+
+- Somebody has signed in and locked the computer. On the sign-in screen at startup there is never a network: `fetch` and `ws.connect` answer `nil, "offline"`, a `<fetch>` fetches nothing, and the component shows what was fetched last.
+- The address is one `<permissions>` declares.
+- Settings › Components › Allow components to use the network is on (it is by default).
+
+The requests leave from a separate AnimeLogon process in the person's session, with their proxy and VPN; the component's scripts have no network of their own. Requests to [programs on this computer](#this-computer) leave from another process, without a proxy.
+
+## Declaring addresses [#addresses]
+
+```svelte
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="Fetches the weather for the place you choose"/>
+  <http url="https://*.example.com/feeds/*" description="Reads the example.com news feeds"/>
+  <http url="http://192.168.1.20:8080/*" description="Reads the printer's status page"/>
+  <http url="http://127.0.0.1:8085/data.json" description="Reads the hardware monitor's readings"/>
+  <http host={Feed.ha} description="Your Home Assistant"/>
+  <websocket url="wss://stream.example.com/*" description="Live scores"/>
+</permissions>
+```
+
+- `<http>` is for `fetch` and `<fetch>` (`https`, `http`); `<websocket>` for `ws.connect` (`wss`, `ws`).
+- Each needs a `description` (at most 200 characters) saying what it is for. The install confirmation lists every address, with its description behind a ⋯ button beside it; those in the local network and those of programs on this computer are each listed apart. At most 32.
+- `url="scheme://host[:port][/path]"`: the scheme is always written. Without a port, the scheme's own (443 or 80); without a path, every path. `*` in the path stands for any characters, `/` included. A request is allowed when its scheme, host and port are the entry's and its path matches; its query is not looked at.
+- The host may start with `*.`: `*.example.com` covers every subdomain of `example.com` at any depth, but not `example.com` itself, which is an entry of its own. What follows `*.` may not be a public suffix, a name under which anybody can register one (the [Public Suffix List](https://publicsuffix.org)): `*.com`, `*.co.uk`, `*.github.io` and `*.local` are refused. `*` stands only for the whole leftmost label: `a*.example.com` and `api.*.example.com` are refused.
+- An IP address is written whole (`192.168.1.20`, `[fe80::1]`), never with a wildcard. A machine's name (`nas`, `homeassistant.local`) is written whole too.
+- Private, loopback and link-local addresses, names of one label, and names under `.local`, `.lan`, `.home.arpa`, `.internal` or `.localhost` are local-network addresses. A request to an internet entry whose name leads to such an address is refused.
+- `localhost`, `127.0.0.1` and `[::1]` are this computer's addresses: see [Programs on this computer](#this-computer) below.
+- `host={Feed.<id>}` names a `<host>` module of the Feed: it allows the address the person fills in on the Component data page (such as `http://192.168.1.10:8123`), with every path. Until it is filled in, it allows nothing. The person alone writes that address.
+
+The import and `parser` check all of these rules.
+
+### Programs on this computer [#this-computer]
+
+Many programs offer an interface on this computer itself: hardware monitors, music players, streaming software. A component that declares an address of `localhost`, `127.0.0.1` or `[::1]` reaches them, with `fetch`, `<fetch>` and `ws.connect` written as ever:
+
+```svelte
+<permissions>
+  <http url="http://127.0.0.1:8085/data.json" description="Reads the hardware monitor's readings"/>
+  <websocket url="ws://localhost:4455/*" description="Reads the streaming software's current scene"/>
+</permissions>
+```
+
+- The install confirmation lists these addresses apart, as Programs on this computer.
+- Only the ports and paths declared are reached. A redirect may only stay on the same port: one to another port or another host gives `blocked`.
+- Only these three are this computer. Another name is not, even one that leads here; other `127.x.x.x` addresses cannot be reached.
+- These requests leave from another AnimeLogon process, without a proxy. It starts only while the computer is locked, at a component's first request to this computer, and it too needs Allow components to use the network on.
+- The address the person fills in on the Component data page (`host={Feed.<id>}`) may be this computer's too, such as `http://127.0.0.1:8123`.
+
+## fetch: fetching without a script [#fetch]
+
+Most data from the network needs no background script: declare where it comes from with `<fetch>`, and AnimeLogon fetches it on a schedule while a lock screen is up and keeps it. Written in `<var>`, a `<fetch>` is a variable that holds what it fetched, and the component needs no script at all:
+
+```svelte
+<meta format="2" name="Weather" author="Your name" category="weather"/>
+
+<settings>
+  <place id="where" label="Place" default="31.23,121.47"/>
+</settings>
+
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="Fetches the weather for the place you choose"/>
+</permissions>
+
+<var>
+  <fetch id="wx" type="json" every="30m"
+         url="https://api.open-meteo.com/v1/forecast?latitude={Settings.where.lat}&amp;longitude={Settings.where.lon}&amp;current=temperature_2m"/>
+</var>
+
+<div anchor="top-right" size="4">
+  <p>{wx and wx.current and round(wx.current.temperature_2m) .. "°" or "--°"}</p>
+</div>
+```
+
+What a `<fetch>` fetches goes where the component says:
+
+- **Written in `<var>`:** the `<fetch>` is a variable, read by its `id` in the markup and the interface script, such as `wx.current.temperature_2m`. It holds the whole result, and nothing sets it.
+- **`handler={fn}`:** a function of the interface script, which each placement calls with its own result: once the script's first run ends, with the result kept from before if there is one, and then once for each new result. It keeps what it needs in `<var>` or the Store, in the shape their declarations give. A failed try calls nothing. A `<fetch>` in `<var>` may have a handler too.
+- **Neither:** only the background script reads it, with `Fetch.<id>.of(instance)`. Without a background script, a `<fetch>` that nothing reads is refused.
+
+Outside `<var>`, a `<fetch>`'s `id` is not a name: the markup cannot read `news` below, and in a script `news` is an ordinary variable.
+
+```svelte
+<fetch id="news" type="rss" url="https://feeds.bbci.co.uk/news/rss.xml" every="1h" max="10" handler={onNews}/>
+
+<var>
+  <text id="source"/>
+  <list id="headlines" max="10">
+    <text/>
+  </list>
+</var>
+
+<script lang="lua">
+  function onNews(feed)        -- what rss gives: {title, link, items}
+    source = feed.title or ""
+    local titles = {}
+    for i, item in ipairs(feed.items or {}) do
+      titles[i] = item.title or ""
+    end
+    headlines = titles         -- checked against <var>, and kept across lock screens
+  end
+</script>
+```
+
+| Attribute | Description |
+|---|---|
+| `id` | Required. A lowercase letter, then lowercase letters, digits and `_`, at most 32 characters; never a reserved name, a `<var>` variable, a Feed module or a store key. In `<var>`, the name of the variable that holds the result. |
+| `handler` | A function of the interface script that each placement gives its result to, written `handler={onNews}`. |
+| `type` | Required. `json`, `text`, `xml`, `rss`, `ics` or `image`; see the table below. |
+| `url` | Required. At most 512 characters, an address `<permissions>` declares; see [References in the address](#fetch-url). |
+| `every` | How often: a whole number and `s`, `m`, `h` or `d`, from 5 minutes to 7 days, `30m` by default. |
+| `max` | `text`: the most characters kept (1 to 65536, 65536 by default); `rss`: the most items (1 to 100, 20 by default); `ics`: the most events (1 to 200, 50 by default). |
+| `days` | `ics`: how many days of events from today's midnight (1 to 62, 7 by default). |
+| `size` | `image`: the most pixels on the picture's longer side (16 to 1024, 512 by default). |
+
+| `type` | Result |
+|---|---|
+| `json` | The value the JSON reads as. |
+| `text` | A string. |
+| `xml` | What `xml.decode` gives; see [Decoding text](#decode). |
+| `rss` | `{title, link, items}`, each item `{title, link, date, summary, image}`, summaries cut to 300 characters. |
+| `ics` | `{name, events}`, each event `{summary, location, start, finish, allDay}`, recurring events expanded. |
+| `image` | `{picture, width, height}`; `picture` is for an `<img>`'s `src` or a CSS background image's `url()`. |
+
+- `<header name="…" value="…"/>` children send headers, at most 8. Headers AnimeLogon sends itself, such as `Host`, `Content-Length` and `Connection`, are refused.
+- A component has at most 16 `<fetch>`es, those in `<var>` among them.
+- A `<fetch>` made once for each setting (see below) gives each placement's handler that placement's result. Keep it in `<var>`, which each placement has its own of: the Store is one for the whole computer, and two placements writing the same key overwrite each other.
+- The result must fit the store's limits (1 MB, nested 16 deep, 64 KB to a string), or the fetch counts as failed.
+- A component with `<fetch>`es and no script shows no Background script on the install confirmation; a handler needs the interface script, which it lists. With a background script, both run in one background process, the `<fetch>`es first.
+
+**How it went.** `Fetch.<id>.updated` is when it last succeeded and `Fetch.<id>.checked` when it was last tried (both `os.time()` seconds); while the last try failed, `Fetch.<id>.error` says why. A failure leaves the result as it was, and the lock screen goes on showing the last data.
+
+**`every` counts across lock screens.** What was fetched ten minutes ago is not fetched again when the lock screen comes back; a failed fetch is tried again after two minutes.
+
+### References in the address [#fetch-url]
+
+After the host, `url` may hold references, filled in when it is fetched:
+
+- `{Settings.<id>}`, `{Settings.<id>.<field>}`: the placement's setting; a place as `.lat`, `.lon` or `.id`. A `<fetch>` that names a setting is fetched once for each different value among the placements on the screens, and each placement reads its own (two placements showing two cities read two temperatures). At most 16 are kept. The background script reads one placement's with `Fetch.<id>.of(instance)`.
+- `{Feed.<id>}`, `{Feed.<id>.<field>}`: a Feed module's value (a text, number, toggle, choice, date or time; a place as `.lat`, `.lon` or `.name`). When the person changes it, it is fetched again at once.
+- `{Secret.<id>}`: a token the person filled in, put in as it is by the background process. A private calendar link that is itself the token is written `url="{Secret.<id>}"`.
+
+Values put into an address are percent-encoded; values put into a header go in as they are. A `<host>` module's address may start the `url`: `url="{Feed.ha}/api/states/sun.sun"`, with `<http host={Feed.ha} …/>` declared.
+
+## fetch(): requests from the background script [#fetch-function]
+
+`fetch(url, options)` sends an HTTP request and waits for the answer, without holding up anything else the background script does.
+
+```lua
+local res, why = fetch("https://api.open-meteo.com/v1/forecast?latitude=31.2&longitude=121.5&current=temperature_2m")
+if res and res.ok then
+  Store.temp = json.decode(res.body).current.temperature_2m
+else
+  print("no weather this time: " .. tostring(why or res.status))  -- the store keeps the last one
+end
+```
+
+| `options` | Description |
+|---|---|
+| `method` | `GET` (the default), `HEAD`, `POST`, `PUT`, `PATCH`, `DELETE` or `OPTIONS`. |
+| `headers` | A table of headers. Headers AnimeLogon sends itself are refused. |
+| `body` | A string; not for `GET` or `HEAD`. |
+| `timeout` | 1 to 8 seconds, 8 by default, so that a call waiting on a request is answered within its 10 seconds. |
+| `binary` | `true`: the body comes back as the bytes it is, for `picture`. |
+
+It answers `res`: `res.ok` (`true` for a status from 200 to 299), `res.status`, `res.headers` (by lowercase name), `res.body` (text, with bytes that are not UTF-8 read as U+FFFD; with `binary`, the bytes as they came; at most 4 MB) and `res.url` (where it ended up). At most 5 redirects are followed, each checked against the declared addresses.
+
+A request that gets no answer gives `nil, why, detail`:
+
+| `why` | When |
+|---|---|
+| `offline` | The sign-in screen at startup, Allow components to use the network off, or the network process is not there (the one for programs on this computer could not start, too) |
+| `invalid` | The address or the options are not ones it takes |
+| `blocked` | The address, or a redirect, is not declared, leads from an internet entry into the local network, or leaves the port of a program on this computer |
+| `busy` | More than 4 requests of the component at once, or 60 in a minute |
+| `timeout` | No answer in time |
+| `too large` | An answer larger than 4 MB |
+| `failed` | The name, the connection, the server's certificate or the server failed |
+
+## WebSocket [#websocket]
+
+`ws.connect(url, options)` opens a WebSocket (`wss://`, `ws://`; `options` may give `headers` and `timeout`) and waits until it is open. It answers a connection, or `nil, why, detail`:
+
+| Method | Description |
+|---|---|
+| `c:send(text)` | Sends a text message. |
+| `c:onMessage(fn)` | `fn(text)` for each text message that comes. Binary messages are not passed on; at most 1 MB a message, 20 a second on average. |
+| `c:onClose(fn)` | `fn(why)` when the server or the network closes it. |
+| `c:close()` | Closes it. |
+
+A background script has at most 8 open; they all close when it ends.
+
+## Tokens [#secret]
+
+A personal token or a private link is a `<secret>` module of the Feed: the person fills it in on the Component data page, which never shows it again, and it is kept apart from the store, encrypted.
+
+```svelte
+<feed>
+  <host id="ha" label="Home Assistant address" schemes="http https"/>
+  <secret id="token" label="Access token"/>
+</feed>
+
+<permissions>
+  <http host={Feed.ha} description="Reads and switches the lights in your Home Assistant"/>
+</permissions>
+
+<script lang="lua" context="service">
+  if Secret.token then
+    local res = fetch(Feed.ha .. "/api/states", {
+      headers = { Authorization = "Bearer " .. Secret.token:read() },
+    })
+  end
+</script>
+```
+
+- `Secret.<id>` is a token object once the person fills it in, and `nil` until then. The interface script and the markup can tell from it whether it is filled in: `{Secret.token and "Connected" or "Fill in the access token"}`.
+- **`:read()` reads it.** In the background script it gives the value; in the interface script, the empty string `""`.
+- **`tostring` hides it.** `tostring(Secret.token)`, `print` of it, a log line or the markup showing it all give `<secret token>`. Only `:read()` gives the value.
+- A token object is not a string: call `:read()` to use it as one. The value it reads is a plain string, for `fetch` and `ws.connect`.
+- A `<fetch>`'s `url` and a `<header value>` may hold `{Secret.<id>}` too, put in by the background process.
+- The background script can send a token to any address `<permissions>` declares, so a component with tokens must declare its addresses. The install confirmation lists the tokens it uses.
+- Tokens are never exported, and go when the component goes.
+
+## Decoding text [#decode]
+
+Besides `json.decode`, the background script and the interface script read text with these. Each gives `nil` and why for text it cannot read, never guesses, and reads at most 8 MB; none reads a DTD, expands an entity of its own or fetches anything.
+
+| Function | Gives |
+|---|---|
+| `xml.decode(text)` | The root element: `{name, attr = {name = value}, text, children = {elements…}}`. `text` is the element's own character data (CDATA included), `""` when it is only white space. Names keep their prefixes (`media:thumbnail`). UTF-8, or ISO 8859-1 and Windows-1252 where the document says so. At most 100000 elements, 64 deep. |
+| `rss.decode(text, {max})` | An RSS 0.9x, 1.0 or 2.0 feed, or an Atom feed: `{title, link, description, updated, items}`, each item `{title, link, id, date, summary, image}`, in the feed's order, at most `max` (100 by default, at most 1000). Dates are `os.time()` seconds; titles and summaries are plain text, HTML taken out; `image` is the address of an enclosure, a thumbnail or the like. |
+| `ics.decode(text, {from, to, max})` | An iCalendar file: `{name, events}`, each event `{summary, location, description, uid, start, finish, allDay, recurring}`, sorted by `start`. With `from` and `to` (`os.time()` seconds, at most a year apart), each occurrence inside that window: recurring events expanded (`FREQ` from `DAILY` to `YEARLY`, with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `WKST`), with `RDATE`, `EXDATE` and changed and cancelled occurrences, at most `max` (200 by default, at most 2000). Without them, each event once, as written. Times in a time zone the file defines are read in it; an all-day event starts at this computer's midnight of its day. |
+
+```lua
+local res = fetch("https://example.com/news.xml")
+if res and res.ok then
+  local feed, why = rss.decode(res.body, { max = 5 })
+  if feed then Store.headlines = feed.items else print("cannot read the feed: " .. why) end
+end
+```
+
+## Pictures from the network [#picture]
+
+The background script can turn an image it fetched into a picture the markup shows. `picture(bytes, side)` decodes the bytes in the background script's own isolated process (PNG, JPEG, WebP, BMP, and a GIF's first frame; made smaller first beyond 24 million pixels) and gives a value the store keeps, with its width and height; or `nil` and why. `side` is the most pixels on the longer side, 16 to 1024, 512 by default. Fetch the bytes with `binary = true`:
+
+```lua
+local res = fetch("https://example.com/cover.jpg", { binary = true })
+if res and res.ok then
+  Store.cover = picture(res.body, 256)   -- the store keeps the last one if this fails
+end
+```
+
+```svelte
+{#if Store.cover}
+  <img src={Store.cover} style="width: 2em; height: 2em; object-fit: cover; border-radius: 0.2em"/>
+{/if}
+```
+
+- A picture is a piece of text: declare the store key that holds one as a `<text>`, such as `<text id="cover"/>` (with no default, so that it is `nil` until there is a picture).
+- Only the picture's pixels leave the background process. AnimeLogon keeps them beside the component's data, for every person's lock screen and the sign-in screen at startup, so the last picture shows there too.
+- A component keeps at most 64 pictures, 16 million pixels in all; one the store no longer names goes after two minutes. One run makes at most 24.
+- A `<fetch type="image">` does all of this without a script.

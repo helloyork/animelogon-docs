@@ -1,0 +1,212 @@
+---
+title: Images, graphics and charts
+description: How to use img, svg, chart and spectrum, shapes and progress bars drawn with CSS, and animated images and Lottie animations.
+---
+
+## img [#image]
+
+```svelte
+<img src="assets/sun.svg" style="height: 1.2em"/>
+```
+
+| Attribute | Description |
+|---|---|
+| `src` | Required. A file under `assets/`, such as `assets/sun.svg` or `assets/icons/rain.png`; or a picture from data, below. |
+| `segment`, `loop` | The part an animated image or a Lottie animation plays; see [Animated images and Lottie animations](#animated). |
+| `alt` | A description. Not shown. |
+
+An image's size and look are CSS:
+
+- Without a size, an image is 1em tall and as wide as its proportions make it. `width` and `height` set its box.
+- `object-fit` says how it fills the box: `contain` (all of it shown), `cover` (the whole box, cut at the sides) or `fill` (stretched).
+- `border-radius` rounds its corners; a square box with `object-fit: cover; border-radius: 50%` gives a round picture.
+- File names are letters, digits, `.`, `_` and `-`, folders joined by `/`. Neither a file nor a folder has a name Windows keeps for a device (such as `con.png` or `nul`; see [Packing an .alcomp](./packaging.mdx#alcomp)).
+- PNG, JPEG, WebP, BMP, GIF and SVG are read. An SVG is drawn 512 pixels on its longer side; any image is kept at 2048 pixels on its longer side at most. WebP needs Windows' WebP Image Extension.
+
+**Pictures from data.** `src` may also be a value from data:
+
+| Value | What it is |
+|---|---|
+| `Media.cover` | The cover of what plays, when its app gives one. Needs `<media allow="cover">` in `<permissions>`. |
+| `User.picture` | The account picture of the person who locked the computer. Needs `<user allow="picture">`. |
+| A picture in the Store | One a backend made with `picture()`, or a `<fetch type="image">` fetched; see [Network and fetching](./network.mdx#picture). |
+| A `<picture>` setting | The picture the person chose for this placement, such as `Settings.photo`; see [Kinds of setting](./settings.mdx#kinds). |
+
+The cover and the account picture are at most 512 pixels on their longer side. They come from the person's own session, so they are there only on their own lock screen, never on the start-up screen. A `<picture>` setting's picture is at most 2048 pixels on its longer side and keeps its transparency; it is part of the theme, so it shows on the start-up screen too. With none chosen it is `nil`, except in the component library and in the preview on the theme page, which show a sample picture in its place. Without a picture the value is `nil` and the image shows nothing, so give it something in its place:
+
+```svelte
+{#if Media.cover}
+  <img src={Media.cover} class="cover"/>
+{:else}
+  <span class="cover blank"></span>
+{/if}
+<img src={User.picture or "assets/person.svg"} class="picture"/>
+
+<style>
+  .cover { width: 2em; height: 2em; border-radius: 50%; object-fit: cover; }
+  .blank { display: inline-block; background: rgba(255, 255, 255, 0.15); }
+  .picture { width: 1.4em; height: 1.4em; border-radius: 0.25em; object-fit: cover; }
+</style>
+```
+
+A picture from data can also be a CSS background image, written `url({Media.cover})` in an element's `style`:
+
+```svelte
+<div class="art" style="--art: url({Media.cover or 'assets/note.svg'})"></div>
+
+<style>
+  .art { width: 6em; height: 6em; border-radius: 0.5em; background: var(--art) center / cover; }
+</style>
+```
+
+- `url()` holds one expression, which gives the picture. It needs the same permissions as an `<img>`: reading `Media.cover`, for example, needs `<media allow="cover">`.
+- Write it in `background` or `background-image` directly, or, as above, in a custom property that a rule of the sheet reads with `var()`.
+- Only an expression gives a picture from data. A value such as `url(media.cover#…)` written out in the sheet, in a `style` or in a custom property, or an expression joined with other text inside `url()`, is refused at import.
+- When the expression is `nil`, the whole `style` does not apply, as with any other expression. Put the picture in a custom property of its own and the element's other styles in the sheet, and without a picture the element only has no background; or give a picture in its place with `or`, as above.
+
+## Animated images and Lottie animations [#animated]
+
+Animated GIF, APNG and WebP images and Lottie animations (`.json`) play round and round on the lock screen.
+
+- They are turned into frames when the component is imported, at most 256 of them, made smaller if all of them together would pass 24 million pixels.
+- GIF, APNG and WebP frames each show for as long as the file says, as in a browser (a frame of 10 ms or less shows for 100 ms).
+- A Lottie animation is a `.json` file as Bodymovin, LottieFiles and other tools export it, without expressions, text layers or images outside the file (embed them as PNG or JPEG). `.lottie` files are not read: export plain JSON.
+- A Lottie animation is drawn at its own frame rate, at most 60 frames a second; its markers become parts it can play by name.
+
+`segment` chooses the part that plays:
+
+| Value | Plays |
+|---|---|
+| none, or `""` | All of it, round and round. |
+| A name: `"playing"` | The Lottie marker of that name; all of it if there is none. |
+| Frames: `"12-30"`, `"4"` | Those frames, counted from 0; one number is one frame, still. |
+| Seconds: `"0.5s-1.25s"`, `"2s"` | The frames showing between the two times; one time is the frame showing then. |
+
+For a Lottie animation, count in seconds or name its markers: its frames are the ones made at import, not the ones in the file.
+
+`loop="false"` plays the part once and holds its last frame. A part starts from its first frame when the image appears, and again whenever `segment` or `loop` gives another value, so one image can show states:
+
+```svelte
+<img src="assets/equalizer.json" segment={Media.state == "playing" and "playing" or "paused"}/>
+<img src="assets/bell.json" segment={Time.minute == 0 and "ring" or "rest"} loop="false"/>
+```
+
+The app's previews show an animation still, at the frame of its part that covers the most of its box.
+
+## Shapes with CSS [#shape]
+
+Rectangles, circles and lines are elements with a background:
+
+| Shape | Written |
+|---|---|
+| Rectangle | `width`, `height` and `background`, with `border-radius` for round corners. |
+| Circle, ellipse | `border-radius: 50%`. |
+| Line | A very short element, such as `height: 0.05em`. |
+| Outline | `border`. |
+| Gradient | `background: linear-gradient(90deg, #FF0080, #00C0FF)`. |
+
+A `<span>` is inline by default: for a shape, write `display: inline-block`, or put it in a flex container.
+
+## Progress bars [#bar]
+
+A progress bar is two elements: the track outside, and inside it one as wide as the progress.
+
+```svelte
+<span class="track"><span class="fill" style:width={(Media.progress or 0) * 100 .. "%"}></span></span>
+
+<style>
+  .track { display: inline-block; width: 6em; height: 0.08em; border-radius: 0.04em; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+  .fill { display: block; height: 100%; background: #FFFFFF; transition: width 0.3s; }
+</style>
+```
+
+For a bar the person drags, use a slider; see [Buttons, sliders and keys](./interaction.mdx#slider).
+
+## svg [#svg]
+
+`<svg>` draws rings, arcs, paths and other vector graphics:
+
+```svelte
+<svg viewBox="0 0 24 24" class="ring">
+  <circle cx="12" cy="12" r="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="12" cy="12" r="10" fill="none" stroke="#7CE38B" stroke-width="3" stroke-linecap="round"
+          pathLength="100" stroke-dasharray="{Battery.percent or 0} 100" transform="rotate(-90 12 12)"/>
+</svg>
+
+<style>
+  .ring { width: 2em; height: 2em; }
+</style>
+```
+
+- Elements: `<path>` `<circle>` `<ellipse>` `<rect>` `<line>` `<polyline>` `<polygon>` `<g>`, and `<linearGradient>`, `<radialGradient>` and `<stop>` in `<defs>`.
+- Attributes: the geometry (`d`, `cx`, `r`, `points` and the like), `fill`, `stroke`, `stroke-width`, `stroke-dasharray`, `stroke-linecap`, `stroke-linejoin`, `fill-opacity`, `stroke-opacity`, `pathLength`, `transform`, and `viewBox` on `<svg>`. Their values may be expressions.
+- Path data takes `M L H V C S Q T A Z`, absolute and relative.
+- An `<svg>` is sized by CSS's `width` and `height`; without them it is 1em tall and as wide as its `viewBox`'s proportions make it.
+- With `pathLength` set to 100, the first value of `stroke-dasharray` is the share of the outline drawn, in percent: a ring that fills.
+
+## chart [#chart]
+
+`<chart>` draws a list of numbers in its box:
+
+```svelte
+<chart kind="area" values={System.cpuHistory} min="0" max="1" count="60" smooth="true" style="width: 5em; height: 1em"/>
+```
+
+| Attribute | Description |
+|---|---|
+| `values` | Required. A list from an expression (`values={System.cpuHistory}`), or numbers written out (`values="3 1 4 1 5"`). Anything in the list that is not a number, or a `-` written out, breaks the line there. At most the newest 512 values are drawn. |
+| `kind` | `line` (the default), `area` (the room under the line filled) or `bar`. |
+| `min`, `max` | The values at the bottom and at the top. Left out, the values' own smallest or largest. |
+| `count` | How many places the chart has. The values stand at the right, so a history still filling grows in from the right instead of stretching. |
+| `colors`, `angle` | A gradient: stops (such as `"#FF0080 0%, #00C0FF 100%"`) and its angle in degrees (0 up, 90, the default, to the right). |
+| `stroke-width` | The line's width in em, 0.06 by default; 0 draws only an area's fill. |
+| `smooth` | `true`: the line curves through the values. |
+| `dash` | Dashes in em, such as `"0.2 0.1"`. |
+| `fill-opacity` | An area's fill, as a share of the chart's opacity, 0.3 by default. |
+| `gap` | The share of each bar's place left empty, 0 to 0.95, 0.2 by default. |
+| `radius` | A bar's corners, in em. |
+
+Its box is sized by CSS's `width` and `height`, 4em by 1em by default. Without a gradient, a chart is drawn in CSS's `color` (inherited, the words' colour by default), at the element's `opacity`. Bars and areas stand on the bottom, or on zero when the range runs from below zero to above it.
+
+## spectrum [#spectrum]
+
+`<spectrum>` shows the spectrum of the sound playing. Its box is sized by CSS's `width` and `height`: its height is the bands' greatest height, and one wider than the screen is drawn as wide as the screen. Without a gradient it is drawn in CSS's `color`.
+
+```svelte
+<spectrum bands="48" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 12em; height: 1em"/>
+```
+
+| Attribute | Value | Default | Description |
+|---|---|---|---|
+| `mode` | `bars` `blocks` `dots` `line` `area` `ring` | `bars` | Bars, bars split into cells, a dot at each band's tip, a line across the bands' tops, or the area under it. `ring` is bars round a circle, as `shape="ring"` with `bars`. |
+| `shape` | `row` `ring` | `row` | The bands side by side, or round a circle (see below). |
+| `direction` | `up` `down` `both` | `up` | Where the bands grow: up, down, or both ways from the middle. In a ring, `up` is out from the inner circle, `down` in from the outer one, and `both` both ways from between them. |
+| `inner` | 0 to 0.95 | `0.5` | A ring's inner radius, as a share of its outer one (rings only). |
+| `cells` | whole number, 2 to 64 | `12` | How many cells `blocks` splits a band's whole reach into; both ways, on both sides together. A band at rest lights one. |
+| `track-opacity` | 0 to 1 | `0` | Opacity of each band's whole reach, drawn under it in its colours, times the element's; with `blocks`, of the cells not lit. 0 draws none. |
+| `spin` | −600 to 600 | `0` | Seconds a ring takes to turn once: clockwise, or anticlockwise below 0. 0 holds it still. |
+| `waves` | whole number, 0 to 32 | `0` | How many crests a ring's `line` or `area` has: one even wave round it, its crests all swelling together with how loud the whole sound is. 0 follows the bands themselves. |
+| `drift` | −600 to 600 | `0` | Seconds the wave of `waves` takes to travel once round the ring: clockwise, or anticlockwise below 0. 0 holds it still. |
+| `bass` | `left` `right` `middle` | `left` | Where the low frequencies are: left, right, or in the middle (the high ones at both ends). |
+| `bands` | whole number, 4 to 128 | `64` | How many bands. |
+| `gap` | 0 to 0.95 | `0.35` | Space between bars, as a share of each band's width. With `blocks`, the cells are as far apart, but never less than 15% or more than 35% of their pitch. |
+| `radius` | 0 to 0.5 | `0.5` | A bar's or a cell's corners, as a share of its width. |
+| `stroke` | 0.005 to 1 | `0.06` | The line's width in em, for `line`. |
+| `floor` | 0 to 1 | `0.05` | The bands' height in silence, as a share of the box's height. |
+| `colors` | stops | — | A gradient's colours, 1 to 8. Left out, CSS's `color`. |
+| `flow` | 0 to 60 | `0` | Seconds the colours take to flow along the gradient and back. 0 holds them still. |
+| `gradient` | `horizontal` `vertical` `level` `own` | `horizontal` | Which way the gradient runs: left to right, from the bands' foot to their top, or by each bar's or dot's height and each cell's place. A line or an area takes `level` as `vertical`. With `own`, each shape has the whole gradient however high it is: a bar from its foot to its tip, a dot over itself, an area from where the bands start to its edge, and a line across its own width, starting on the side the bands start from. |
+| `idle-opacity` | 0 to 1 | `1` | Opacity in silence, times the element's. 0 hides it in silence. |
+| `peak` | 0 to 1 | `0` | Opacity of the marks that linger above the bars: a short bar, the cell there with `blocks`, a dot with `dots`. 0 shows none. |
+| `sensitivity` | 0.05 to 10 | `1` | How high quiet sound reaches. |
+| `smoothing` | 0 to 0.99 | `0.5` | How slowly the bands rise and fall. |
+| `low`, `high` | Hz | `40`, `16000` | The lowest and highest frequency shown. |
+
+**Stops** are written as comma-separated "colour position" pairs, such as `"#8FD3FF 0%, #F3A6FF 100%"`.
+
+**A ring.** `shape="ring"` sets the bands round a circle, in any `mode`: the outer circle is the largest the box holds, the inner one's radius is `inner` of it, and the bands reach between the two. The first band is at the top, the rest follow clockwise. With only its width set, the box is square. `gap` is a share of each band's width on the inner circle; `floor` a share of the distance between the circles; `radius`, `cells`, `track-opacity` and `peak` are as in a row. A dot is as wide as a band would be on the circle halfway between the two. `line` is a closed line round the ring as far out as the bands reach, smoothed across neighbouring bands (both ways, a second as far in), and `area` fills between it and the circle the bands start from (both ways, between the two lines). With `waves`, the line is instead one even wave with that many crests, a crest at the top, out and in about a circle a quarter of the distance between the circles out (both ways, a quarter either side of the circle between). All the crests swell and settle together with how loud the whole sound is: the bands' levels read as amplitude rather than decibels and averaged, from a gentle wave at rest to a quarter of the distance either way, so that ordinary loudness keeps it gentle and a beat swells it. `drift` turns the wave round the ring; like `spin`, it stops while the component holds still. With `gradient="vertical"` the colours run along each band from its foot to its tip, round the centre for a line or an area; with `horizontal` from the box's left to its right; and with `level` each bar or dot takes the colour of its height. `spin` turns the whole ring; it stops while the component holds still. `mode="ring"`, written before there was `shape`, is `shape="ring"` with bars.
+
+```svelte
+<spectrum shape="ring" inner="0.6" bands="72" gradient="vertical" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 8em"/>
+<spectrum shape="ring" mode="area" direction="both" spin="40" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 8em"/>
+```

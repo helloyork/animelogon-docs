@@ -1,0 +1,40 @@
+---
+title: 文件位置
+description: AnimeLogon 的程序、设置、主题库和日志的保存位置。
+---
+
+下表中的 `%ProgramData%\AnimeLogon` 是主题库位于 Windows 所在磁盘时的路径。如果安装时选择其他磁盘，主题库位于 `<盘符>:\AnimeLogon\Library\`。「设置 › 系统 › 主题库位置」显示此电脑上的实际位置。
+
+## 程序 [#program]
+
+| 位置 | 内容 |
+|---|---|
+| `C:\Program Files\AnimeLogon\` | 程序、`uninstall.exe` 和第三方许可证（`licenses\`）。在 1.2.1 及更早的版本中，选择其他磁盘时，程序位于 `<盘符>:\AnimeLogon\`；更新时，程序移至此位置。 |
+| `<盘符>:\AnimeLogon\` | 仅选择其他磁盘时：主题库（`Library\`）、网页壁纸运行库（`web\`）和准备中的导入内容（`Import\`）。由安装程序在磁盘根目录下创建，仅管理员可以修改。 |
+| `C:\Program Files\AnimeLogon\web\`，选择其他磁盘时为 `<盘符>:\AnimeLogon\web\` | 显示网页壁纸的 `web.exe` 和网页壁纸运行库，约 355 MB。 |
+| `<盘符>:\AnimeLogon\Import\` | 仅选择其他磁盘时：导入网页壁纸和主题包时用于准备内容的文件夹。每个帐户使用单独的子文件夹，其他帐户无法打开。每次安装时清空。 |
+
+## 设置与主题库 [#library]
+
+| 位置 | 内容 |
+|---|---|
+| `%ProgramData%\AnimeLogon\settings.ini` | 适用于整台电脑的设置：当前主题、多显示器、时钟、声音，以及对各主题的更改。 |
+| `%ProgramData%\AnimeLogon\themes\`、`components\`、`wallpapers\` | 已导入的主题、组件和壁纸。仅管理员可以写入，内容由 AnimeLogon 检查和规范化后写入。 |
+| `components\<组件 id>\` 中的 `store.data`、`keep.data`、`secret.data`、`pictures\` | 组件保存的数据、在「数据」页中填写的令牌（已加密）和组件从网络获取的图片。仅 SYSTEM 可以读取。此类内容不会导出，随组件一并删除。 |
+| `%ProgramData%\AnimeLogon\files\` | 为背景音乐、问候、组件和网页壁纸的设置选择的音频、字体、图片和视频文件，每个文件仅保存一份。字体以外的文件不再被任何主题使用后，将在之后删除。 |
+| `%ProgramData%\AnimeLogon\stills\` | 对于已更改网页壁纸设置的主题，按更改后的设置重新绘制的静止画面。 |
+| `%ProgramData%\AnimeLogon\scene-health.ini` | 动态画面和网页壁纸在锁屏上连续未能显示的次数，以及最后一次的时间和原因，见[网页壁纸](../themes/web-wallpapers.mdx#sandbox)。 |
+| `%ProgramData%\AnimeLogon\gpu-preference` | 最后登录的帐户在 Windows 显示卡设置中为 AnimeLogon 选择的显卡（节能或高性能）。「显卡」设置为「自动（跟随 Windows）」时，开机登录界面据此选择显卡。由锁屏写入。 |
+| `%ProgramData%\AnimeLogon\music.txt` | 对于背景音乐包含多个音频文件的主题，记录最近播放的文件，下次锁屏时由此继续播放。由锁屏写入。 |
+| `%ProgramData%\AnimeLogon\plugins\` | 各插件的程序在两次锁屏之间保存的内容。 |
+
+## 日志 [#logs]
+
+| 位置 | 内容 |
+|---|---|
+| `%ProgramData%\AnimeLogon\logs\` | 锁屏和服务的日志；`plugin-<插件 id>.log` 是插件程序写入的日志，`backends\` 和 `frontends\` 是组件脚本在开机登录界面上和锁屏上输出的内容。 |
+| `%LOCALAPPDATA%\AnimeLogon\backends\` | 组件后台脚本在当前用户的锁屏上输出的内容，以及其网络请求记录。 |
+
+「设置 › 系统 › 日志」中的「打开」用于打开日志文件夹。组件的日志也可在「组件库」中组件详细信息的「疑难解答」中查看。
+
+完整的文件列表见 AnimeLogon 仓库的[文件位置](https://github.com/helloyork/AnimeLogon/blob/develop/documentation/file-locations.zh-CN.md)。

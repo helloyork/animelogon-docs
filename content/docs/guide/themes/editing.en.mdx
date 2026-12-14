@@ -1,0 +1,160 @@
+---
+title: Edit a theme
+description: Adjust the picture, add and arrange components, and set the wake transition on the theme page.
+---
+
+On **Themes**, select **Customize** on a theme to open the theme page. The preview of the lock screen is on the left, and the adjustment panel is on the right.
+
+![The theme page](/static/img/docs/themes/theme-page.en.webp)
+
+- All changes are saved automatically and show the next time you lock your PC.
+- **Undo** and **Redo** on the toolbar, or <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>, move back and forth between changes.
+- The toolbar also has **Apply** (when the theme is not in use), **Preview lock screen** and the **More** menu (the same as [the menu on Themes](./index.mdx#menu)).
+- Select **Back** or press <kbd>Alt</kbd>+<kbd>Left</kbd> to return to **Themes**.
+
+Changes to built-in themes and imported themes are saved separately, and you can undo them at any time with **Reset**. On a theme made by someone else that you have changed, **Restore original version** at the top of the page removes all your changes, and you can undo that.
+
+To make a new theme, or to make a picture move, use the [Editor](../../create/editor/index.mdx).
+
+The adjustment panel shows one level at a time. The top level has the outline, the picture, the wake transition, the background music and the greeting. When you select a component, the panel shows the settings of that component. The path at the top of the panel takes you back up a level. You can collapse each section, and a collapsed section shows its values in the title.
+
+## Picture [#wallpaper]
+
+The wallpaper is the **Background** row of the **Outline**. **Change…** replaces it with another picture or video, or lets you choose a video wallpaper from Wallpaper Engine. After you change the wallpaper, **Use the theme's own wallpaper** appears.
+
+The **Picture** section:
+
+| Setting | What it does |
+|---|---|
+| **Fit** | How the picture is shown when its aspect ratio differs from the screen: **Fill** (crops it to cover the screen), **Fit** (shows all of it and leaves edges), **Stretch**. |
+| **Focal point** | The position that **Fill** crops around. See below. |
+| **Brightness** | How bright the wallpaper is on the lock screen, 10%–100%. Components are not affected. Lowering the brightness makes components easier to see on a light wallpaper. |
+| **Blur** | The blur radius of the wallpaper, as a percentage of the screen height, 0–5. At 0 there is no blur. Components are not affected. |
+| **Crossfade** | Video only. When the video reaches its end and returns to the start, the end fades out and the start fades in, and the audio track crossfades with it. 0–5 seconds, 1 second by default. At 0 the video jumps straight back to the start, which suits a video that already loops seamlessly. |
+
+Brightness and blur also apply to the background of the sign-in screen. An animated picture with layers has no **Fit** and no **Focal point**.
+
+### Focal point [#focus]
+
+When **Fill** covers the screen and the screen and the wallpaper have different aspect ratios, part of the picture is cropped. The focal point decides which part is kept: this position stays in the picture and is centered as far as possible.
+
+Under **Focal point**, select **Set**, then click or drag in the preview. The arrow keys fine-tune it. Press <kbd>Esc</kbd> or select **Done** to finish. The lock screen, the sign-in screen background, other displays and all previews crop by the focal point.
+
+To check the cropping on different screens, use the drop-down menu next to **Preview lock screen** to preview with other aspect ratios.
+
+## Components [#components]
+
+The **Outline** section lists what is in the theme from front to back: components, layers and the background. The component at the top of the list is shown above the others. Each component has a switch next to it. When you turn it off, the component stays in the theme but is not shown on the lock screen. A theme can have up to 64 components, hidden ones included.
+
+### Add a component [#add]
+
+Select **Add component**. The panel changes to a component list:
+
+- You can search by name, or filter by **Kind**.
+- When you point at a component, the preview shows it semi-transparent where it will be placed.
+- Click it to add it at that position, or drag it to any position in the preview.
+- The list shows “n more”. **Import component file…** lets you import a new component first.
+
+![Adding a component: the one pointed at shows where it will go](/static/img/docs/themes/add-component.en.webp)
+
+Press <kbd>Esc</kbd> or select **Back** to return to the adjustment panel. A newly added component is placed on the top level.
+
+### Arrange in the preview [#arrange]
+
+- **Zoom the preview**: hold <kbd>Ctrl</kbd> and turn the mouse wheel (or pinch on a touchpad) to zoom in or out about the pointer. Turn the wheel to move the preview up and down, hold <kbd>Shift</kbd> to move it across, or drag it with the middle mouse button held. The zoom level is shown at the bottom right of the preview; click it or press <kbd>Ctrl</kbd>+<kbd>0</kbd> to see the whole screen. Zoomed in, moving and resizing a component is finer, to 0.01% of the screen.
+- **Move**: drag a component in the preview. Alignment lines appear while you drag, to help you align to the center and edges of the screen and to other components.
+- **Select a covered component**: double-click where components overlap to select the one underneath. Double-click again to go one further down, and from the bottom back to the top.
+- **Fine-tune**: with a component selected, press the arrow keys. Each press moves it 0.1% of the screen. Hold <kbd>Shift</kbd> to move 1% each time.
+- **Resize**: drag the handles on the border of the component.
+- **Rotate**: drag the round handle above the border; the component turns about its center. Hold <kbd>Shift</kbd> for steps of 15°. It stops at right angles such as 0° and 90° as it comes near them; hold <kbd>Ctrl</kbd> to turn without stopping. A rotated component, like one that is not rotated, keeps the side nearest the edge or center of the screen in place when its content grows or shrinks, such as a clock's digits changing width or its date being hidden.
+- **Tilt**: under **Properties › 3D transform** on the component page, set **Horizontal tilt** and **Vertical tilt**, up to 75° each way. The component is then seen in perspective, with its shadow, glass and reflection, and **Perspective** sets how strongly. Its border in the preview tilts with it, and you can still move, resize and rotate it there. Components stay in their [order](#order) however they are tilted: one never cuts into another.
+- **Fit the corners**: under **Properties › 3D transform**, choose **Corners** for **Set by**. Round handles appear on the four corners of the component in the preview, or of its background plate if it has one. Move the component near the surface first, then drag each corner so that the component lies on a wall, a screen or another flat surface in the wallpaper; hold <kbd>Shift</kbd> to move a corner only across or only up and down. When the component gets wider, it goes on along that surface and is not stretched. Turn on **Fit reflection** to drag the two far corners of its reflection too, such as onto the floor; the edge next to the component stays where it is. Once you leave the page, dragging a corner resizes the component again.
+- **Delete**: select it and press <kbd>Delete</kbd>.
+- Press <kbd>Esc</kbd> to clear the selection.
+
+A component can partly leave the edge of the screen, but at least a quarter of it stays on the screen in each direction.
+
+### Order [#order]
+
+When components overlap, the order decides which is shown on top. To change it:
+
+- In the component list, when you point at a component, its icon becomes a handle. Drag it to change the order.
+- Right-click a component in the list, or use the **More** menu on the component page, and select **Bring to front**, **Bring forward**, **Send backward** or **Send to back**.
+- With a component selected, press <kbd>Ctrl</kbd>+<kbd>]</kbd> to bring it forward one level and <kbd>Ctrl</kbd>+<kbd>[</kbd> to send it backward one level. Hold <kbd>Shift</kbd> as well to bring it to the front or send it to the back.
+
+In a theme with layers, a layer shows as **Built into the theme**. Components can be dragged between the layers or under all of them, and a layer can be moved up or down, but not past another layer. See [Layers and the outline](../../create/editor/layers.mdx#outline).
+
+### Apply to other themes [#copy-components]
+
+**Apply to other themes…** copies the current components of this theme (with their positions and settings) to the other themes you choose, and replaces the components they had. The wallpaper and wake transition of each theme stay the same. Later changes to this theme are not carried over to those themes.
+
+## Component settings [#component-settings]
+
+Select a component in the component list or in the preview, and the panel shows its settings. Settings differ between components. These are the sections you see most often:
+
+![A selected component and its settings](/static/img/docs/themes/component-settings.en.webp)
+
+| Section | Content |
+|---|---|
+| **Appearance** | Settings the component provides, such as size, color and font, and **Component opacity**. |
+| **Content** | Show or hide parts of the component, such as the date or seconds of a clock. |
+| **Properties** | Groups of settings such as shadow, glow, reflection, backing, text effects and animation, which you can turn on separately, and **3D transform**, which tilts the component: **Horizontal tilt**, **Vertical tilt** and, once it is tilted, **Perspective**. With **Set by** on **Corners**, you place its four corners instead. |
+| **Layout** | Alignment and line spacing of text with several lines. |
+| **Coordinates** | The distance from the center of the component to the left edge and the top edge of the screen (as a percentage of the screen width and height), **Rotation**, and **Margin…**. |
+| **Entrance** | How the component enters the picture after the lock screen appears, with its delay and duration. |
+
+The **Show** switch under the component name is the same as the switch in the component list. The **More** menu on the component page also has:
+
+- **Reset this component**: undoes all changes to the component. A changed setting also has a **Reset to default** button next to it.
+- **Remove**: removes the component from the theme.
+
+A component that needs you to fill in content (for example the date of a countdown, or to-do items) has **Edit component data** under its name. It opens the [Component data page](../components/data.mdx).
+
+### Color [#color]
+
+Color settings offer a set of preset colors and **Custom color**, where you can enter a hexadecimal value.
+
+**Pick a color from the preview**: select the eyedropper next to a color. The preview freezes (videos and animations pause too), and a magnified view of the pixels under the pointer appears. Click to pick the color, or press <kbd>Esc</kbd> to cancel.
+
+**Gradient**: click the gradient bar to add a color stop, and drag a stop to move it. You can also choose a gradient preset.
+
+**Bands**: switch from **Gradient** to **Bands** above the color bar to give each color a part of its own, with sharp edges between them. Click a band to select it and change its color or width, and drag an edge to change the widths on either side of it. **Add band** splits the selected band in two; there can be up to five. The colors are kept when you switch between the two.
+
+### Font [#font]
+
+The font list includes fonts installed for all users and imported font files. You can search by any part of a name.
+
+**Import font file…** at the top of the list imports TTF, OTF and TTC files, up to 32 MB each. Imported fonts are kept on this PC and any theme can use them. You manage them in **Settings** › **Fonts**.
+
+### Picture [#picture]
+
+Components such as the photo frame have a **Picture** setting, which shows a picture you choose from this PC.
+
+- Select **Choose picture…** to choose a picture file. Common picture formats work; HEIC, HEIF and AVIF pictures need an extension from the Microsoft Store first, and you are told which when you choose one.
+- The picture is turned upright as it was taken, keeps its transparency, and is made smaller when its longer side is over 2048 pixels. AnimeLogon keeps a copy, so moving or deleting the original file later changes nothing.
+- The chosen picture is part of the theme and shows on the lock screen and on the sign-in screen at startup.
+- **Remove picture** clears the chosen picture. With no picture chosen, the lock screen shows none; the preview on the theme page shows a sample picture instead, so that you can place the component.
+- When you remove a picture or choose another in its place, and no other theme uses the old one, the copy AnimeLogon kept is deleted from this PC at once; you may be asked to allow administrator access. Undoing the step brings it back.
+- A theme can show at most 16 different pictures.
+- **Picture not found** means this PC doesn't have the picture, so the lock screen doesn't show it. Choose a picture again.
+
+When you export a theme package, AnimeLogon asks whether to take these photos along. See [Export a theme package](./sharing.mdx#package).
+
+## Wake transition [#wake]
+
+How the lock screen gives way to the sign-in screen when you wake it:
+
+| Setting | Values |
+|---|---|
+| **Effect** | **Fade**, **Zoom**, **Slide up**, **None** |
+| **Duration** | 0.1–2 seconds |
+
+In **Preview lock screen**, press any key to see the transition.
+
+## Automatic colors [#auto-color]
+
+When you create a theme from a video or a picture, AnimeLogon chooses the backing and shadow colors of a component from how light or dark the wallpaper is where the component sits, so that the text is easy to read. When you change the wallpaper later, colors you have not changed by hand are chosen again for the new wallpaper.
+
+## Background music and greeting [#sound]
+
+See [Background music and greeting](./sound.mdx).

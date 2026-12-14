@@ -1,0 +1,159 @@
+---
+title: Data
+description: What Settings, Feed, Store, <var> and Private each keep, who can read and write them, and the rules for writing.
+---
+
+## Kinds of data [#kinds]
+
+| Object | Declared in | Written by | Read by | One copy for |
+|---|---|---|---|---|
+| `Settings` | `<settings>` | the person alone, in the theme editor | the markup, the interface script, the background script | each placement |
+| `Feed` | `<feed>` | the person (on the Component data page), the interface script, the background script | the markup, the interface script, the background script | the whole computer |
+| `Store` | `<store>` | the interface script, the background script | the markup, the interface script, the background script | the whole computer |
+| variables in `<var>` | `<var>` | the interface script | the markup, the interface script | each placement, kept across lock screens |
+| `Private` | no declaration | the background script | the background script | the whole computer |
+| `Time`, `Battery` and the rest | — | nobody | everywhere | — |
+
+Which to use:
+
+- **Look and layout** (colors, fonts, which parts show) are settings, which can differ for each placement; see [Settings](./settings.mdx).
+- **What the person keeps** (tasks, a home town, a server's address) goes in the Feed, which the person fills in on the Component data page.
+- **What the component works out or fetches** (a count, what a sync brought, a list from the network) goes in the store.
+- **The interface's state** (the page shown, a filter) goes in `<var>`.
+- **What the background script keeps off the screen** (remote ids, a sync cursor) goes in `Private`.
+- What the system provides (the time, the battery, what plays and more) is in [Runtime data](./runtime-data.mdx).
+
+AnimeLogon keeps the Feed and the store in the component's folder, and they go when the component goes. They are the same on every person's lock screen and on the sign-in screen at startup; a component decides with `Session.state` what it shows before anybody signs in. Whenever they change, even while the lock screen is up, the component is drawn again.
+
+## Feed: data the person fills in [#feed]
+
+`<feed>` declares what the person fills in for the component on the app's Component data page: a card for the component, with a control for each module. Everyone who uses the computer sees and changes the same data.
+
+```svelte
+<feed>
+  <note text="Write today's tasks."/>
+  <list id="tasks" label="Tasks" max="100">
+    <text id="title" label="Task" max="200" required="true"/>
+    <toggle id="done" label="Done"/>
+  </list>
+  <choice id="mood" label="Mood">
+    <option value="calm" label="Calm"/>
+    <option value="busy" label="Busy"/>
+  </choice>
+</feed>
+
+<div anchor="top-left" size="4">
+  {#each Feed.tasks as t}
+    <p class:done={t.done}>{t.title}</p>
+  {/each}
+</div>
+
+<style>
+  .done { text-decoration: line-through; opacity: 0.5; }
+</style>
+```
+
+| Module | Value of `Feed.<id>` | Attributes |
+|---|---|---|
+| `<list>` | a list of records, one for each item, by its fields' ids | `max` items (1 to 1000, 100 by default); its fields as children: `<text>`, `<number>`, `<toggle>`, `<choice>`, `<date>`, `<time>`, `<place>` |
+| `<text>` | a string | `max` characters (1 to 16384, 1000 by default), `pattern`, `multiline="true"` for line breaks |
+| `<number>` | a number | `min`, `max`, `step` (values from `min`, or from 0, in steps of it) |
+| `<toggle>` | `true` or `false` | |
+| `<choice>` | the chosen `<option>`'s `value` | `<option value="…" label="…"/>` children |
+| `<date>` | `"YYYY-MM-DD"` | `min`, `max` as dates |
+| `<time>` | `"HH:MM"`, 00:00 to 23:59 | `min`, `max` as times |
+| `<place>` | a table `{lat, lon, name, tz, names}`; see [Places](./settings.mdx#places); the page shows a city search box | |
+| `<status>` | a string a script writes; the page shows it | |
+| `<note>` | no value: the author's words on the card; `http://` and `https://` addresses in `text` open in the browser | `text` (at most 1000 characters), `label` |
+| `<host>` | `"scheme://host[:port]"`: the address of the person's own server | `schemes`: `http`, `https` or both (the default), apart by spaces |
+| `<secret>` | not in `Feed`: read as `Secret.<id>`; see [Tokens](./network.mdx#secret) | `max` characters (1 to 4096), `pattern` |
+
+- Every module but a `<note>` has an `id` (as a setting's) and a `label`, and may have a `detail`.
+- `required="true"`: it cannot be emptied. A list keeps an item, a text a character, and a list's field has a value in every item.
+- `readonly="true"` (not on a list's fields): the component fills it in; the page shows it and does not change it.
+- `pattern` is a regular expression the whole text must match, read as JavaScript reads it: characters, `.`, `[a-z]` and `[^…]`, `\d \w \s` and their opposites, `( )`, `(?: )`, `|`, `* + ?` and `{n,m}` (up to 100); no back references or look-arounds.
+- At most 32 modules, and 16 fields to a list.
+- A `<host>` is written by the person alone; a `<secret>` by the person alone, on the Component data page.
+- A list's items may carry fields the list does not declare, such as a remote id a background script keeps; the page leaves them as they are.
+
+The Component data page checks what the person types against these rules, and AnimeLogon checks every write again, wherever it comes from. The Feed has no defaults and starts empty: until the person adds a first task, `Feed.tasks` is `nil`, and the markup should fall back (`{#each Feed.tasks as t}…{:else}…{/each}`). Samples for the component library's preview are in [Publishing and theme packages](./packaging.mdx#samples).
+
+## Store: the component's own data [#store]
+
+`<store>` declares the type and default of each key the component keeps for itself:
+
+```svelte
+<store>
+  <number id="ticked" default="0"/>
+  <text id="day" default="" max="10"/>
+  <toggle id="muted" default="false"/>
+  <list id="history" max="50">
+    <text id="title" max="200"/>
+    <number id="at"/>
+  </list>
+  <record id="today">
+    <number id="high"/>
+    <number id="low"/>
+  </record>
+  <map id="temps" max="50">
+    <number/>
+  </map>
+</store>
+```
+
+| Type | Value | Attributes |
+|---|---|---|
+| `<number>` | a number | `min`, `max`, `default` |
+| `<text>` | a string | `max` characters (at most 65536, 1000 by default), `default` |
+| `<toggle>` | `true` or `false` | `default` |
+| `<list>` | a list. Its children are each item's fields; with one child and no `id`, each item is a value of that type | `max` items (at most 10000, 100 by default); default items written `<item …/>` |
+| `<record>` | a record; its children are its fields | defaults on each field's `default` |
+| `<map>` | a table keyed by text (at most 128 characters), every value of one type, written as a list's items are | `max` items; starts empty |
+
+- Lists, records and maps nest in each other at most four deep. The whole store holds at most 1 MB, at most 64 keys, and at most 32 fields to a list or record.
+- A list's default items: `<item title="…" at="0"/>` for records, `<item value="…"/>` for values.
+- The defaults are there before any background script runs, so the markup shows them at the first lock screen.
+- A store key never shares an id with a Feed module.
+- When the component is updated, keys taken out of the declaration go, keys whose type changed go back to their defaults, and the rest stay as they are.
+- Data with no fixed shape does not go in the store: a `<fetch type="json">` written in `<var>` keeps it whole; see [Network and fetching](./network.mdx#fetch).
+
+## var: each placement's variables [#var]
+
+```svelte
+<var>
+  <number id="page" default="1"/>
+  <text id="filter" default="" max="40"/>
+</var>
+```
+
+- Variables are read and set by their names alone: `{page}` in the markup, `page` and `page = page + 1` in the interface script.
+- A variable is the value itself, so arithmetic and the value's own methods work: `page + 1`, `filter:upper()`, `#filter`. A list is a table, and `items[#items + 1] = {…}` works.
+- Setting one is checked against its type and saved: `page = "two"` is an error on that line, such as "page holds a number".
+- Each placement has its own, kept from one lock screen to the next, on this computer only; a placement copied into another theme starts from the defaults.
+- The types are the store's; at most 16 variables, 16 KB in all for a placement.
+- A `<fetch>` written in `<var>` is a variable too, one that holds what it fetched; nothing sets it, and it counts toward neither of those limits. See [Network and fetching](./network.mdx#fetch).
+- `<var>` with variables of its own needs an interface script, and is refused without one; one that holds only `<fetch>`es does not. The background script does not see `<var>`.
+- A variable is never a reserved name, nor the `id` of a `<fetch>` outside `<var>`. A `local page` in the interface script hides it, by Lua's own scoping.
+- A plain global variable, not in `<var>`, is read by the markup too, but is not checked, and is gone when the lock screen goes.
+
+## Private: the background script's own data [#private]
+
+`Private` is the background script's alone. It needs no declaration and has any shape, within the store's size limit. It holds remote ids, sync cursors and the like that nothing shows.
+
+## Writing [#writes]
+
+These writes are errors on their line, which stop the handler, with the reason in the log:
+
+- A write to a read-only object: "Settings is read-only: a component cannot change the person's settings".
+- A write to a key not declared: "Store has no key foo: declare it in `<store>` first".
+- A value of the wrong type: "Store.count holds a number, not text"; "Feed.mood is one of calm, busy".
+- A write to a `<host>`: "Feed.ha is filled in by the person alone, on the Component data page".
+- A write to a `<secret>`: "Secret.token is filled in by the person alone, on the Component data page".
+
+**One queue.** Writes to the Feed and the store from the interface script, the background script and the Component data page go into one queue and take effect in the order they arrive:
+
+- The last write to a key wins, replacing its whole value.
+- A write takes effect at once where it is made: read back in the same handler, it is the new value. The service then confirms it and tells the other placements, the background script and the markup.
+- A write larger than the size limits is refused by the service, the value goes back to what it was, and the log says so.
+- The interface script writes at most 10 times a second for each placement.
+- Changes inside a list or a record are checked as a whole when the handler finishes; one that does not match the declaration goes back to what it was, and the log says so.

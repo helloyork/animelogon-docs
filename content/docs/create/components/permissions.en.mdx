@@ -1,0 +1,86 @@
+---
+title: Permissions and the install confirmation
+description: Declare with <permissions> what a component does beyond showing things, and what the person sees before installing it.
+---
+
+Everything a component does beyond showing things must be declared first. A capability that is not declared does not exist: used in the markup it is refused at import, and used in a script it is an error on that line. The person sees a summary of these declarations before installing the component.
+
+## permissions [#permissions]
+
+```svelte
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="Fetches the weather for the place you choose"/>
+  <http host={Feed.ha} description="Your Home Assistant"/>
+  <websocket url="wss://stream.example.com/*" description="Live scores"/>
+  <keys key="space" action={turn(1)} description="Space turns to the next page"/>
+  <system allow="volume brightness" description="The bell turns the sound down"/>
+  <media allow="read cover pause" description="Shows what is playing, and pauses it"/>
+  <notifications allow="read" description="Shows how many notifications wait"/>
+  <calendar allow="read" description="Shows your next meeting"/>
+  <focus allow="read" description="Hides itself during a focus session"/>
+  <user allow="picture" description="Shows your account picture"/>
+</permissions>
+```
+
+- Every entry needs a `description` (at most 200 characters) saying what it is for. The install confirmation keeps it behind a ⋯ button beside the entry, and shows it in a bubble marked as written by the component's author.
+- `<permissions>` may be written more than once; the entries add up. Each kind of `allow` declaration (`<media>`, say) is written once.
+- Its attributes are literals and references only, never expressions.
+
+| Element | What it allows |
+|---|---|
+| `<http url>`, `<http host>` | Addresses `fetch` and `<fetch>` reach; see [Declaring addresses](./network.mdx#addresses). |
+| `<websocket url>`, `<websocket host>` | Addresses `ws.connect` reaches. |
+| `<keys key action>` | Taking a key; see [Keys](./interaction.mdx#keys). |
+| `<system allow>` | `volume`: `System.setVolume`, `stepVolume`, `toggleMute` and a slider on `System.volume`; `brightness`: `System.setBrightness`, `stepBrightness` and a slider on `System.brightness`. |
+| `<media allow>` | `read`: `Media`'s data but the cover; `cover`: `Media.cover`; control: `play`, `pause`, `toggle`, `next`, `previous`, `seek`, `progress` (`setProgress`, `stepProgress` and a slider on `Media.progress`). |
+| `<notifications allow="read">` | `Notifications`. |
+| `<calendar allow="read">` | `Calendar`. |
+| `<focus allow="read">` | `Focus`. |
+| `<user allow="picture">` | `User.picture`. |
+
+The words of `allow` are apart by spaces, each once.
+
+**Private data.** `Media`, `User.picture`, `Notifications`, `Calendar` and `Focus` come from the session of the person who locked the computer. They must be declared even when only the markup reads them; undeclared, those objects are empty.
+
+**Methods that need no declaration.** The methods of `Screen`, `Component` and `Wallpaper` need no declaration and are not on the install confirmation; see [Built-in methods](./interaction.mdx#methods).
+
+## Other declarations of capabilities [#other]
+
+These declarations extend what a component can do too, and are on the install confirmation:
+
+- `<namespace>`: what other programs may call, and what events they hear; see [Talking to other programs](./namespace.mdx).
+- `<feed>`: data shared by everyone, tokens, and the person's own server; see [Data](./data.mdx#feed).
+- `<sound>` and a button's `sound`: playing sounds; see [Sounds](./interaction.mdx#sound).
+- The two kinds of `<script>`: the background script and the interface script.
+
+## The install confirmation [#confirmation]
+
+Before a component, or a theme that brings components, comes in, the app shows Review component permissions, listing what each component can do on the lock screen as its declarations say. Nothing is installed until the person selects Install. A component that declares none of this shows no such dialog. The component's details in the component library list the same Permissions.
+
+Under each entry the dialog shows AnimeLogon's own words for the permission and what it names: addresses, keys, actions. What the component's author wrote in `description` is behind a ⋯ button, shown in a bubble headed Written by the component's author. The Permissions in the component library's details are shown the same way.
+
+| Shown as | From |
+|---|---|
+| What's playing | `<media allow="read">` |
+| Album cover | `<media allow="cover">` |
+| Account picture | `<user allow="picture">` |
+| Notifications | `<notifications allow="read">` |
+| Calendar | `<calendar allow="read">` |
+| Focus and Do not disturb | `<focus allow="read">` |
+| Media control | control words in `<media allow>` |
+| System volume | `<system allow="volume">` |
+| Screen brightness | `<system allow="brightness">` |
+| Keys | `<keys>`, each key |
+| Sounds | `<sound>` or a button's `sound` |
+| Background script | `<script lang="lua" context="service">` |
+| Interface script | `<script lang="lua">` |
+| Internet access | Internet addresses, each listed |
+| Local network access | Local-network addresses, each listed |
+| Programs on this computer | This computer's addresses (`localhost`, `127.0.0.1`, `[::1]`), each listed |
+| Your own server | `host={Feed.<id>}` |
+| Shared component data | `<feed>` |
+| Access tokens | `<secret>`, listing the tokens it uses |
+| Called by other programs | `<action>`s in `<namespace>`, each listed |
+| Events | `<event>`s in `<namespace>`, each listed |
+
+The confirmation is shown at every import, a new version of the same component's too. `parser` prints the same list.

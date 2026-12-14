@@ -1,0 +1,133 @@
+---
+title: Expressions and blocks
+description: The expressions and functions the markup can use, and the {#if}, {#each}, {#key} and {@const} blocks.
+---
+
+## Expressions [#expressions]
+
+A `{…}` in the markup is an expression, written as the expression part of Lua 5.4:
+
+- Values: numbers, strings, `true`, `false`, `nil`, tables `{1, 2, x = 3}`
+- Fields: `a.b`, `a[1]`
+- Operators: `+ - * / // % ^`, concatenation `..`, comparison `== ~= < <= > >=`, `and`, `or`, `not`, length `#`
+- Not equal is `~=`, not `!=`; `and`, `or` and `not` stand for `&&`, `||` and `!`; and `condition and a or b` chooses between two values, as `condition ? a : b` does in JavaScript
+
+```svelte
+<p>{Battery.percent and Battery.percent .. "%" or "No battery"}</p>
+```
+
+**`nil`.** Data without a value is `nil`. `nil` in arithmetic or concatenation gives `nil`, and `nil` draws nothing: `{wx.current.temperature_2m .. "°"}` shows nothing until there is a temperature. Fall back with `or`: `{Battery.percent or "--"}%`.
+
+**`nil` in a style.** In a `style="..."`, one expression without a value leaves out the whole attribute, its other declarations too, and so does a value its property does not take, such as a length without a unit. Give the expression a value to fall back on, or write the declaration apart with `style:property={…}`, which leaves out only itself:
+
+```svelte
+<p style="width: {Battery.percent or 0}%; color: #FF8080">…</p>
+<p style:width={Battery.percent .. "%"} style="color: #FF8080">…</p>
+```
+
+`parser check` warns of both; see [Developing and debugging](./tools.mdx#parser).
+
+AnimeLogon evaluates expressions itself, with a bound on the work one evaluation may do; see [Limits of one evaluation](#limits).
+
+## Functions [#functions]
+
+| Function | Description |
+|---|---|
+| `math.floor`, `math.ceil`, `math.abs`, `math.min`, `math.max`, `math.sqrt`, `math.sin`, `math.cos`, `math.atan` | As in Lua. |
+| `math.pi`, `math.huge` | Constants. |
+| `round(x)` | Rounds to a whole number. |
+| `clamp(x, lo, hi)` | Keeps `x` between `lo` and `hi`. |
+| `lerp(a, b, t)` | The value `t` of the way from `a` to `b`. |
+| `upper(s)`, `lower(s)` | Uppercase, lowercase. |
+| `sub(s, i, j)` | Part of a string. |
+| `len(s)` | A string's length. |
+| `string.format(fmt, …)` | Formatting, with `%d %i %x %X %f %F %e %E %g %G %s %%`. |
+| `tostring(x)`, `tonumber(x)` | To a string, to a number. |
+| `days(date)` | Days from today to a date written `YYYY-MM-DD`: 0 on the day, negative once it is past, `nil` for anything that is not a date. |
+| `t(key, args)` | The component's words in the lock screen language, `args` filling in placeholders; see [Translation](./translation.mdx#t). |
+| `Time.at(zone)` | The time in a time zone now; see [Runtime data](./runtime-data.mdx#time-zones). |
+| `Time.format(pattern, language, zone)` | The date and time written by a pattern such as `"MM.dd"`; see [Runtime data](./runtime-data.mdx#time-format). |
+| `tween(value, seconds)`, `spring(value, stiffness, damping)` | When an element's words are one such number, it counts its way to each new value; see [Motion](./motion.mdx#counting). For attributes and styles that ease, use CSS's `transition`. |
+
+`days()` goes well with a `<date>` setting and `t()` in a countdown, the component's [tables](./translation.mdx#plurals) giving each language's words and plural forms:
+
+```svelte
+{@const left = days(Settings.day)}
+<p>{left and left > 0 and t("还有 {count} 天", {count = left}) or ""}</p>
+```
+
+## Blocks [#blocks]
+
+Blocks decide what is shown. A block may hold panels, elements or words.
+
+### if [#if]
+
+```svelte
+{#if Battery.percent and Battery.percent < 20}
+  <p style="color: #FF6060">{Battery.percent}%</p>
+{:else if Battery.percent}
+  <p>{Battery.percent}%</p>
+{:else}
+  <p style="opacity: 0.6">No battery</p>
+{/if}
+```
+
+### each [#each]
+
+`{#each list as item, position}` repeats what it holds for each item of a list, positions counted from 1. Its `{:else}` shows when the list is empty or missing.
+
+```svelte
+{#each Feed.tasks as task, i}
+  <p class:done={task.done}>{i}. {task.title}</p>
+{:else}
+  <p style="opacity: 0.6">Nothing to do today</p>
+{/each}
+```
+
+### key [#key]
+
+When the value of `{#key value}` changes, what it holds counts as new: the elements that were there go out with their `out:`, the new ones come in with their `in:`, and the CSS animations in it start again, as Svelte's `{#key}` does. While the value stays the same, so does what it holds. A flip clock plays its flip again each time a digit changes:
+
+```svelte
+{#key Time.minute}
+  <span class="digit" in:rise={{ duration = 0.4 }}>{string.format("%02d", Time.minute)}</span>
+{/key}
+```
+
+Two values are the same when their type and what they hold are: the number `1` and the string `"1"` are not; tables by what they hold.
+
+### const [#const]
+
+`{@const name = expression}` names a value for what follows it in the same block:
+
+```svelte
+{@const width = (Battery.level or 0) * 4}
+<span class="bar" style:width={width .. "em"}></span>
+```
+
+## Limits of one evaluation [#limits]
+
+These limits keep a component from running away; a normal component comes nowhere near them:
+
+- One evaluation takes at most 200,000 steps. Each step of an expression, each time an `{#each}` repeats, and each element and each run of words in the markup count as one. Once the steps run out, the rest is not evaluated and not shown.
+- An `{#each}` repeats at most 1000 times; the items after that are not shown.
+- A string an expression makes holds at most 4096 characters: the result of `..`, `string.format` or `t()` that would be longer is `nil`.
+- The words one evaluation shows hold at most 65,536 characters together, the `content` of `::before` and `::after` included; the rest are not shown.
+
+On the lock screen, the components shown together also share its time. Each frame works out as many of them as fit in a quarter of a second and leaves the rest to the frames after it, so that the screen keeps answering a key or a click. When they cannot keep up for five seconds on end (dozens of placements of a component that takes long to work out and is worked out each second, say), the ones that take longest are hidden, until those left need no more than 0.8 seconds of every second; they stay hidden for as long as that lock screen is up. Previews in the settings app hide none.
+
+The limits of CSS are in the [CSS reference](./css.mdx#limits).
+
+## When it is worked out again [#updates]
+
+AnimeLogon works a component out again, and draws it, when what it read the last time it was worked out changes:
+
+- Each minute; each second if the last time read `Time.second`, the `second` of a `Time.at(…)`, or wrote seconds with `Time.format(…)`.
+- Each second while music plays, if the last time read where playback is.
+- When the battery, what plays, the volume, the brightness, the wallpaper's sound, the network or the keyboard the last time read changes; when its Feed or its store changes.
+- When a reading of how busy the machine is (`System.cpu` and the rest) the last time read moves, at most each second. Each second if it read `System.uptime`, which is as of each evaluation; `System.restart` only when it changes itself.
+- When the cover, the account picture, notifications (looked at every few seconds), the calendar (each minute) or focus (every two seconds) the last time read change.
+
+Only what was read counts: `Time.second` read only while a setting is on does not work the component out each second while the setting is off, and neither does an `{#if}` branch not taken nor the right side of an `and` not evaluated. `Time`, a `Time.at(…)`, `System` and the rest used whole as a value (`{@const t = Time}`, `{#each Time as x}`, `Time[k]` with a key worked out) count as reading all their fields.
+
+How busy the machine is, the network and the keyboard are read only while a component on the screen may read them, and not the first for a component that reads only `System.restart` or `System.uptime`; the cover, the account picture, notifications, the calendar and focus only while a component of a theme in use may read them.

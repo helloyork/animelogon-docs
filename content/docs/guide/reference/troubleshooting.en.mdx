@@ -1,0 +1,105 @@
+---
+title: Troubleshooting
+description: The causes of common problems, how to fix them, and what to include when you report a problem.
+---
+
+## Setup and startup [#setup]
+
+**The installer shows “Windows protected your PC”.**
+AnimeLogon isn't code-signed. Select **More info** › **Run anyway**.
+
+**When you open AnimeLogon, it says it needs the WebView2 Runtime.**
+The AnimeLogon window needs the Microsoft Edge WebView2 Runtime, which may be missing on Windows 10. Download and install the WebView2 Runtime from the Microsoft website. The lock screen itself isn't affected.
+
+**Setup says the H.264 video decoder is missing.**
+Windows N and KN editions don't include that decoder. Under **Settings** > **Apps** > **Optional features**, add the Media Feature Pack.
+
+## Lock screen [#lock-screen]
+
+**After you lock the computer, the Windows lock screen still appears.**
+
+- Make sure **Enable AnimeLogon** is on in **Settings**. When there is a notice at the top of **Themes**, follow it.
+- When another program that replaces the sign-in screen is also in use, the two compete for the sign-in screen. Turn it off in **Settings**.
+
+**The theme you applied doesn't show right away.**
+The theme you applied takes effect the next time you lock.
+
+**The lock screen shows only the wallpaper, without components.**
+Make sure **Settings** › **Components** › **Show components** is on, and that the component's **Show** switch on the theme page is on. With several displays, components show by default only on the screen that shows the sign-in screen. See [Multiple displays](../lock-screen/displays.mdx#components).
+
+**The lock screen shows the default wallpaper.**
+The disk that holds the theme library is temporarily unavailable (for example, BitLocker hasn't unlocked yet). It recovers by itself when the disk is available again.
+
+**Clicking the lock screen goes to the password screen, and the component buttons don't work.**
+Make sure **Settings** › **Components** › **Interactive lock screen content** is on. A click anywhere other than a button wakes the lock screen by design.
+
+**The screen turns off about 1 minute after locking.**
+This is Windows behavior. In **Settings** › **Lock screen** › **Keep the display on while locked**, choose **Always** or **Only when plugged in**.
+
+**Windows no longer signs in automatically after a restart.**
+**Settings** › **General** › **Show the sign-in screen after a restart** is on by default. When you need Windows to sign in automatically and lock, turn this setting off.
+
+**A web wallpaper shows only its still picture on the lock screen.**
+
+- When the page draws nothing within 15 seconds of starting (1 minute when the PC has just started), stops responding or goes over its memory limit, that lock shows only the still picture. The **Picture** section of the theme page shows the reason and the time.
+- After 3 locks in a row on which it couldn't be shown, the web wallpaper is turned off. Select **Try again** in the **Picture** section of the theme page, and the next lock tries it again.
+- When **Pause wallpaper** is selected for the wallpaper in **Settings** › **Performance**, only the still picture shows too.
+
+See [Web wallpapers](../themes/web-wallpapers.mdx#sandbox).
+
+## Sound [#sound]
+
+**The lock screen has no sound.**
+
+- AnimeLogon doesn't play sound by default. In **Settings** › **Sound**, turn on **Play sound** and **Background music**.
+- The music and voices of a plug-in's theme need **Play sound** too, and the sound itself turned on among the plug-in's options in the **Picture** section of the theme page.
+- Make sure the source of **Background music** on the theme page isn't **None**.
+- When **Mute while other audio plays** is on, the background music stays muted while other apps play sound.
+- When the wallpaper is set to **Pause wallpaper** in **Settings** › **Performance**, the background music stops too.
+- With several displays connected, only the background music of the theme on the main display plays.
+- Nothing plays while Windows is muted.
+
+## Components [#components]
+
+**Components such as Now playing, Notifications and Next event show nothing.**
+This information shows only when the signed-in user locks their own account. It doesn't show on the sign-in screen at startup or on the lock screen of other accounts. What's playing also needs **Settings** › **Components** › **Show what's playing** to be on.
+
+**A component doesn't update its network data.**
+Make sure **Settings** › **Components** › **Allow components to use the network** is on. Components on the sign-in screen at startup never use the network.
+
+**A component stopped working.**
+A component's script is turned off after 3 crashes or timeouts in a row, until the component is updated. On the **Components** page, open the component's details. Under **Troubleshooting** you can view the logs and the crash details, and give them to the component's author.
+
+## Import [#import]
+
+**A video can't be imported.**
+
+- Videos with a rotation flag (common with phone videos shot upright) aren't supported yet. Rotate the picture upright with another tool first.
+- Videos whose frame size or audio format changes midway aren't supported yet.
+- When you see “The selected file can't be opened.”, Windows may be unable to decode the format. Convert it to MP4 with another tool first.
+
+**A theme package can't be imported.**
+
+- “This theme needs a newer version of AnimeLogon.”: update AnimeLogon.
+- “This theme package is compressed and can't be imported.”: an `.altheme` must be an uncompressed zip file.
+
+For more, see [Import](../themes/import.mdx).
+
+## Sign-in screen background [#sign-in-background]
+
+**The password screen background isn't the current theme.**
+
+- The new background is created while you are signed in and not locked, so locking right after you change the theme may still show the previous theme.
+- An account that has never signed in on this computer shows its own lock screen picture on the sign-in screen until its first sign-in.
+- When an organization's policy forbids changing the lock screen picture, AnimeLogon can't set the background.
+
+## Plug-ins [#plugins]
+
+**A plug-in's theme shows only a still picture.**
+Look at the plug-in in **Settings** › **Plug-ins**: check whether its switch is off, and what the result of its last run was. A plug-in is paused after it fails on the lock screen 3 times in a row; choose **Try again** to have it start on the next lock. **View log** shows the log that the plug-in's program wrote.
+
+## Report a problem [#report]
+
+In **Settings** › **About** › **Diagnostic information**, select **Export…** and save a .zip file. It contains the version, Windows, displays, settings, theme list and recent logs. It holds no pictures or videos, the user name in paths is removed, and nothing is sent anywhere.
+
+Then, in **Settings** › **About**, select **Report a problem**. Say what happened and how to reproduce it, and attach the diagnostic information.

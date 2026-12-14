@@ -1,0 +1,212 @@
+---
+title: 图片、图形与图表
+description: img、svg、chart 和 spectrum 的用法，使用 CSS 绘制的形状和进度条，以及动图和 Lottie 动画。
+---
+
+## 图片 img [#image]
+
+```svelte
+<img src="assets/sun.svg" style="height: 1.2em"/>
+```
+
+| 属性 | 说明 |
+|---|---|
+| `src` | 必填。`assets/` 中的文件，例如 `assets/sun.svg`、`assets/icons/rain.png`；或来自数据的图片，见下文。 |
+| `segment`、`loop` | 动图和 Lottie 动画播放的片段，见[动图与 Lottie 动画](#animated)。 |
+| `alt` | 说明文字。不显示。 |
+
+图片的大小和外观通过 CSS 设置：
+
+- 未指定大小时，图片高 1em，宽度按图片比例计算。`width` 和 `height` 指定外框的大小。
+- `object-fit` 决定图片如何填入外框：`contain`（完整显示）、`cover`（铺满外框，裁去多余部分）或 `fill`（拉伸）。
+- `border-radius` 设置圆角；正方形外框配合 `object-fit: cover; border-radius: 50%` 可得到圆形图片。
+- 文件名由字母、数字、`.`、`_` 和 `-` 组成，以 `/` 分隔子文件夹。文件名和文件夹名不能使用 Windows 为设备保留的名称（如 `con.png`、`nul`，见[打包为 .alcomp](./packaging.mdx#alcomp)）。
+- 支持 PNG、JPEG、WebP、BMP、GIF 和 SVG。SVG 按长边 512 像素渲染；所有图片导入后长边最大 2048 像素。WebP 需要 Windows 的 WebP 图像扩展。
+
+**来自数据的图片。** `src` 也可为数据值：
+
+| 值 | 内容 |
+|---|---|
+| `Media.cover` | 正在播放内容的封面，仅在播放应用提供封面时可用。需要在 `<permissions>` 中声明 `<media allow="cover">`。 |
+| `User.picture` | 锁定本机的用户的帐户图片。需要声明 `<user allow="picture">`。 |
+| Store 中的图片 | 后台脚本使用 `picture()` 生成，或通过 `<fetch type="image">` 获取的图片，见[联网与取数](./network.mdx#picture)。 |
+| `<picture>` 设置 | 用户为当前放置选择的图片，例如 `Settings.photo`，见[设置的类型](./settings.mdx#kinds)。 |
+
+封面和帐户图片的长边最大 512 像素。此类图片来自用户自身的会话，仅在该用户的锁屏上显示，在开机登录界面上不显示。`<picture>` 设置的图片长边最大 2048 像素，保留透明部分；该图片属于主题，在开机登录界面上也显示。用户未选择图片时，该设置的值为 `nil`，仅组件库和主题页的预览以示例图片代替。没有图片时值为 `nil`，图片不显示，请提供替代内容：
+
+```svelte
+{#if Media.cover}
+  <img src={Media.cover} class="cover"/>
+{:else}
+  <span class="cover blank"></span>
+{/if}
+<img src={User.picture or "assets/person.svg"} class="picture"/>
+
+<style>
+  .cover { width: 2em; height: 2em; border-radius: 50%; object-fit: cover; }
+  .blank { display: inline-block; background: rgba(255, 255, 255, 0.15); }
+  .picture { width: 1.4em; height: 1.4em; border-radius: 0.25em; object-fit: cover; }
+</style>
+```
+
+来自数据的图片也可用作 CSS 背景图，在元素的 `style` 中写作 `url({Media.cover})`：
+
+```svelte
+<div class="art" style="--art: url({Media.cover or 'assets/note.svg'})"></div>
+
+<style>
+  .art { width: 6em; height: 6em; border-radius: 0.5em; background: var(--art) center / cover; }
+</style>
+```
+
+- `url()` 中仅包含一个表达式，由该表达式提供图片。权限与 `<img>` 相同，例如读取 `Media.cover` 需要声明 `<media allow="cover">`。
+- 可直接写在 `background`、`background-image` 中，也可如上例所示写入自定义属性，由样式表中的规则使用 `var()` 读取。
+- 来自数据的图片只能由表达式提供。在样式表、`style` 或自定义属性中直接写入 `url(media.cover#…)` 形式的值，或在 `url()` 中拼接表达式与文字时，导入被拒绝。
+- 表达式为 `nil` 时，与其他表达式相同，整个 `style` 不生效。如果将图片单独写入一个自定义属性，并将元素的其他样式写在样式表中，则没有图片时仅背景不显示；也可如上例所示使用 `or` 提供替代图片。
+
+## 动图与 Lottie 动画 [#animated]
+
+GIF、APNG、WebP 动图和 Lottie 动画（`.json`）在锁屏上循环播放。
+
+- 导入时转换为帧，最多 256 帧；全部帧合计超过 2400 万像素时按比例缩小。
+- GIF、APNG 和 WebP 的每一帧按文件中的时长显示，与浏览器相同（10 毫秒及以下的帧显示 100 毫秒）。
+- Lottie 动画为 Bodymovin、LottieFiles 等工具导出的 `.json` 文件，不支持表达式、文字图层和外部图片（请以 PNG 或 JPEG 格式嵌入文件）。不支持 `.lottie` 文件，请导出为普通 JSON。
+- Lottie 动画按自身帧率渲染，最高每秒 60 帧；动画中的标记（marker）可作为片段按名称播放。
+
+`segment` 选择播放的片段：
+
+| 值 | 播放 |
+|---|---|
+| 未指定或 `""` | 整个动画，循环播放。 |
+| 名称，如 `"playing"` | Lottie 中同名的标记。没有同名标记时，播放整个动画。 |
+| 帧，如 `"12-30"`、`"4"` | 指定范围内的帧，从 0 开始计数。仅指定一个数值时，显示静止的一帧。 |
+| 秒，如 `"0.5s-1.25s"`、`"2s"` | 两个时间点之间的帧。仅指定一个时间时，显示该时刻的一帧。 |
+
+对于 Lottie 动画，请使用秒或标记名称指定片段：帧序号对应导入时生成的帧，与文件中的帧编号不同。
+
+`loop="false"` 时，片段仅播放一次，并停留在最后一帧。图片显示时，以及 `segment` 或 `loop` 的值更改时，片段从头开始播放，因此一张图片可表示多种状态：
+
+```svelte
+<img src="assets/equalizer.json" segment={Media.state == "playing" and "playing" or "paused"}/>
+<img src="assets/bell.json" segment={Time.minute == 0 and "ring" or "rest"} loop="false"/>
+```
+
+在设置程序的预览中，动画显示为静止的一帧，即片段中覆盖外框面积最大的一帧。
+
+## 使用 CSS 绘制形状 [#shape]
+
+矩形、圆形和线条均为带背景的元素：
+
+| 形状 | 写法 |
+|---|---|
+| 矩形 | `width`、`height` 和 `background`，`border-radius` 设置圆角。 |
+| 圆形、椭圆 | `border-radius: 50%`。 |
+| 线条 | 高度很小的元素，例如 `height: 0.05em`。 |
+| 描边 | `border`。 |
+| 渐变 | `background: linear-gradient(90deg, #FF0080, #00C0FF)`。 |
+
+`<span>` 默认为行内元素。绘制形状时，请设置 `display: inline-block`，或将其置于弹性容器中。
+
+## 进度条 [#bar]
+
+进度条由两个元素组成：外层为轨道，内层的宽度表示进度。
+
+```svelte
+<span class="track"><span class="fill" style:width={(Media.progress or 0) * 100 .. "%"}></span></span>
+
+<style>
+  .track { display: inline-block; width: 6em; height: 0.08em; border-radius: 0.04em; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+  .fill { display: block; height: 100%; background: #FFFFFF; transition: width 0.3s; }
+</style>
+```
+
+如需可拖动的进度条，请使用滑块，见[按钮、滑块与按键](./interaction.mdx#slider)。
+
+## 矢量图形 svg [#svg]
+
+`<svg>` 用于绘制圆环、弧、路径等矢量图形：
+
+```svelte
+<svg viewBox="0 0 24 24" class="ring">
+  <circle cx="12" cy="12" r="10" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="3"/>
+  <circle cx="12" cy="12" r="10" fill="none" stroke="#7CE38B" stroke-width="3" stroke-linecap="round"
+          pathLength="100" stroke-dasharray="{Battery.percent or 0} 100" transform="rotate(-90 12 12)"/>
+</svg>
+
+<style>
+  .ring { width: 2em; height: 2em; }
+</style>
+```
+
+- 支持的元素：`<path>` `<circle>` `<ellipse>` `<rect>` `<line>` `<polyline>` `<polygon>` `<g>`，以及 `<defs>` 中的 `<linearGradient>`、`<radialGradient>` 和 `<stop>`。
+- 支持的属性：几何属性（`d`、`cx`、`r`、`points` 等），`fill`、`stroke`、`stroke-width`、`stroke-dasharray`、`stroke-linecap`、`stroke-linejoin`、`fill-opacity`、`stroke-opacity`，`pathLength`，`transform`，以及 `<svg>` 的 `viewBox`。属性值支持表达式。
+- 路径数据支持 `M L H V C S Q T A Z`，绝对和相对坐标均可。
+- `<svg>` 的大小通过 CSS 的 `width` 和 `height` 设置；未指定时高 1em，宽度按 `viewBox` 的比例计算。
+- 将 `pathLength` 设为 100 时，`stroke-dasharray` 的第一个值为描边显示的百分比，常用于绘制进度环。
+
+## 图表 chart [#chart]
+
+`<chart>` 在外框中以图表显示一组数值：
+
+```svelte
+<chart kind="area" values={System.cpuHistory} min="0" max="1" count="60" smooth="true" style="width: 5em; height: 1em"/>
+```
+
+| 属性 | 说明 |
+|---|---|
+| `values` | 必填。表达式得到的列表（`values={System.cpuHistory}`），或直接写入的数值（`values="3 1 4 1 5"`）。列表中的非数值项，或直接写入的 `-`，使折线在该处断开。最多绘制最新的 512 个值。 |
+| `kind` | `line`（默认，折线）、`area`（填充折线下方）或 `bar`（柱状）。 |
+| `min`、`max` | 底部和顶部对应的值。未指定时使用数据自身的最小值和最大值。 |
+| `count` | 图表的位置数。数据靠右排列；历史数据未填满时，从右侧开始逐步填充，不拉伸。 |
+| `colors`、`angle` | 渐变：色标（如 `"#FF0080 0%, #00C0FF 100%"`）和方向角度（0 向上，90 向右，默认 90）。 |
+| `stroke-width` | 折线宽度（em），默认 0.06；为 0 时仅绘制面积图的填充。 |
+| `smooth` | `true`：使用平滑曲线连接各点。 |
+| `dash` | 虚线（em），如 `"0.2 0.1"`。 |
+| `fill-opacity` | 面积图填充的不透明度，相对于图表的不透明度，默认 0.3。 |
+| `gap` | 柱状图中每根柱子两侧留空的比例，0 至 0.95，默认 0.2。 |
+| `radius` | 柱子的圆角（em）。 |
+
+外框的大小通过 CSS 的 `width` 和 `height` 设置，默认宽 4em、高 1em。未设置渐变时，图表使用 CSS 的 `color`（继承自父元素，默认为文字颜色）；不透明度通过 `opacity` 设置。柱子和面积从底部开始绘制；数值范围跨越 0 时，从 0 开始绘制。
+
+## 频谱 spectrum [#spectrum]
+
+`<spectrum>` 显示正在播放的声音的频谱。外框的大小通过 CSS 的 `width` 和 `height` 设置：高度为频带的最大高度，宽度超过屏幕宽度时按屏幕宽度绘制。未设置渐变时，使用 CSS 的 `color`。
+
+```svelte
+<spectrum bands="48" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 12em; height: 1em"/>
+```
+
+| 属性 | 取值 | 默认值 | 说明 |
+|---|---|---|---|
+| `mode` | `bars` `blocks` `dots` `line` `area` `ring` | `bars` | 柱形、分格的柱形、位于各频带顶端的圆点、连接各频带顶端的线，或线下方的面积。`ring` 为排列成圆环的柱形，等同于 `shape="ring"` 加 `bars`。 |
+| `shape` | `row` `ring` | `row` | 频带排列为一行，或排列为圆环（见下文）。 |
+| `direction` | `up` `down` `both` | `up` | 频带伸展的方向：向上、向下或从中间向两侧。圆环中 `up` 自内圈向外，`down` 自外圈向内，`both` 自两圈之间向两侧。 |
+| `inner` | 0 至 0.95 | `0.5` | 圆环内圈的半径，相对于外圈的半径（仅圆环）。 |
+| `cells` | 2 至 64 的整数 | `12` | `blocks` 将频带的整个伸展范围划分的格数；双向时为两侧之和。静止的频带点亮一格。 |
+| `track-opacity` | 0 至 1 | `0` | 轨道的不透明度，与元素的不透明度相乘。轨道为频带的整个伸展范围，以频带自身的颜色绘制在频带下方；`blocks` 时为未点亮的格子。为 0 时不绘制。 |
+| `spin` | −600 至 600 | `0` | 圆环旋转一周的秒数：正数为顺时针，负数为逆时针。为 0 时不旋转。 |
+| `waves` | 0 至 32 的整数 | `0` | 圆环的 `line` 或 `area` 上波峰的数量。波浪沿圆环均匀分布，所有波峰随整体音量同步起伏。为 0 时，直接随各频带起伏。 |
+| `drift` | −600 至 600 | `0` | `waves` 的波浪沿圆环移动一周的秒数：顺时针移动，小于 0 时逆时针移动。为 0 时不移动。 |
+| `bass` | `left` `right` `middle` | `left` | 低频的位置：左侧、右侧或中间（高频在两端）。 |
+| `bands` | 4 至 128 的整数 | `64` | 频带数。 |
+| `gap` | 0 至 0.95 | `0.35` | 柱子之间的间隔，相对于每个频带的宽度。`blocks` 的格子之间使用相同的间隔，但不小于格距的 15%，不大于 35%。 |
+| `radius` | 0 至 0.5 | `0.5` | 柱子或格子的圆角，相对于其宽度。 |
+| `stroke` | 0.005 至 1 | `0.06` | `line` 的线宽（em）。 |
+| `floor` | 0 至 1 | `0.05` | 静止时频带的高度，相对于外框高度。 |
+| `colors` | 色标 | — | 渐变的颜色，1 至 8 个。未指定时使用 CSS 的 `color`。 |
+| `flow` | 0 至 60 | `0` | 颜色沿渐变往复流动一次的秒数。为 0 时静止。 |
+| `gradient` | `horizontal` `vertical` `level` `own` | `horizontal` | 渐变方向：从左到右、从起点到顶端，或根据每根柱子、每个圆点的高度和每个格子的位置取色。线和面积将 `level` 视为 `vertical`。`own` 使每个形状无论高低均显示完整的渐变：柱子从底部到自身的顶端，圆点在自身范围内，面积从频带的起点到面积的边缘，线则横跨自身的粗细，从靠近频带起点的一侧开始。 |
+| `idle-opacity` | 0 至 1 | `1` | 无声时的不透明度，与元素的不透明度相乘。为 0 时，无声时隐藏。 |
+| `peak` | 0 至 1 | `0` | 柱子上方短暂停留的峰值标记的不透明度。标记为一小段柱子，`blocks` 时为峰值所在的格子，`dots` 时为一个圆点。为 0 时不显示。 |
+| `sensitivity` | 0.05 至 10 | `1` | 灵敏度。数值增大时，较小的音量使频带升高的幅度增大。 |
+| `smoothing` | 0 至 0.99 | `0.5` | 平滑度。数值增大时，频带的升降变缓。 |
+| `low`、`high` | Hz | `40`、`16000` | 显示的最低和最高频率。 |
+
+**色标**写作以逗号分隔的「颜色 位置」，例如 `"#8FD3FF 0%, #F3A6FF 100%"`。
+
+**圆环。** `shape="ring"` 将频带排列为圆环，适用于所有 `mode`：外圈为外框中可容纳的最大的圆，内圈的半径由 `inner` 决定，频带在两圈之间伸展。第一个频带位于正上方，其余按顺时针排列。仅设置宽度时，外框为正方形。`gap` 相对于每个频带在内圈上所占的宽度；`floor` 相对于两圈之间的距离；`radius`、`cells`、`track-opacity`、`peak` 与一行时相同。圆点的直径按两圈正中的圆上每个频带所占的宽度计算。`line` 为绕圆环一周的闭合线，按各频带伸展的距离绘制，相邻频带之间经过平滑处理（双向时，另有一条向内伸展相同距离的线）；`area` 填充该线与频带起始圈之间的区域（双向时，填充两条线之间的区域）。设置 `waves` 时，线变为波峰数与设置相同的均匀波浪，正上方为波峰；波浪以距起始圈四分之一圈距的圆为基准，向外、向内起伏（双向时，以两圈正中的圆向两侧各四分之一圈距的圆为基准），圈距为两圈之间的距离。所有波峰随整体音量同步起伏：各频带的高度按振幅而非分贝计算，然后取平均值；无声时波浪平缓，起伏幅度最大为向两侧各四分之一圈距。因此，音量一般时波浪保持平缓，鼓点处整条波浪涌起。`drift` 使波浪沿圆环移动；与 `spin` 相同，组件静止时随之停止。`gradient="vertical"` 时，颜色沿每个频带从起点到顶端变化，线和面积则以圆心为中心由内向外（或由外向内）变化；`horizontal` 时，颜色从外框的左边到右边变化；`level` 时，按每根柱子、每个圆点的高度取色。`spin` 使整个圆环旋转，组件静止时随之停止。`mode="ring"` 为引入 `shape` 之前的写法，等同于 `shape="ring"` 加柱形。
+
+```svelte
+<spectrum shape="ring" inner="0.6" bands="72" gradient="vertical" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 8em"/>
+<spectrum shape="ring" mode="area" direction="both" spin="40" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 8em"/>
+```

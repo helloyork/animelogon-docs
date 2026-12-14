@@ -1,0 +1,175 @@
+---
+title: Runtime data
+description: Every field of the built-in objects Time, Battery, Media, System and the rest.
+---
+
+The built-in objects give the system's live data. Components read them and never write them. A field without a value is `nil`, words that would be empty included.
+
+<Callout>
+The markup reads every object below. The interface script reads `Battery`, `Power`, `Media`, `System`, `Network`, `Keyboard`, `Wallpaper`, `User`, `Session` and `Settings`. The background script reads only `Session`, and each placement's settings (`Instances`). Both scripts have [`Time.at` and `Time.offset`](#time-zones); for the local time, they use `os.date`.
+</Callout>
+
+## Time [#time]
+
+| Field | Description |
+|---|---|
+| `hour`, `minute`, `second` | Hours, minutes, seconds, as numbers. |
+| `year`, `month`, `day` | Year, month, day, as numbers. |
+| `weekday` | The day of the week, 1 for Monday to 7 for Sunday. |
+| `text` | The time as AnimeLogon's clock settings format it (12- or 24-hour), without AM/PM. |
+| `ampm` | The AM/PM marker while the clock is 12-hour and shows it; otherwise `nil`. |
+| `date` | The date in the clock settings' date style. |
+| `long` | The regional format's long date. |
+| `dayname`, `monthname` | The name of the day, the name of the month. |
+| `language` | The lock screen language, such as `zh-CN`, `ja-JP` or `en-US`; the same as `Locale.language`. A component's own words are shown with [t()](./translation.mdx#t). |
+| `offset` | This computer's offset from UTC, in minutes, such as `480` for UTC+8. |
+| `at(zone)` | A function: the time in a time zone now; see [Other time zones](#time-zones). |
+| `format(pattern, language, zone)` | A function: the date and time written by a pattern; see [Dates by a pattern](#time-format). |
+
+Fields of words are in the lock screen language: Chinese, Japanese or English. With a [`<datetime/>`](./settings.mdx#datetime) they are in the language the person chose for the component, and `date` is in the format chosen there.
+
+### Dates by a pattern [#time-format]
+
+`Time.format(pattern, language, zone)` writes the date and time as the pattern says. AnimeLogon 1.2 and earlier do not import a component that uses it.
+
+```svelte
+<p>{Time.format("MM.dd")}</p>                          <!-- 12.07 -->
+<p>{Time.format("EEEE", "en")}</p>                     <!-- Monday, also on a Chinese lock screen -->
+<p>{Time.format("HH:mm", nil, "Asia/Tokyo")}</p>       <!-- the time in Tokyo -->
+<p>{Time.format("d MMMM 'at' h:mm a", "en")}</p>       <!-- 7 December at 9:05 PM -->
+```
+
+| In the pattern | Gives |
+|---|---|
+| `yyyy`, `yy` | 2026, 26 |
+| `MMMM`, `MMM`, `MM`, `M` | December, Dec, 12, 12; in January, `MM` gives 01 and `M` gives 1 |
+| `dd`, `d` | 07, 7 |
+| `EEEE`, `EEE` | Monday, Mon |
+| `HH`, `H` | The hour from 0 to 23, with two digits or as it is |
+| `hh`, `h` | The hour from 1 to 12, with two digits or as it is |
+| `mm`, `m`, `ss`, `s` | Minutes and seconds, with two digits or as they are |
+| `a` | AM or PM, in the language |
+| `'words'` | The words as they are; `''` is a quote |
+
+- Everything that is not a letter from A to Z stands as it is written: `yyyy年M月d日` needs no quotes. `alc check` warns of letters that are none of these.
+- `language` is a language tag such as `en`, `ja` or `zh-Hant`. Left out, it is the component's.
+- `zone` is a time zone, as for `Time.at`; one Windows does not know gives `nil`. Left out, it is this computer's.
+- Without a pattern it gives the date as `Time.date` does, in the language given.
+- A pattern has at most 128 characters. One with seconds in it works the component out once a second.
+
+### Other time zones [#time-zones]
+
+`Time.at(zone)` gives the time in a time zone now. `zone` is a Windows time zone ID (such as `"Tokyo Standard Time"`, in any case) or an IANA time zone name (such as `"Asia/Tokyo"`). The time is worked out with Windows' own time zone data, daylight saving included. A zone Windows does not know gives `nil`.
+
+| Field | Description |
+|---|---|
+| `hour`, `minute`, `second` | Hours, minutes, seconds there, as numbers. |
+| `text`, `ampm`, `dayname` | As `Time`'s fields of those names are written: in the lock screen language, formatted by the clock settings. |
+| `offset` | The zone's offset from UTC now, in minutes, such as `540` for Tokyo and `330` for India. |
+| `day` | The zone's date against this computer's: `-1` the day before, `0` the same day, `1` the day after. |
+
+```svelte
+<p>Tokyo {Time.at("Asia/Tokyo").text}</p>
+<p>New York {Time.at("America/New_York").text}{Time.at("America/New_York").day == -1 and " (yesterday)" or ""}</p>
+```
+
+A component that reads only the hours and minutes is worked out once a minute, one that reads `second` once a second; see [When it is worked out again](./expressions.mdx#updates).
+
+## Battery and Power [#battery]
+
+| Field | Description |
+|---|---|
+| `Battery.percent` | The charge, 0 to 100. `nil` without a battery. |
+| `Battery.level` | The charge, 0 to 1. |
+| `Battery.secondsLeft` | Seconds left on the battery, while discharging and Windows has an estimate. |
+| `Battery.saver` | Whether energy saver is on. |
+| `Battery.state` | `none`, `charging`, `discharging`, or `plugged` (on mains power and not charging: full, or held by a charge limit). |
+| `Battery.remaining`, `Battery.remainingLong` | Time left as words: `h:mm`, or written out in hours and minutes. |
+| `Battery.status` | Words saying it is charging or plugged in, while on mains power; `nil` on battery or without one. |
+| `Battery.glyph` | An icon character for the charge and whether it charges; draw it with `font-family: "Segoe Fluent Icons"`. |
+| `Power.source` | `none` (Windows cannot tell), `battery`, or `mains` (plugged in, or a computer without a battery). |
+| `Power.status` | Words saying whether it runs on AC power or on battery; `nil` when Windows cannot tell. |
+
+## Media [#media]
+
+What plays, from Windows' media controls in the session of the person who locked the computer. Needs `<media allow="read">` in `<permissions>`, and `cover` for the cover. It has values only on that person's own lock screen.
+
+| Field | Description |
+|---|---|
+| `state` | `none`, `playing`, `paused`. |
+| `title`, `artist`, `album`, `app` | The title, artist, album, and the app playing it. |
+| `position`, `duration` | Where it is and how long it is, in seconds. |
+| `progress` | How far it has played, 0 to 1. |
+| `positionText`, `durationText` | Where it is and how long it is as `m:ss` or `h:mm:ss`. |
+| `glyph` | A solid play or pause icon character. |
+| `status` | Words saying it is playing, paused or not playing. |
+| `cover` | The cover, for an `<img>`'s `src` or a CSS background image's `url()`, while its app gives one. |
+
+## Session and User [#session]
+
+| Field | Description |
+|---|---|
+| `Session.state` | `locked`: a signed-in person has locked the computer; `startup`: the sign-in screen at startup, nobody signed in. |
+| `Session.user` | The account name of the person who locked the computer, while `locked`. |
+| `User.picture` | That person's account picture, for an `<img>`'s `src` or a CSS background image's `url()`. Needs `<user allow="picture">`. |
+
+## System [#system]
+
+| Field | Description |
+|---|---|
+| `volume`, `mute`, `device` | The system volume (0 to 1), whether it is muted, and the output device's name as Windows shows it, while there is an output device. |
+| `brightness` | The built-in screen's brightness, 0 to 1. `nil` without a built-in screen. |
+| `cpu` | Processor time over the last second, 0 to 1. |
+| `memory`, `memoryUsed`, `memoryTotal` | Memory in use (0 to 1), and used and total in bytes. |
+| `disk`, `diskFree`, `diskTotal` | Space in use on the drive Windows is on (0 to 1), and free and total in bytes. |
+| `gpu` | The busiest engine of any graphics adapter, 0 to 1, as Task Manager counts it. `nil` where Windows keeps no such counts. |
+| `uptime` | Seconds since Windows started. |
+| `restart` | `true` while Windows waits for a restart to finish installing updates. |
+| `cpuHistory`, `memoryHistory`, `gpuHistory` | Lists of the last 60 readings, one a second, oldest first, kept since the lock screen came up, for a [chart](./graphics.mdx#chart). |
+
+## Network and Keyboard [#network]
+
+| Field | Description |
+|---|---|
+| `Network.state` | `none`, `local` (a network, but not the internet), `internet`. |
+| `Network.kind` | What carries the connection to the internet: `none`, `wifi`, `ethernet`, `cellular`, `other`. |
+| `Network.name` | The Wi-Fi network's name, else the network's name as Windows shows it. |
+| `Network.signal` | The Wi-Fi signal, 0 to 1. |
+| `Keyboard.caps` | Whether Caps Lock is on. |
+| `Keyboard.language` | The input language the password box would take, such as `zh-CN` or `en-US`. |
+
+## Wallpaper, Component and Panel [#wallpaper]
+
+| Field | Description |
+|---|---|
+| `Wallpaper.volume`, `Wallpaper.mute` | The theme's background music's volume (0 to 1, of what the theme and the settings give it) and whether it is muted, while the theme has background music. |
+| `Component.page`, `Component.pages` | This placement's page and how many there are; see [Buttons, sliders and keys](./interaction.mdx#pages). |
+| `Panel.width`, `Panel.height` | The width and height of the box of the panel it is in, in em; 0 where the panel is as large as what it holds. Read only inside a panel. |
+| `Pointer.x`, `Pointer.y` | Where the pointer is on the box of the panel it is in, 0 to 1 with 0, 0 at the top left. `Pointer` is `nil` while the pointer is not over the panel; see [Pointer events](./interaction.mdx#pointer). Read only inside a panel. |
+
+## Notifications, Calendar and Focus [#private-data]
+
+The personal data of the person who locked the computer, with values only on that person's own lock screen, and only when declared in `<permissions>` (`<notifications allow="read">`, `<calendar allow="read">`, `<focus allow="read">`). Windows gives notifications and calendars only where Settings > Privacy & security > Notifications and > Calendar let apps read them; otherwise they have no value.
+
+| Field | Description |
+|---|---|
+| `Notifications.count` | How many notifications are in the notification center. |
+| `Notifications.latest` | The newest five, each `{app, title, text, minutesAgo}`: `title` is the first line, `text` the rest. |
+| `Calendar.title`, `Calendar.location` | The title and place of the next event within a week that has not ended. |
+| `Calendar.allDay` | Whether it is an all-day event. |
+| `Calendar.minutes` | Minutes until it starts, rounded up; 0 once it has. |
+| `Calendar.ongoing` | Whether it has started. |
+| `Calendar.time` | When it starts, in the clock's style; not for an all-day event. |
+| `Calendar.dayname`, `Calendar.today` | The name of the day it starts, and whether that is today. |
+| `Focus.active` | Whether a focus session runs. |
+| `Focus.doNotDisturb` | Whether Do not disturb is on. |
+
+## The component's data [#component-data]
+
+| Name | Description |
+|---|---|
+| `Settings` | This placement's settings; see [Settings](./settings.mdx). |
+| `Feed`, `Store` | What the person fills in and the component's own data; see [Data](./data.mdx). |
+| a `<fetch>` in `<var>`, `Fetch` | What it fetched, by its `id`, and how fetching went; see [Network and fetching](./network.mdx#fetch). |
+| `Secret.<id>` | Whether a token is filled in; see [Tokens](./network.mdx#secret). |
+| `Service.ready` | `true` while the background script runs and takes calls. |

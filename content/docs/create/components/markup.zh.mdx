@@ -1,0 +1,245 @@
+---
+title: 标记与样式
+description: 使用 ALC（类 HTML/CSS 语法）编写面板的内容、样式和布局，以及组件在屏幕上的位置和大小。
+---
+
+标记位于声明之后，用于描述组件在锁屏上显示的内容。标记使用 ALC（类 HTML/CSS 语法）编写，样式写在元素的 `style` 属性中，或写在文件末尾的 `<style>` 样式表中。
+
+```svelte
+<div anchor="bottom-left" size="9" class="clock">
+  <p class="row"><span class="time">{Time.text}</span><span class="ampm">{Time.ampm}</span></p>
+  <p class="date">{Time.date}</p>
+</div>
+
+<style>
+  .clock { filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35)); }
+  .row { display: flex; align-items: baseline; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ampm { margin-left: 0.2rem; font-size: 0.32em; }
+  .date { margin-top: 0.15rem; font-size: 0.32em; }
+</style>
+```
+
+## 面板 [#panel]
+
+标记最外层的每个 `<div>` 均为一个面板。面板是用户在主题编辑器中拖动和缩放的单位，标记最外层只能使用 `<div>`。仅面板支持下列放置属性：
+
+| 属性 | 取值 | 默认值 | 说明 |
+|---|---|---|---|
+| `anchor` | `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right` | `top` | 面板在屏幕上的位置。 |
+| `size` | 1 至 200 | `10` | 面板的字号，以屏幕高度的百分比计，见[长度单位](#units)。用户最大可将面板放大至屏幕宽度和高度的四倍，见[面板的放置与调整](#placement)。 |
+| `margin` | 0 至 40 | `7` | 与锚点所靠近的屏幕边缘的距离，以屏幕短边的百分比计。 |
+| `offset-x` | -500 至 500 | `0` | 向右移动的距离，负值表示向左，以屏幕宽度的百分比计。 |
+| `offset-y` | -500 至 500 | `0` | 向下移动的距离，负值表示向上，以屏幕高度的百分比计。 |
+| `rotate` | -180 至 180 | `0` | 绕面板外框上由锚点固定的点顺时针旋转的角度，负值表示逆时针。 |
+| `rotate-y` | -75 至 75 | `0` | 面板绕垂直轴倾斜的角度，按透视显示：正值时右侧远离观看者，负值时左侧远离。见[倾斜](#tilt)。 |
+| `rotate-x` | -75 至 75 | `0` | 面板绕水平轴倾斜的角度，按透视显示：正值时上侧远离观看者，负值时下侧远离。 |
+| `perspective` | 0 至 3 | `1` | 倾斜的面板近大远小的程度。为 `0` 时，远端与近端大小相同。 |
+| `plane` | `none` 或 6 个数 | `none` | 面板贴合的平面，替代 `rotate-y`、`rotate-x` 和 `perspective`。见[四角贴合](#plane)。 |
+| `reflection-plane` | `none` 或 3 个数 | `none` | 倒影贴合的平面，替代倒影的 `angle`、`perspective` 和 `skew`。见[四角贴合](#plane)。 |
+| `delay` | 0 至 60 | `0` | 壁纸显示后，面板整个入场过程开始前等待的秒数。`enter-delay` 在等待结束后开始计时，CSS 动画也在等待结束后开始播放。见[面板的放置与调整](#placement)。 |
+| `enter` | `fade` `rise` `zoom` `none` | `fade` | 锁屏显示时面板的入场动画：淡入、上移淡入、缩放淡入或无。 |
+| `enter-delay` | 0 至 10 | `0` | 壁纸显示后，面板开始入场前等待的秒数。 |
+| `enter-duration` | 0 至 5 | `0.4` | 入场动画的时长（秒）。 |
+| `resize` | `scale` `none` `free` | `scale` | 用户在主题编辑器中调整大小的方式，见[面板的放置与调整](#placement)。 |
+| `width`、`height` | em | — | `resize="free"` 时用户可调整的外框大小。 |
+| `label` | 1 至 40 个字符 | — | 面板在主题编辑器中的名称。仅支持文字，不支持表达式。 |
+| `extend` | 预设组的 id | — | 使用预设组（文字样式、文字效果、背景底板、阴影、光晕、倒影、入场动画）的设置绘制此面板，见[设置](./settings.mdx#extend)。 |
+
+面板的位置由锚点、边距和偏移量决定，用户可更改这些数值。因此，面板不支持会改变其位置的 CSS：`position: absolute`、`top`、`left` 等偏移和 `margin`。`position: relative` 不移动面板，可以使用，其作用是使面板成为内部绝对定位元素的参照框。
+
+面板的宽度默认由内容决定。面板宽于两侧边距之间的空间时，整个面板等比缩小。
+
+## 元素一览 [#elements]
+
+| 元素 | 说明 |
+|---|---|
+| `<div>` | 块。最外层的 `<div>` 是面板。 |
+| `<p>` | 段落。与浏览器不同，默认没有上下外边距。 |
+| `<span>` | 行内的一段文字，用于为其中的文字单独设置样式。 |
+| `<b>` `<strong>` `<i>` `<em>` `<s>` `<small>` `<br>` | 粗体、斜体、删除线、小号字和换行，默认样式与浏览器相同。 |
+| `<img>` | 图片或动画，见[图片、图形与图表](./graphics.mdx#image)。 |
+| `<svg>` | 矢量图形，见[图片、图形与图表](./graphics.mdx#svg)。 |
+| `<chart>` | 折线图、面积图或柱状图，见[图片、图形与图表](./graphics.mdx#chart)。 |
+| `<spectrum>` | 音频频谱，见[图片、图形与图表](./graphics.mdx#spectrum)。 |
+| `<button>` | 可点按的区域，无系统按钮外观，见[按钮、滑块与按键](./interaction.mdx#button)。 |
+| `<input type="range">` | 可拖动的滑块，见[按钮、滑块与按键](./interaction.mdx#slider)。 |
+| `<sound>` | 音效，不显示内容，见[按钮、滑块与按键](./interaction.mdx#sound)。 |
+
+文字可写在任何元素中，例如 `<p>{Battery.percent or "--"}%</p>`。字面的 `<`、`&` 写作 `&lt;`、`&amp;`。空白按 CSS 的 `white-space` 处理：默认将连续的空白合并为一个空格。
+
+## 长度单位 [#units]
+
+面板的 `size` 为面板的字号，以屏幕高度的百分比计：`size="10"` 表示字号为屏幕高度的 10%。
+
+| 单位 | 含义 |
+|---|---|
+| `rem` | 面板的字号。`font-size: 0.5rem` 是屏幕高度的 5%（`size="10"` 时）。 |
+| `em` | 元素自身的字号。 |
+| `px` | `rem` 的 1/16，与浏览器中根字号为 16 像素时相同。 |
+| `%` | 相对于包含块，与 CSS 相同。 |
+| `vw` `vh` `vmin` `vmax` | 屏幕宽度、高度、短边、长边的 1%。 |
+
+使用 `rem` 和 `em` 编写的组件随屏幕分辨率和用户设置的大小等比缩放。通常，大号时钟的 `size` 为 8 至 14，位于屏幕角落的小组件为 2 至 4。
+
+## 样式 [#styles]
+
+样式有四种写法，可混合使用：
+
+| 写法 | 说明 |
+|---|---|
+| `style="..."` | 元素的内联样式。可包含表达式，单位写在表达式之后：`style="font-size: {Settings.size}em; color: {Settings.ink}"`。表达式没有值时的规则见[表达式](./expressions.mdx#expressions)。 |
+| `style:属性={表达式}` | 仅设置一个属性。表达式为 `nil` 时不设置该属性：`style:width={Battery.percent .. "%"}`。 |
+| `class:名称={条件}` | 条件为真时，为元素添加该类名：`class:low={Battery.percent < 20}`。 |
+| `<style>` | 样式表，写在文件末尾，每个组件一个。样式表为静态内容，不支持表达式。 |
+
+样式表支持类型、类、id 选择器和 `*`，后代、`>`、`+`、`~` 组合符，`:first-child`、`:nth-child()`、`:not()` 等结构伪类，`::before` 和 `::after`，以及 `@keyframes`。优先级、继承和层叠规则与 CSS 相同。
+
+设置的值通过表达式传入样式。同一个值在多处使用时，建议将其定义为 CSS 变量：
+
+```svelte
+<div anchor="top" style="--ink: {Settings.ink}; --shade: {Settings.shade}">
+  ...
+</div>
+
+<style>
+  p { color: var(--ink); }
+  .plate { background: rgba(0, 0, 0, var(--shade)); }
+</style>
+```
+
+支持的属性、取值和不支持的写法，见 [CSS 参考](./css.mdx)。
+
+## 文字 [#text]
+
+文字的字体、字号、字重、颜色、字距等均通过 CSS 设置。要允许用户调整一段文字，请声明预设组 `<textstyle>` 并在元素的 `extend` 中引用，此时无需自行编写这些样式，见[设置](./settings.mdx#textstyle)。
+
+```css
+.time { font-family: "Segoe UI Variable Display"; font-size: 2em; font-weight: 600; letter-spacing: -0.02em; }
+```
+
+- **字体。** 锁屏界面仅支持为所有用户安装的字体。对于在 AnimeLogon 中导入的字体文件，以文件内容的 SHA-256（小写十六进制）代替字体名称。此类名称可能以数字开头，CSS 仅允许其出现在引号中，因此 `<font>` 设置的值应写在引号中：`font-family: '{Settings.font}'`。未指定字体或本机没有该字体时，使用 Segoe UI Variable Display 或 Segoe UI。
+- **图标。** 可使用 `font-family: "Segoe Fluent Icons"`（Windows 10 上回退为 Segoe MDL2 Assets），写作字符引用，例如 `&#xE95F;`，或在表达式中写作 `"\u{E95F}"`。
+- **行高。** 行框的高度与浏览器相同。要使文字的外框紧贴字形，仅包含大写字母顶部至基线的范围，请使用 `text-box: trim-both cap alphabetic`。
+- **截断。** `overflow: hidden` 配合 `white-space: nowrap` 和 `text-overflow: ellipsis` 使用时，超出宽度的文字以省略号截断；`line-clamp: 3` 将文字限制为最多三行。`text-overflow: -al-marquee` 使文字在宽度内循环滚动，见[动画](./motion.mdx#marquee)。
+- **描边与辉光。** `-webkit-text-stroke` 沿字形轮廓绘制描边，配合 `paint-order: stroke` 时仅显示外侧的一半；`text-shadow` 绘制辉光或投影。要允许用户调整描边和外发光，请声明预设组 `<texteffects/>`，见[设置](./settings.mdx#texteffects)。
+- **渐变文字。** `background-clip: text` 使背景填充文字的字形，而不是绘制在元素的盒子上；同时设置 `color: transparent` 时，仅显示背景，例如 `background: linear-gradient(90deg, #FFD6A5, #FF8FAB); background-clip: text; color: transparent`。辉光和投影位于背景之下，配合 `paint-order: stroke` 的描边位于字形外侧，见 [CSS 参考](./css.mdx#differences)。`<texteffects/>` 也提供渐变，由用户启用和调整。
+
+## 阴影与背景 [#shadow-backdrop]
+
+阴影和背景均使用 CSS 编写：
+
+| 效果 | 写法 |
+|---|---|
+| 内容的阴影 | 面板上的 `filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35))`，沿文字和图形的轮廓投影。 |
+| 盒子的阴影 | `box-shadow`。 |
+| 圆角底板 | `background`、`border-radius` 和 `padding`。 |
+| 柔光 | 位于内容之下的 `::before`，背景为 `radial-gradient()`。 |
+
+要允许用户在「属性」中调整阴影和背景，请在 `<settings>` 中声明预设的 `<shadow/>` 或 `<backdrop/>` 组，并在面板的 `extend` 中引用，见[设置](./settings.mdx#backdrop)。`<backdrop/>` 已包含亚克力、渐变、图片底板和发光的描边，无需自行编写。
+
+## 布局 [#layout]
+
+元素默认自上而下依次排列。`display: flex` 将子元素排列为一行或一列，`gap`、`justify-content`、`align-items` 等属性与 CSS 相同。
+
+`position: absolute` 的元素以最近的定位祖先为参照，使用 `left`、`top` 等属性定位，可相互重叠。`rotate`、`scale`、`translate` 和 `transform` 用于旋转、缩放和移动元素，不影响其他元素，`transform-origin` 指定中心。在以下表盘示例中，刻度和指针均定位于表盘中心，并绕中心旋转：
+
+```svelte
+<div anchor="top-right" size="5" class="dial">
+  {#each {0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330} as a}
+    <span class="mark" style:transform={"rotate(" .. a .. "deg) translateY(-1.4em)"}></span>
+  {/each}
+  <span class="hand hour" style:rotate={Time.hour % 12 * 30 + Time.minute / 2 .. "deg"}></span>
+  <span class="hand minute" style:rotate={Time.minute * 6 .. "deg"}></span>
+</div>
+
+<style>
+  .dial { position: relative; width: 4em; height: 4em; }
+  .mark, .hand { position: absolute; left: 2em; bottom: 2em; background: #FFFFFF; transform-origin: 50% 100%; }
+  .mark { width: 0.08em; height: 0.3em; margin-left: -0.04em; }
+  .hand.hour { width: 0.12em; height: 1.1em; margin-left: -0.06em; }
+  .hand.minute { width: 0.07em; height: 1.6em; margin-left: -0.035em; }
+</style>
+```
+
+`transform` 中的函数从右向左依次应用：`rotate(30deg) translateY(-1.4em)` 先将刻度上移 1.4 em，再绕中心旋转 30 度。
+
+## 面板的放置与调整 [#placement]
+
+无论组件提供哪些设置，用户均可在主题编辑器中拖动每个面板，并调整其位置、偏移、边距、大小、旋转角度和入场延迟。用户的调整优先于标记中指定的值，包括使用表达式指定的值。
+
+- 主题编辑器按书写顺序列出面板，包括块中的面板（`{#each}` 重复的面板作为一个整体移动）。包含多个面板时，使用各面板的 `label` 作为名称。
+- 用户的调整按面板的顺序保存。修改已有用户使用的组件时，请将新面板添加在已有面板之后。
+- 任何面板均可旋转，组件无法禁止。面板绕外框上由锚点固定的点旋转：`anchor="top"` 时为上边的中点，`center` 时为中心，锚点位于角上时为该角。锚点和偏移决定该点的位置，与面板未旋转时相同，因此面板的内容变大或变小时，面板以该点为基准伸缩，位置不变。在主题页上旋转面板时，面板绕其中心旋转，偏移相应调整。面板中的所有内容，包括阴影、毛玻璃、底板和频谱，均随面板旋转；倒影默认在旋转后的面板最低处下方沿垂直方向镜像，开启其 `turn` 后随面板一起旋转，见[倒影](./settings.mdx#reflection)。`Pointer` 按面板未旋转时的外框计算。
+- 与旋转相同，任何面板均可倾斜（`rotate-y`、`rotate-x`、`perspective`），见[倾斜](#tilt)；也可由用户拖动四个角贴合壁纸中的平面，见[四角贴合](#plane)。
+- 按组件指定的大小，面板宽于左右边距之间的空间时（带频谱的面板：宽于屏幕时），缩小至可容纳的大小，例如标题很长的面板，或较窄屏幕上的外框。用户可将面板放大至超过此大小，也可大于屏幕，最大为屏幕宽度和高度的四倍；大于四倍时，缩小至四倍以内。用户还可使面板部分超出屏幕边缘，超出的部分不显示：每个方向至少有面板的四分之一保留在屏幕内，面板长于屏幕时至少占屏幕的四分之一。与屏幕等宽的面板（`width: 100vw`）在屏幕上居中。在高度大于宽度的屏幕上，面板的水平范围始终保持在边距以内（带频谱的面板：保持在屏幕宽度以内），无法容纳时缩小。
+- 任何面板均可设置入场延迟（`delay`），组件无法禁止。延迟期间，面板完全不显示；延迟结束后，面板按 `enter-delay`、`enter` 和 `enter-duration` 入场，其中的 CSS 动画（`animation`）也在此时开始播放，与面板首次绘制时相同。主题页的预览和静态画面显示面板入场后的状态。
+
+`resize` 决定用户调整大小的方式：
+
+| `resize` | 在主题编辑器中 |
+|---|---|
+| `scale`（默认） | 拖动四角等比缩放整个面板。 |
+| `none` | 仅支持移动，大小保持标记中指定的值。 |
+| `free` | 与 `scale` 相同；此外，拖动四边可分别更改外框的宽度和高度。面板的 `width` 和 `height` 属性为外框的默认大小（em）。 |
+
+允许更改外框的面板应根据外框的大小排列内容，而不是拉伸内容。面板内的元素可读取外框的大小（em）：`Panel.width` 和 `Panel.height`；面板没有可调整的外框时，两者为 0。
+
+```svelte
+<div anchor="bottom" size="4" resize="free" width="8" height="1" class="bar">
+  <span class="fill" style:width={Panel.width - 0.4 .. "em"}></span>
+</div>
+
+<style>
+  .bar { display: flex; align-items: center; justify-content: center; border-radius: 0.2em; background: rgba(0, 0, 0, 0.3); }
+  .fill { height: 0.12em; border-radius: 0.06em; background: #FFFFFF; }
+</style>
+```
+
+### 倾斜 [#tilt]
+
+`rotate-y` 和 `rotate-x` 使整个面板倾斜，并按透视显示。用户可在主题页的「属性 › 3D 变换」中倾斜任何面板，标记中的值为初始值：
+
+```html
+<div anchor="left" size="8" rotate-y="25">
+  <p>{Time.format("H:mm")}</p>
+</div>
+```
+
+- 面板先在自身平面内按 `rotate` 旋转，再倾斜，效果与以面板外框中心为原点的 CSS `perspective() rotateX() rotateY()` 相同。由锚点固定的点位置不变。
+- 每个面板的视点均位于其自身中心的正前方，因此无论放在屏幕何处，外观均相同。`perspective` 为 `1` 时，视点距面板 12 em；为 `2` 时，距离减半。视点不会过近，面板任何部分的放大倍数不超过三倍。
+- 面板按顺序逐个完整绘制：无论如何倾斜，面板之间不会相互穿插。
+- 面板中的所有内容随面板倾斜，包括阴影、毛玻璃、底板、频谱，以及位于面板自身平面内的倒影。按钮和滑块在其显示的位置响应按下和拖动。
+- 仅支持倾斜整个面板。面板内元素的 CSS 不支持 `rotateX()`、`rotateY()` 和 `perspective`。
+
+#### 四角贴合 [#plane]
+
+用户可在「属性 › 3D 变换」中将「方式」设为「四角」，然后在预览中分别拖动面板的四个角（带有预设的背景底板时为底板的四个角），使面板贴合壁纸中的墙面、屏幕等平面。主题页将结果写入 `plane`；启用「倒影贴合」并拖动倒影远端的两个角时，写入 `reflection-plane`。两个属性通常无需手动填写。
+
+- `plane` 的值为 `a b d e g h`。以锚点固定的点为原点、以 em 为单位，面板上位于 (x, y) 的点显示在 ((a·x + b·y) / w, (d·x + e·y) / w)，其中 w = 1 + g·x + h·y。
+- 保存的是平面而不是四个角的坐标：面板内容变宽或变高时，沿同一平面延伸，不会被拉伸变形。大小、位置和旋转仍可单独调整，旋转在该平面内进行。
+- `reflection-plane` 的值为 `s b c`。以反射边的中点为原点、以 em 为单位，倒影中沿边方向位于 u、距边 d 的点显示在沿边 (u + s·d) / w、距边 b·d / w 处，其中 w = 1 + c·d。反射边始终紧贴面板。
+- 面板任何部分的放大倍数均有上限：内容延伸至过于接近视点的位置时，透视程度自动减小。
+
+## 玻璃与混合 [#glass]
+
+`backdrop-filter` 对元素下方的画面（壁纸和先绘制的面板）应用滤镜，元素自身的背景和内容绘制在其上。除 `blur()` 外，还支持 `filter` 的其他函数，例如 `saturate()`、`brightness()`。半透明的白色背景使画面变亮，黑色背景使画面变暗，形成毛玻璃效果。模糊画面并提高饱和度，再叠加半透明的底色和较亮的细边框，形成亚克力效果：
+
+```svelte
+<div anchor="bottom-left" size="2.2" class="card">
+  <p>亚克力</p>
+</div>
+
+<style>
+  .card { padding: 0.75em 1em; border-radius: 1.2em; border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(20, 22, 28, 0.38); backdrop-filter: blur(0.7em) saturate(1.6); }
+</style>
+```
+
+玻璃按元素的边框盒裁切，四个角均使用左上角的圆角；玻璃随面板的不透明度淡入淡出，不受元素自身的 `opacity` 影响。内置的「封面卡」默认使用亚克力卡片，可作为编写时的参考。
+
+`mix-blend-mode` 决定元素与下方画面的混合方式，取值与 CSS 相同。用于面板时，面板连同倒影与壁纸混合；用于面板内的元素时，元素与面板中先绘制的内容混合，每个面板最多 8 个。要允许用户选择面板的混合方式，请声明预设的 `<blend/>`，并在面板的 `extend` 中引用，见[设置](./settings.mdx#ready-made)。
+
+面板的玻璃最先绘制，不受混合影响；其余内容在玻璃之上混合。
+
+玻璃与混合均作用于壁纸和先绘制的面板，设置程序中的预览与锁屏一致。视频、场景和网页壁纸在预览中播放时，混合的面板始终显示在不混合的面板之上，与面板的顺序无关；主题跨多个显示器显示时，此类预览不显示混合效果。

@@ -1,0 +1,54 @@
+---
+title: 命令行
+description: 安装程序、卸载程序和 animelogon.exe 的参数与退出代码。
+---
+
+用于组件开发的 `alc` 和解析器 `parser.exe` 见[开发与调试](../../create/components/tools.mdx)。
+
+## 安装程序 [#setup]
+
+`AnimeLogon-<版本>-setup.exe`（从源码构建时为 `install.exe`）：
+
+| 参数 | 说明 |
+|---|---|
+| `--quiet` | 不显示向导，结果输出到命令行。在脚本中使用时，请等待安装程序结束，例如使用 PowerShell 的 `Start-Process -Wait`。 |
+| `--lang <语言>` | 界面语言：`zh-Hans`、`zh-Hant`、`en` 或 `ja`。 |
+| `--dir <路径>` | `C:\Program Files` 中用于安装程序的文件夹，或其他本地磁盘上用于保存主题库的 `<盘符>:\AnimeLogon`（此时程序安装到 `C:\Program Files\AnimeLogon`）。未指定时，首次安装位于 `C:\Program Files\AnimeLogon`，更新时两者的位置不变。 |
+| `--drive <盘符>` | 用于保存主题库和网页壁纸运行库的磁盘。指定的磁盘不是 Windows 所在磁盘时，两者位于 `<盘符>:\AnimeLogon`。程序始终安装到 `C:\Program Files\AnimeLogon`。不支持可移动磁盘、网络驱动器、FAT32 和 exFAT 磁盘，以及开机时 BitLocker 不自动解锁的磁盘。更新时，主题库保留在原有磁盘上。 |
+| `--setup-in-app` | 与 `--quiet` 同时使用：仅安装，不启用。首次打开 AnimeLogon 时，由向导启用。 |
+
+退出代码：`0` 安装成功，`1` 失败，`1223` 已取消。
+
+```powershell
+Start-Process .\AnimeLogon-<版本>-setup.exe -ArgumentList '--quiet', '--drive', 'D' -Wait
+```
+
+## 卸载程序 [#uninstall]
+
+安装目录中的 `uninstall.exe`：
+
+| 参数 | 说明 |
+|---|---|
+| `--quiet` | 不显示向导，卸载 AnimeLogon，保留主题、壁纸和设置。 |
+| `--quiet --purge` | 同时删除主题、壁纸和设置。 |
+
+退出代码：`0` 已卸载，`1` 有更改未能恢复，`1223` 已取消。
+
+## animelogon.exe [#app]
+
+安装目录中的 `animelogon.exe`：
+
+| 参数 | 说明 |
+|---|---|
+| `--tray` | 仅显示系统托盘图标，不打开窗口。登录时，启动项使用此参数运行 AnimeLogon。 |
+| `--show switch`、`--show lock`、`--show feed` | 打开或切换到窗口，并定位到「启用 AnimeLogon」开关、当前主题的锁屏预览，或「数据」页。 |
+| `--sandbox <文件夹>` | 打开使用 `<文件夹>` 中独立数据（主题、组件、设置）的窗口，用于测试。在该窗口中导入内容无需管理员批准，锁屏不使用该文件夹中的数据。 |
+| `<文件>.altheme` | 导入该主题包，与「导入…」相同；已有打开的窗口时，由该窗口导入。双击 `.altheme` 文件即以此方式运行。可与 `--sandbox` 同时使用。 |
+| `<文件>.alcomp` | 将该组件包导入组件库；已有打开的窗口时，由该窗口导入。双击 `.alcomp` 文件即以此方式运行。可与 `--sandbox` 同时使用。 |
+| `<文件>.alplugin` | 在显示警告后安装该插件，与「设置 › 插件 › 安装插件」相同。双击 `.alplugin` 文件即以此方式运行。可与 `--sandbox` 同时使用。 |
+| `--switch-on`、`--switch-off` | 启用或停用 AnimeLogon，与设置中的开关相同。需要管理员权限。退出代码：`0` 完成，`1` 失败，`4` 未以管理员身份运行。 |
+| `--lock-feed`、`--unlock-feed` | 锁定「数据」页（锁定后，窗口需要管理员权限才能打开此页），或解除锁定。需要管理员权限，退出代码同上。 |
+| `call <命名空间> <操作> <文字>` | 调用组件声明的操作，见[与其他程序通信](../../create/components/namespace.mdx)。 |
+| `listen <命名空间> <事件> [--once]` | 接收组件发出的事件，见[与其他程序通信](../../create/components/namespace.mdx)。 |
+
+参数无法识别时，`animelogon.exe` 显示提示并以代码 `2` 退出。该程序是 Windows 程序，在 PowerShell 中需要将其输出传递到管道（例如 `& animelogon.exe listen you.today ticked --once | Out-Host`），PowerShell 才等待其结束并设置 `$LASTEXITCODE`。

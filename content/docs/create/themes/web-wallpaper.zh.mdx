@@ -1,0 +1,263 @@
+---
+title: 网页壁纸开发
+description: 网页壁纸的文件夹结构、在 project.json 中声明设置、页面可用的接口，以及运行限制与调试方法。
+---
+
+网页壁纸是包含 HTML 页面及其资源的文件夹。AnimeLogon 使用自带的 Chromium 运行库在锁屏和登录界面上显示该页面，并提供与 Wallpaper Engine 兼容的 JavaScript 接口。使用相同接口编写的 Wallpaper Engine 网页壁纸通常无需修改即可导入。
+
+导入和使用方法见[网页壁纸](../../guide/themes/web-wallpapers.mdx)。
+
+## 示例 [#example]
+
+以下示例绘制下落的雪花，提供四项设置，并使下落速度随声音变化。文件夹包含三个文件：
+
+```text
+snow\
+  project.json     名称、页面和设置
+  index.html       页面
+  snow.js          脚本
+```
+
+```json title="project.json"
+{
+  "title": "雪夜",
+  "type": "web",
+  "file": "index.html",
+  "general": {
+    "properties": {
+      "snowcolor": { "order": 1, "type": "color", "text": "雪花颜色", "value": "1 1 1" },
+      "count": {
+        "order": 2, "type": "slider", "text": "雪花数量",
+        "min": 50, "max": 600, "step": 10, "value": 250
+      },
+      "react": { "order": 3, "type": "bool", "text": "随声音变化", "value": true },
+      "strength": {
+        "order": 4, "type": "slider", "text": "变化幅度",
+        "min": 0, "max": 2, "step": 0.1, "precision": 1, "value": 1,
+        "condition": "react.value == true"
+      }
+    }
+  }
+}
+```
+
+```html title="index.html"
+<!doctype html>
+<meta charset="utf-8">
+<title>雪夜</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: linear-gradient(#0b1026, #33457a); }
+  canvas { width: 100%; height: 100%; display: block; }
+</style>
+<canvas></canvas>
+<script src="snow.js"></script>
+```
+
+```js title="snow.js"
+const canvas = document.querySelector('canvas');
+const context = canvas.getContext('2d');
+const settings = { color: 'rgb(255 255 255)', count: 250, react: true, strength: 1 };
+let loudness = 0;
+
+window.wallpaperPropertyListener = {
+  // 页面加载后收到全部设置，此后仅收到发生变化的设置。
+  applyUserProperties(properties) {
+    if (properties.snowcolor) {
+      const channels = properties.snowcolor.value.split(' ').map((v) => Math.round(v * 255));
+      settings.color = `rgb(${channels.join(' ')})`;
+    }
+    if (properties.count) settings.count = properties.count.value;
+    if (properties.react) settings.react = properties.react.value;
+    if (properties.strength) settings.strength = properties.strength.value;
+  },
+};
+
+// 128 个电平，前 64 个为左声道，后 64 个为右声道，频率由低到高。
+window.wallpaperRegisterAudioListener?.((levels) => {
+  loudness = (levels[2] + levels[3] + levels[66] + levels[67]) / 4;
+});
+
+function resize() {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+}
+addEventListener('resize', resize);
+resize();
+
+const flakes = Array.from({ length: 600 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  size: 0.5 + Math.random(),
+}));
+let before = performance.now();
+
+function draw(now) {
+  const seconds = Math.min(now - before, 100) / 1000;
+  before = now;
+  const push = settings.react ? 1 + loudness * settings.strength * 4 : 1;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = settings.color;
+  for (const flake of flakes.slice(0, settings.count)) {
+    flake.y = (flake.y + seconds * 0.05 * flake.size * push) % 1;
+    const radius = (flake.size * canvas.height) / 400;
+    context.beginPath();
+    context.arc(flake.x * canvas.width, flake.y * canvas.height, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+```
+
+在「导入…」中选择「主题」›「网页壁纸（文件夹）」，然后选择该文件夹。导入后，四项设置显示在主题页的「画面」中：
+
+![示例在主题页中的预览和四项设置](/static/img/docs/themes/web-settings.zh.webp)
+
+## 文件夹 [#folder]
+
+- 页面由 `project.json` 的 `file` 指定，扩展名为 `.html` 或 `.htm`。未指定或没有 `project.json` 时，使用 `index.html`。
+- 导入时复制整个文件夹，之后对原文件夹的更改不影响已导入的主题。
+- 最多 20,000 个文件、32 层文件夹；单个文件最大 1 GB，合计最大 2 GB。文件夹中不能包含链接。
+- 使用相对路径引用文件夹中的文件。
+
+`project.json` 使用 Wallpaper Engine 的格式：
+
+| 字段 | 说明 |
+|---|---|
+| `type` | `"web"`。 |
+| `title` | 壁纸的名称，作为主题名称。省略时使用文件夹的名称。 |
+| `file` | 页面文件。 |
+| `preview` | 预览图的文件名。页面未能绘制时，用作静止画面。 |
+| `general.properties` | 壁纸的[设置](#settings)。 |
+| `general.localization` | 设置名称的[译文](#localization)。 |
+
+## 设置 [#settings]
+
+`general.properties` 中的每一项对应主题页中的一项设置。键为属性名，由字母、数字、`_` 和 `$` 组成，最多 64 个字符；页面通过该名称接收设置的值。
+
+| `type` | 控件 | 其他字段 | 页面收到的值 |
+|---|---|---|---|
+| `bool` | 开关 | `value` | `true` 或 `false` |
+| `slider` | 滑块 | `value`、`min`、`max`、`step`、`precision`（小数位数） | 数字 |
+| `combo` | 下拉列表 | `value`、`options`（由 `label` 和 `value` 组成的数组） | 所选项的 `value` |
+| `color` | 颜色 | `value`，格式为 `"r g b"`，各通道为 0 至 1 | 格式相同的字符串 |
+| `textinput` | 文本框 | `value`，最多 128 个字符 | 字符串 |
+| `file` | 文件选择 | `fileType`：`"image"` 或 `"video"`，省略时不限类型 | 文件的地址，未选择时为空字符串 |
+| `text` | 说明文字 | — | — |
+| `group` | 分组标题 | — | — |
+
+所有类型均支持以下字段：
+
+| 字段 | 说明 |
+|---|---|
+| `text` | 显示的名称。省略时显示属性名。 |
+| `order` | 排列顺序，由小到大。位于 `group` 之后的设置归入该分组。 |
+| `condition` | 显示条件，例如 `"react.value == true"`。支持 `==`、`!=`、`!`、`&&`、`\|\|` 和括号，可与 `true`、`false`、数字和字符串比较。无法识别的条件将被忽略，该设置始终显示。 |
+
+设置、说明文字和分组合计最多 256 项。不支持的类型（例如 `directory`）不显示在主题页中，页面也不会收到对应的值。
+
+### 接收设置 [#listener]
+
+在 `window.wallpaperPropertyListener` 中定义以下函数：
+
+| 函数 | 调用时机 |
+|---|---|
+| `applyUserProperties(properties)` | 页面加载后调用一次，包含全部设置；此后每次更改设置时调用，仅包含发生变化的设置。每一项的值位于 `properties.<属性名>.value`。 |
+| `applyGeneralProperties(properties)` | 页面加载后，以及帧率更改时调用。`fps` 为帧率上限，`language` 为界面语言：`zh-chs`、`zh-cht`、`en-us` 或 `ja-jp`。 |
+| `setPaused(paused)` | 屏幕关闭，或性能设置要求壁纸静止时为 `true`，恢复时为 `false`。暂停约 0.5 秒后，页面的脚本、计时器、声音和视频全部停止，恢复后从停止处继续。 |
+
+监听器应在页面加载完成之前定义。`requestAnimationFrame` 按帧率上限调用，无需自行限制帧率。
+
+### 译文 [#localization]
+
+`text` 和选项的 `label` 可以填写译文的键，并在 `general.localization` 中按语言提供文字：
+
+```json
+"general": {
+  "localization": {
+    "zh-chs": { "ui_count": "雪花数量" },
+    "en-us": { "ui_count": "Snowflakes" }
+  },
+  "properties": {
+    "count": { "type": "slider", "text": "ui_count", "min": 50, "max": 600, "value": 250 }
+  }
+}
+```
+
+支持 `zh-chs`、`zh-cht`、`en-us` 和 `ja-jp`。没有对应语言时，依次使用英语、简体中文、繁体中文和日语的文字。
+
+## 声音 [#sound]
+
+`window.wallpaperRegisterAudioListener(callback)` 每 31 毫秒以一个数组调用 `callback`。数组包含 128 个电平，前 64 个为左声道，后 64 个为右声道，频率由低到高。电平反映锁屏正在播放的声音；在主题页和锁屏预览中，反映电脑正在播放的声音。
+
+- 没有声音时，各电平为 0。
+- 电平可能大于 1。响度相同时，高频的电平高于低频的电平，使用前应按需缩放。
+- 电平未经平滑处理，需要平缓的变化时在页面中处理。
+
+页面播放的声音作为壁纸自身的声音输出：仅在主题的背景音乐来源为「网页壁纸内置声音」时播放，音量由 AnimeLogon 控制。
+
+## 正在播放的内容 [#media]
+
+「设置 › 组件 › 显示正在播放」启用时，锁屏和锁屏预览中的页面可以获取正在播放的内容。接口与 Wallpaper Engine 相同：
+
+| 函数 | 回调收到的字段 |
+|---|---|
+| `wallpaperRegisterMediaStatusListener` | `enabled` |
+| `wallpaperRegisterMediaPropertiesListener` | `title`、`artist`、`albumTitle`、`albumArtist` 等 |
+| `wallpaperRegisterMediaThumbnailListener` | `thumbnail`（封面的 `data:` 地址，边长最大 256 像素）、`primaryColor`、`secondaryColor`、`tertiaryColor`、`textColor`、`highContrastColor` |
+| `wallpaperRegisterMediaPlaybackListener` | `state`，与 `wallpaperMediaIntegration` 的 `PLAYBACK_STOPPED`、`PLAYBACK_PLAYING`、`PLAYBACK_PAUSED` 比较 |
+| `wallpaperRegisterMediaTimelineListener` | `position`、`duration`，以秒计 |
+
+各函数在注册时调用一次回调，此后在内容变化时调用。开机后首次登录前，以及在主题页的预览中，`enabled` 为 `false`，其他回调不会被调用。
+
+## 指针与单击 [#pointer]
+
+「设置 › 组件 › 锁屏内容可交互」启用时，页面可以收到指针移动事件。主题的「可交互」启用时，页面还可以收到鼠标左键的按下、拖动和松开。页面不会收到键盘输入。
+
+主题的「可交互」启用时，默认整个页面接受单击，单击不会唤醒锁屏。仅部分区域需要单击时，使用 AnimeLogon 提供的接口声明该区域，其他位置的单击仍会唤醒锁屏：
+
+```js
+const button = document.querySelector('button').getBoundingClientRect();
+window.animelogon?.setClickableRegions([
+  { x: button.x, y: button.y, width: button.width, height: button.height },
+]);
+```
+
+坐标以 CSS 像素计，最多 32 个矩形。元素的位置改变后需重新调用。
+
+## 存储 [#storage]
+
+`localStorage` 在各次运行之间保留，最大 5 MB。锁屏和登录界面共用一份数据，由此电脑上的所有帐户共享；设置程序中的预览使用另一份数据，因此在预览中保存的内容不会出现在锁屏上。删除壁纸时，两份数据随之删除。
+
+`sessionStorage`、IndexedDB 和 Cookie 在每次运行时为空。
+
+## 限制 [#limits]
+
+- 页面无法访问网络，仅可加载文件夹中的文件、`data:` 和 `blob:` 地址，以及用户在「选择文件…」中选择的文件。将页面使用的库和字体放入文件夹。
+- 视频和音频不支持 H.264、HEVC 和 AAC 编码。视频使用 WebM（VP8、VP9 或 AV1），音频使用 Opus、Vorbis、MP3、FLAC 或 WAV。
+- 弹出窗口、对话框和权限请求（例如麦克风、位置）均被拒绝。
+- 页面最多使用 3 GB 内存和 50% 的处理器性能。
+- 页面在 15 秒内未绘制内容、停止响应或超出内存限制时，锁屏改为显示静止画面。连续三次锁屏均未能显示页面后，锁屏仅显示静止画面，见[安全与限制](../../guide/themes/web-wallpapers.mdx#sandbox)。
+
+### 静止画面 [#still]
+
+导入时，AnimeLogon 使用各设置的默认值运行页面，并将加载后第一个有内容的画面保存为静止画面。锁屏首先显示静止画面，然后淡入页面。为避免淡入时画面跳变，页面应在加载后立即绘制完整的画面，不要从空白或纯色开始。
+
+## 调试 [#debugging]
+
+1. 在浏览器中打开页面，使用浏览器的开发者工具调试布局和脚本。浏览器不提供 AnimeLogon 的接口，因此按示例中的写法使用 `?.` 调用 `wallpaperRegister…` 函数。
+2. 在开发者工具的控制台中调用监听器，检查页面对设置的响应：
+
+   ```js
+   wallpaperPropertyListener.applyUserProperties({ count: { value: 600 }, snowcolor: { value: '0.6 0.8 1' } });
+   ```
+
+3. 将文件夹导入[沙盒](../components/tools.mdx#sandbox)，在主题页中检查设置，并在「锁屏预览」中检查声音、单击和正在播放的内容。更改页面后需重新导入。
+
+AnimeLogon 不记录页面输出到控制台的内容。
+
+## 分享 [#sharing]
+
+[导出主题包](../../guide/themes/sharing.mdx#package)时，网页壁纸保存为 `wallpaper.alweb`，各设置以主题当前的值作为默认值。用户选择的文件和「可交互」的状态不会导出。
+
+`wallpaper.alweb` 由 AnimeLogon 生成，包含文件夹的内容（`web.pak`）和设置（`settings.xml`）。需要以其他程序生成该文件时，参阅 AnimeLogon 仓库中的[格式说明](https://github.com/helloyork/AnimeLogon/blob/develop/skills/animelogon-components/reference/theme-package.md#web-wallpapers-wallpaperalweb)（英文）。

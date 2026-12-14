@@ -1,0 +1,143 @@
+---
+title: 界面脚本
+description: 界面脚本使用 Lua 编写，用于保存组件界面的状态，响应点按和按键，并可直接写入 Feed 和 Store。
+---
+
+界面脚本是 `<script lang="lua">`（不带 `context`）中的 Lua 5.4 代码，用于保存组件界面的状态，例如当前显示的页、某部分是否展开，或小游戏的进度。标记直接按名称读取界面脚本的全局变量。
+
+大多数组件不需要界面脚本：`<meta pages>`、内置方法、Feed 和后台脚本可满足大部分需求。仅当界面的后续变化取决于多次点按时，才需要界面脚本。
+
+```svelte
+<meta format="2" name="便签" author="你的名字" category="text"/>
+
+<feed>
+  <list id="notes" label="便签" max="20">
+    <text id="text" label="内容" max="200" required="true"/>
+  </list>
+</feed>
+
+<var>
+  <number id="page" default="1"/>
+</var>
+
+<permissions>
+  <keys key="space" action={toggle()} description="按空格键展开或收起便签"/>
+</permissions>
+
+<script lang="lua">
+  open = false                       -- 普通全局变量：标记可以读取，锁屏结束即丢失
+  count = #(Feed.notes or {})
+
+  function turn(by)                  -- on:click={turn(1)} 调用此函数
+    page = (page - 1 + by) % math.max(count, 1) + 1   -- page 是 <var> 中的变量，按类型检查并跨锁屏保存
+  end
+
+  function toggle()
+    open = not open
+  end
+
+  onChange(function(object)          -- 「数据」页或其他放置修改了便签
+    if object == "Feed" then
+      count = #(Feed.notes or {})
+      page = 1
+    end
+  end)
+</script>
+
+<div anchor="top-right" size="4">
+  <p class="row">
+    <button on:click={turn(-1)}>‹</button>
+    <span>{page} / {count}</span>
+    <button on:click={turn(1)}>›</button>
+  </p>
+  {#if open and Feed.notes}
+    <p class="note" transition:fade>{Feed.notes[page] and Feed.notes[page].text}</p>
+  {/if}
+</div>
+
+<style>
+  .row { display: flex; gap: 0.3em; }
+  .note { max-width: 10em; line-clamp: 3; }
+</style>
+```
+
+## 运行环境 [#where]
+
+- 每个放置的脚本运行在各自的 Lua 状态中；同一组件在屏幕上的各个放置共用一个隔离的进程，该进程与锁屏分开运行，无法访问文件、其他程序、注册表和网络。
+- 脚本在显示该组件的屏幕（开机登录界面或锁屏）出现时启动，在屏幕消失时结束。
+- 标记立即开始绘制，不等待脚本。脚本首次运行结束之前，脚本的全局变量为 `nil`。对于 `<var>` 中的变量，如果上次锁屏时已保存，则从一开始即为保存的值，否则在脚本首次运行后取得默认值。请确保标记在值为 `nil` 时也能正常显示，例如 `{@const p = page or 1}`。
+
+## 标记读取的全局变量 [#globals]
+
+标记读取脚本每次运行结束时的全局变量，包括脚本首次运行结束时、某个处理函数运行结束时，以及处理函数等待后台脚本返回时。仅发送标记使用的变量，且仅在值变化时发送。
+
+- 局部变量（`local page = 1`）对标记不可见。
+- 全局变量可为数字、字符串、`true`、`false`，或作为列表或记录的表。其他值（函数、包含自身的表）在标记中读取为 `nil`，并记录在日志中。
+- 全局变量不能使用保留字，见[文件与语法](./file.mdx#reserved)。
+
+## 可用的 Lua [#lua]
+
+提供 Lua 5.4，包括 `string`（不含 `string.dump`）、`table`、`math`、`utf8`、`coroutine`、`os.time`、`os.date`、`os.clock`、仅接受文本的 `load`，以及 `require "name"`：运行组件文件夹中的 `lib/name.lua`（名称由小写字母、数字和 `_` 组成）。不提供 `io`、其他 `os` 函数、`debug` 和 `package`，也不支持加载预编译的 Lua。
+
+## 接口 [#api]
+
+| 名称 | 说明 |
+|---|---|
+| 全局变量、`<var>` 中的变量 | 标记按名称读取。`<var>` 中的变量按类型检查并跨锁屏保存，见[数据](./data.mdx#var)。 |
+| `Feed`、`Store` | 可读写已声明的键，写入规则见[数据](./data.mdx#writes)。 |
+| `Settings` | 本放置的设置，只读。 |
+| `Session`、`Battery`、`Power`、`Media`、`System`、`Network`、`Keyboard`、`Wallpaper`、`User` | 只读，与标记读取的相同。`Media` 和 `User` 需要相应的声明。见[运行时数据](./runtime-data.mdx)。 |
+| `Time.at(zone)`、`Time.offset` | 指定时区的当前时间、本机与 UTC 的时差（分钟），与标记读取的相同，见[其他时区](./runtime-data.mdx#time-zones)。`Time` 仅包含这两项，本地时间请使用 `os.date`。 |
+| 写在 `<var>` 中的 `<fetch>`、`Fetch` | 按 `id` 读取的获取结果和获取状态，只读，见[联网与取数](./network.mdx#fetch)。 |
+| `<fetch>` 的 `handler` | 每次获取到新结果时调用的函数，见[联网与取数](./network.mdx#fetch)。 |
+| `Secret.<id>` | 已填写时为令牌对象，否则为 `nil`。在界面脚本中，`:read()` 返回空字符串 `""`。 |
+| `Service.name(…)` | 调用后台脚本，见[调用后台脚本](#service)。`Service.ready` 在后台脚本运行时为 `true`。 |
+| 内置方法 | 如 `Media.pause()`、`Component.nextPage()`，仅可调用已声明的方法，每个放置每秒最多 10 次。见[内置方法](./interaction.mdx#methods)。 |
+| `onChange(fn)` | 数据变化时调用 `fn(object)`：`object` 为 `"Feed"`、`"Store"`、`"Session"`、`"Battery"`、`"Media"` 等。 |
+| `every(seconds, fn)`、`after(seconds, fn)` | 每隔若干秒调用一次 `fn`，或在若干秒后调用一次，至少 1 秒。 |
+| `json`、`xml`、`rss`、`ics` | 解码文字，见[联网与取数](./network.mdx#decode)。 |
+| `print(…)` | 写入日志：`%ProgramData%\AnimeLogon\logs\frontends\<组件 id>.log`。 |
+
+脚本不会每帧运行。需要动画时，请使用 CSS 的过渡和关键帧、标记中的过渡效果和计数，见[动画](./motion.mdx)。
+
+## 从标记调用 [#from-markup]
+
+- 按钮的 `on:click={name(…)}` 等事件调用脚本的全局函数 `name`，参数为点按时组件显示的值。
+- `<keys action={name(…)}>` 在按下声明的键时调用该函数。
+- `<input type="range" bind:value={name}>` 在拖动时将变量 `name` 设为 0 至 1 之间的值，滑块立即更新。
+
+标记、`<keys>` 或 `<signal>` 调用的名称不是脚本的函数时，该次调用不执行，日志中记录原因。
+
+## 调用后台脚本 [#service]
+
+`Service.name(…)` 调用后台脚本的 `Service.name` 函数并等待返回，结果为后台函数的返回值；失败时返回 `nil` 和原因：`unavailable`、`timeout`、`undefined`、`error`，或后台函数指定的原因。
+
+- 调用期间，后台脚本对 Feed 和 Store 的修改在调用返回之前已生效。
+- 仅可在处理函数或脚本首次运行中调用，不能在脚本自行创建的协程中调用。
+
+## 接收后台脚本的通知 [#signal]
+
+后台脚本可通过信号向界面脚本通知一次性的事件，例如「同步完成」「出错了」。首先在文件顶层声明信号和处理函数：
+
+```svelte
+<signal name="refresh" handler={onRefresh}/>
+
+<script lang="lua">
+  function onRefresh(value)
+    note = value.text
+  end
+</script>
+```
+
+- `handler` 引用界面脚本的一个函数，该函数接收信号的值。
+- 后台脚本调用 `Signals.refresh(value)` 可通知该组件的所有放置，调用 `Signals.refresh(value, instance)` 则仅通知一个放置。`value` 可为任何普通的值。
+- 未声明的信号不存在。信号每秒最多发送 20 次，最多声明 32 个。组件必须同时包含后台脚本和界面脚本。
+- 需要长期保留的内容请写入 Store 或 Feed，信号仅用于通知。
+
+## 限制与故障 [#limits]
+
+- 每个放置的脚本可使用 16 MB 内存；每次运行可执行数百万条 Lua 指令，约几十毫秒，超出时被中止。
+- 错误仅中止发生错误的函数，并记录在日志中。
+- 界面脚本连续 3 次崩溃、无法启动或运行超时后，在组件更新之前不再启动；标记仍然显示，`<var>` 保持已保存的值。
+- 用户关闭「锁屏内容可交互」后，脚本继续运行，但点按不起作用，组件也不接管按键。
+- `parser` 拒绝无法编译的脚本，并在标记读取了脚本可能未设置的变量时给出提示。

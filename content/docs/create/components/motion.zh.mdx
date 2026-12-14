@@ -1,0 +1,105 @@
+---
+title: 动画
+description: 入场动画、CSS 过渡与关键帧动画、出现与消失的过渡效果、计数和滚动文字、动画的开销，以及节能模式下的行为。
+---
+
+格式 2 的元素支持动画。锁屏按组件的帧率上限绘制动画；设置程序的预览仅显示某一时刻的静止画面。
+
+## 入场动画 [#enter]
+
+锁屏显示时，每个面板按各自的 `enter`、`enter-delay` 和 `enter-duration` 入场，见[标记与样式](./markup.mdx#panel)。在 `<settings>` 中声明预设的 `<animation/>` 组，并在面板的 `extend` 中引用该组后，用户可在主题编辑器的「入场动画」中调整这三项，见[设置](./settings.mdx#ready-made)。
+
+用户还可为任何面板设置入场延迟（面板的 `delay`）：延迟结束前，面板不显示；延迟结束后，面板按以上三项入场，面板中的 CSS 动画同时开始播放。见[面板的放置与调整](./markup.mdx#placement)。
+
+## 过渡 [#transition]
+
+CSS 的 `transition` 使属性的值在改变时平滑过渡到新值，而非立即切换。值可由表达式改变，也可由 `:hover`、`:active` 等状态改变：
+
+```svelte
+<span class="track"><span class="fill" style:width={(Battery.level or 0) * 100 .. "%"}></span></span>
+
+<style>
+  .fill { display: block; height: 100%; background: #FFFFFF; transition: width 0.8s ease-out; }
+</style>
+```
+
+- 支持过渡的属性见 [CSS 参考](./css.mdx)：长度、颜色、不透明度、变换、阴影等。
+- 组件首次显示时直接显示当前值，不播放过渡。
+- `transition` 的时长、延迟和缓动函数与 CSS 相同。
+
+## 关键帧 [#keyframes]
+
+在 `<style>` 中使用 `@keyframes` 定义关键帧，然后使用 `animation` 播放：
+
+```svelte
+<span class="dot"></span>
+
+<style>
+  .dot { display: inline-block; width: 0.2em; height: 0.2em; border-radius: 50%; background: #FF6060;
+         animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0% { opacity: 1 } 50% { opacity: 0.25 } 100% { opacity: 1 } }
+</style>
+```
+
+`animation` 的名称、时长、缓动、延迟、次数、方向、填充模式和播放状态均与 CSS 相同。动画在元素首次绘制时开始；`animation-play-state: paused` 使动画停留在当前帧。
+
+## 出现与消失 [#transitions]
+
+块显示或隐藏其中的元素时，可播放过渡效果：
+
+- `transition:fade`：出现和消失均使用该效果。
+- `in:rise`、`out:zoom`：分别指定出现和消失的效果。
+- 可用的效果包括 `fade`（淡入淡出）、`rise`（出现时上移淡入，消失时下移淡出）和 `zoom`（缩放淡入淡出）。
+- 时长和延迟写作 `transition:fade={{ duration = 0.5, delay = 0.1 }}`，默认为 0.3 秒和 0 秒。
+
+```svelte
+{#if Media.state == "playing"}
+  <p transition:rise>{Media.title}</p>
+{/if}
+```
+
+过渡效果仅在组件首次显示之后的变化中播放；锁屏显示时，仍按面板的入场动画入场。正在消失的元素保持原有位置，直至完全消失。
+
+要在某个值每次变化时重新播放过渡（例如翻页时钟更换数字），请将元素置于 `{#key 值}` 中：值变化时，原有元素离场，新元素入场，见[块](./expressions.mdx#key)。离场和入场的元素同时存在；要使两者重叠，请使用 `position: absolute`。
+
+## 计数 [#counting]
+
+元素的文字仅包含一个数字，并且写作 `tween(value, seconds)` 或 `spring(value, stiffness, damping)` 时，数字逐步计数到新值，小数位数与值相同：
+
+```svelte
+<p>{tween(Battery.percent, 1)}%</p>
+```
+
+`tween` 的时长默认为 0.3 秒，以缓出方式变化；`spring` 的刚度和阻尼默认为 0.15 和 0.8。首个值直接显示。
+
+## 滚动文字 [#marquee]
+
+`text-overflow: -al-marquee` 使超出宽度的文字在宽度内循环滚动，并在起始处短暂停留；文字未超出宽度时不滚动。`-al-marquee-speed` 指定速度，即每秒移动的长度。
+
+```css
+.title { max-width: 9rem; white-space: nowrap; overflow: hidden; text-overflow: -al-marquee; -al-marquee-speed: 2em; }
+```
+
+## 动画的开销 [#cost]
+
+仅改变 `transform`、`translate`、`rotate`、`scale`、`transform-origin` 和 `opacity` 的动画开销最小：锁屏将执行此类动画的元素单独绘制一次，此后每一帧仅在合成时移动该元素并更改其不透明度，不重新排版和绘制整个面板。过渡、关键帧，以及出现与消失的效果均以此方式绘制。
+
+在以下情况下，动画期间的每一帧均重新排版和绘制整个面板：
+
+- 动画改变了其他属性，例如宽度、颜色或文字。
+- 执行动画的元素是面板的顶层 `<div>`、一行文字中的元素（例如行内块），或另一个执行动画的元素内部的元素。
+- 执行动画的元素自身设置了 `filter` 或 `mix-blend-mode`，或其外层元素设置了 `opacity`、`filter`、`mix-blend-mode`、`overflow` 裁剪或 `background-clip: text`。
+- 执行动画的元素包含滚动文字、频谱、动图或 `backdrop-filter`。
+- 淡入淡出的元素是 `<svg>`、`<chart>`、滑块，或带背景、边框、阴影的 `<img>`。
+
+例如，翻页时钟的数字应写作块级元素，使用 `position: absolute` 叠放，再通过 `in:`、`out:` 或仅改变变换和不透明度的关键帧实现翻页。
+
+## 节能模式 [#paused]
+
+在「设置 › 性能」中，用户可将节能模式下组件的「帧率」设置为「暂停动画」。`<meta paused>` 决定此时组件的处理方式：
+
+| `paused` | 节能模式下组件帧率为「暂停动画」时 |
+|---|---|
+| `none`（默认） | 不暂停，继续使用按电源状态决定的组件帧率。适用于时钟等需要持续更新的组件。 |
+| `pause` | 整个组件停留在当前画面。适用于频谱、装饰动画等可以停止的组件。 |
+| `use-battery-fps` | 改用「使用电池」时的组件帧率。 |

@@ -1,0 +1,141 @@
+---
+title: 多语言
+description: 组件的说明，使用 <strings> 提供其他语言的文字，使用 t() 显示文字，以及使用 Locale 读取语言和区域设置。
+---
+
+## 文字的显示位置与语言 [#two-languages]
+
+组件的文字按显示位置分为两类，分别使用不同的语言，并查询同一份翻译表：
+
+| 文字 | 显示位置 | 使用的语言 |
+|---|---|---|
+| 名称、说明；设置项的 `label`、`detail` 和选项；组的名称；数据页的模块；权限说明 | 组件库、主题编辑器、「数据」页、安装确认 | 设置程序的界面语言 |
+| 组件绘制的文字（`t()` 的结果） | 锁屏、设置程序中的预览 | 锁屏语言 |
+
+锁屏语言由设置程序「时钟」部分的「锁屏语言」指定，默认为「跟随区域格式」。时间、日期和组件的文字均使用该语言。
+
+作者仅需提供一份翻译表，两类文字均使用该表。
+
+## 名称、说明和原文语言 [#meta]
+
+```svelte
+<meta format="2" lang="zh-CN" name="问候" description="按一天中的时段问候。" author="你的名字" category="text"/>
+```
+
+| 属性 | 说明 |
+|---|---|
+| `lang` | 文件中文字的语言，使用 BCP 47 语言标记，如 `zh-CN`、`en`、`ja`、`zh-Hant`。组件包含 `<strings>` 时必填。 |
+| `description` | 对组件的简要说明，一至两句：1 至 200 个字符的纯文字，不能换行，首尾不含空格。组件库的卡片显示前两行，详情面板和安装确认显示全文。 |
+
+名称和说明使用原文语言书写。与其他文字相同，其译文取自翻译表。
+
+## strings [#strings]
+
+`<strings>` 是一种语言的翻译表，位于文件顶层，与 `<settings>` 并列：
+
+```svelte
+<strings lang="en">
+  <string key="问候">Greeting</string>
+  <string key="按一天中的时段问候。">Greets you for the time of day.</string>
+  <string key="早上好">Good morning</string>
+  <string key="还有 {count} 天" one="{count} day to go">{count} days to go</string>
+</strings>
+
+<strings lang="ja">
+  <string key="问候">あいさつ</string>
+  <string key="早上好">おはようございます</string>
+  <string key="还有 {count} 天">あと {count} 日</string>
+</strings>
+```
+
+- **键为原文。** `label`、`detail`、`name`、`description` 使用原文语言书写；表中包含相同的键时显示译文，否则显示原文。
+- 也可使用自定义的键（如 `greeting.title`）：指定 `label="greeting.title"`，并为原文语言提供一张表。
+- 每种语言只能有一张表（语言标记不区分大小写）。同一张表中键不能重复。键和译文最多 1000 个字符。
+- 正文首尾的空白被移除；包含换行的空白合并为一个空格，因此较长的译文可分多行书写。`<` 和 `&` 写作 `&lt;` 和 `&amp;`；表中只能包含 `<string>`。
+- `{name}` 是占位符，由 `t()` 的参数填入。译文中的占位符必须是原文占位符的子集。
+- 翻译表可保存在单独的文件中，并使用 `<import>` 导入整张表，便于提供给译者：
+
+```svelte title="greeting/component.alc"
+<meta format="2" lang="zh-CN" name="问候"/>
+<import file="strings-ja.alc"/>
+
+<div><p>{t("问候")}</p></div>
+```
+
+```svelte title="greeting/strings-ja.alc"
+<strings lang="ja">
+  <string key="问候">あいさつ</string>
+</strings>
+```
+
+### 复数 [#plurals]
+
+正文为 `other` 形式；属性 `zero`、`one`、`two`、`few`、`many` 提供其余形式，根据参数 `count` 按该语言的 CLDR 规则选择：
+
+```svelte
+<strings lang="pl">
+  <string key="还有 {count} 天" one="Został {count} dzień" few="Zostały {count} dni" many="Zostało {count} dni">Zostało {count} dnia</string>
+</strings>
+```
+
+- 属性必须是该语言具有的形式：英语仅有 `one`，日语和中文没有（仅使用正文），波兰语和俄语有 `one`、`few`、`many`。使用其他形式时，`parser check` 报告错误。
+- 规则由 Windows 内置的 ICU 提供（Windows 10 1903 及更高版本均包含）。没有 ICU 时，始终使用正文。
+- 原文语言需要区分单复数时，请为原文语言提供一张仅包含相关条目的表。
+
+## 翻译表的选择 [#choosing]
+
+根据需要显示的语言（界面语言或锁屏语言），按以下顺序查找翻译表。原文也视为一张表，其语言为 `<meta lang>`。
+
+1. 同一语言、同一书写体系的表：依次为语言标记完全相同的表（`en-GB`）、仅指定语言的表（`en`）和其他地区的表。`zh-TW`、`zh-HK`、`zh-MO` 视为繁体（`zh-Hant`），`zh-CN`、`zh-SG` 和 `zh` 视为简体（`zh-Hans`）。
+2. 同一语言的任何表（例如需要繁体而仅有简体时，使用简体）。
+3. `en` 表。
+4. 原文。
+
+**逐条回退：** 所选的表缺少某个条目时，按相同的顺序继续查找该条目，最终显示原文。在设置程序中，如果最终为原文，而 AnimeLogon 包含相同文字的译文（如常见的设置名称「颜色」），则显示 AnimeLogon 的译文。
+
+## t() [#t]
+
+```svelte
+<p>{t("早上好")}</p>
+<p>{t("还有 {count} 天", {count = left})}</p>
+```
+
+- `t(key, args)` 返回 `key` 在锁屏语言中的文字。`args` 是一个表，用于填入占位符，其中的 `count` 决定复数形式。
+- 可在表达式、界面脚本和后台脚本中使用。
+- 键可以是计算结果：`t(names[i])`。键仅在本组件的表中查找。
+- 所有表均不包含该键时，返回键本身，占位符仍被填入。
+- 在表达式中，`t(…)` 仅在调用时被视为函数，`{@const t = …}`、`{#each list as t}` 不受影响。在脚本中，`t` 是保留的全局函数：可使用 `local t`，为全局 `t` 赋值时报告错误。
+- 结果仅随语言变化，不增加刷新的开销。
+
+## Locale [#locale]
+
+`Locale` 提供锁屏语言和区域设置，可在标记和两种脚本中读取：
+
+| 字段 | 值 |
+|---|---|
+| `Locale.language` | 锁屏语言，如 `en-GB`。与 `Time.language` 相同。 |
+| `Locale.resolved` | `t()` 实际使用的表的语言；显示原文时为 `<meta lang>`。按语言调整版式时，应读取此字段，而非 `language`：例如，组件不包含日语表时，向日语用户显示的文字实际为英语。 |
+| `Locale.region` | 地区，如 `GB`、`CN`。 |
+| `Locale.hour12` | 时钟是否使用 12 小时制：由「时间制式」设置决定；跟随区域格式时，由区域格式决定。 |
+| `Locale.firstWeekday` | 每周的第一天：1 为星期一，7 为星期日，由该语言的区域格式决定。 |
+| `Locale.units` | `metric` 或 `us`，由该语言的区域格式决定。 |
+
+```svelte
+{#if Locale.resolved == "ja"}
+  <p class="vertical">{t("早上好")}</p>
+{:else}
+  <p>{t("早上好")}</p>
+{/if}
+```
+
+仅文字不同的分支应使用 `t()`；表达方式本身不同的分支（例如各语言的报时方式）根据 `Locale.resolved` 判断。
+
+## 检查 [#checks]
+
+`parser check` 和导入过程检查以下内容：
+
+- `<meta lang>` 和 `<strings lang>` 是有效的 BCP 47 语言标记；有 `<strings>` 时 `<meta lang>` 必填；
+- `<meta description>` 为 1 至 200 个字符的纯文字；
+- 同一语言只有一张表，同一张表中键不重复，译文不为空；
+- 译文中的占位符是原文占位符的子集；
+- 复数属性是该语言具有的 CLDR 形式。

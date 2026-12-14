@@ -1,0 +1,88 @@
+---
+title: 安装
+description: 下载安装程序，选择安装位置，以及更新和静默安装。
+---
+
+## 下载 [#download]
+
+从 [GitHub Releases](https://github.com/helloyork/AnimeLogon/releases) 下载安装程序 `AnimeLogon-<版本>-setup.exe`。访问 GitHub 的速度较慢时，也可从 [GitCode 镜像](https://gitcode.com/nominaawa/AnimeLogon/releases)下载相同的文件。
+
+x64 和 ARM64 电脑使用同一安装程序，所安装的版本与电脑的处理器对应。
+
+## 安装 [#install]
+
+<Steps>
+<Step>
+
+**运行安装程序。** 安装程序没有代码签名。如果 Windows 显示「Windows 已保护你的电脑」，请选择 **更多信息 › 仍要运行**。安装程序需要管理员权限，Windows 将显示用户帐户控制提示。
+
+</Step>
+<Step>
+
+**确认更改。** 向导的第一页用于选择语言，并列出安装后对系统所做的更改：
+
+- Windows 锁屏由 AnimeLogon 绘制。
+- 锁屏图片设为当前主题的画面，Windows 聚焦和锁屏小组件不可用。
+
+如果此电脑上正在使用其他替换登录界面的程序，向导同时列出该程序，并在安装时将其停用。该程序不会被卸载，其设置将保留。
+
+</Step>
+<Step>
+
+**选择安装位置。** 选择存放主题、壁纸和组件的磁盘。程序始终安装在 Windows 所在磁盘，以使锁屏在开机后立即就绪：
+
+| 磁盘 | 程序 | 主题库 |
+|---|---|---|
+| Windows 所在磁盘 | `C:\Program Files\AnimeLogon` | `%ProgramData%\AnimeLogon` |
+| 其他磁盘 | `C:\Program Files\AnimeLogon` | `<盘符>:\AnimeLogon\Library` |
+
+选择其他磁盘时，网页壁纸运行库也位于 `<盘符>:\AnimeLogon` 文件夹中，仅管理员可以修改该文件夹。以下磁盘不能选择，向导将说明原因：可移动磁盘、网络驱动器和光驱，文件系统不是 NTFS 或 ReFS 的磁盘（例如 FAT32、exFAT），BitLocker 不在开机时自动解锁的磁盘，以及根目录允许所有人删除其中内容的磁盘。
+
+此页还提供「创建桌面快捷方式」选项。
+
+</Step>
+<Step>
+
+**安装。** 在安装位置页选择「安装」。安装通常在几秒内完成。
+
+</Step>
+</Steps>
+
+安装完成后，按 <kbd>Win</kbd>+<kbd>L</kbd> 锁定屏幕，锁屏显示默认主题。要导入自己的视频或图片，请从「开始」菜单打开 AnimeLogon，见[设置第一个主题](./first-theme.mdx)。
+
+<Callout title="WebView2 运行时">
+AnimeLogon 窗口需要 Microsoft Edge WebView2 运行时。Windows 11 已包含该运行时。在 Windows 10 上，如未安装，安装完成页将提示「未安装 WebView2 运行时」。此时锁屏不受影响，但必须先从 Microsoft 网站下载并安装该运行时，才能打开 AnimeLogon 窗口。
+</Callout>
+
+## 更新 [#update]
+
+要更新 AnimeLogon，请运行新版本的安装程序。向导首页显示「当前版本 …，将更新到 …」。主题、壁纸和设置将保留。
+
+更新时，主题库所在的磁盘保持不变。要更换该磁盘，请先卸载 AnimeLogon（可选择保留主题），然后重新安装并选择其他磁盘。卸载时保留的主题仍位于原磁盘。
+
+在 1.2.1 及更早的版本中，选择其他磁盘时，程序也安装在该磁盘上。更新时，程序移至 `C:\Program Files\AnimeLogon`，主题库的位置不变。
+
+从 1.0 更新时：
+
+- 1.0 中对内置组件（时钟、电量、正在播放、倒计时、音频频谱）所做的调整自动迁移到新版本，外观保持不变。
+- 「设置 › 常规 › 重启后显示登录界面」默认开启：因 Windows 更新等原因重启后，先显示登录界面，不再自动登录并锁定。如不需要，可关闭此设置。
+- 使用新版本导出的主题如包含新功能（例如超过 8 个组件、1.0 未提供的内置组件），在 1.0 中导入时将提示「这个主题需要新版 AnimeLogon。」主题包中包含 1.0 无法识别的文件（例如格式 2 组件、背景音乐文件、网页壁纸）时，1.0 将提示「这个文件不是有效的主题包（.altheme）。」
+
+## 静默安装 [#quiet]
+
+安装程序支持命令行参数，例如：
+
+```powershell
+Start-Process .\AnimeLogon-<版本>-setup.exe -ArgumentList '--quiet', '--drive', 'D' -Wait
+```
+
+完整的参数和退出代码见[命令行](./reference/command-line.mdx#setup)。
+
+## 疑难解答 [#problems]
+
+| 提示 | 处理方法 |
+|---|---|
+| 缺少 H.264 视频解码器 | Windows N 和 KN 版本不含该解码器。在「设置 > 应用 > 可选功能」中添加「媒体功能包」，然后重新检查。 |
+| 此安装程序不支持此电脑的处理器 | 从 Releases 页面下载正式的安装程序，该安装程序同时包含 x64 和 ARM64 版本。 |
+| 磁盘空间不足 | 选择其他磁盘，或释放空间后重新检查。 |
+| 安装未完成 | 页面显示安装日志的位置。报告问题时，请附上该日志。 |

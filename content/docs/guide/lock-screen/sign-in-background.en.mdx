@@ -1,0 +1,30 @@
+---
+title: Sign-in screen background
+description: How the password screen background after you wake the lock screen follows the current theme, and what AnimeLogon changes about the Windows lock screen picture.
+---
+
+After you wake the lock screen, the background of the Windows sign-in screen (the one where you enter a password or PIN) is the current theme's picture. The picture stays continuous from the lock screen to the password screen.
+
+## How it works [#how-it-works]
+
+- AnimeLogon sets the Windows **lock screen picture** of the signed-in account to the picture of the current theme on the main display, and turns off Windows Spotlight for that account. The Windows sign-in screen uses this picture as its background.
+- After you change the theme, edit it, or the rotation switches it, AnimeLogon creates a new background while you are signed in and not locked, and it takes effect the next time you lock. When you change the picture on the password screen, the new background fades in.
+- The theme's brightness and blur also apply to the sign-in screen background.
+- A lock screen picture that you change in Windows Settings, or that another program sets, is replaced with the current theme's picture.
+
+Only accounts that have signed in on this computer are set. An account that hasn't signed in yet still shows its own lock screen picture on the sign-in screen until its first sign-in.
+
+## Restoring the original lock screen picture [#restore]
+
+When you turn off **Enable AnimeLogon** in **Settings** or uninstall AnimeLogon, every account's lock screen picture and Windows Spotlight are restored:
+
+- Signed-in accounts are restored immediately.
+- Other accounts are restored at their next sign-in.
+
+## Features unavailable while it is turned on [#unavailable]
+
+While AnimeLogon is on, Windows Spotlight and lock screen widgets are unavailable, and AnimeLogon also decides the picture under **Lock screen** in Windows Settings.
+
+## Other displays [#other-displays]
+
+When several displays are connected, Windows shows the sign-in screen on only one display. What the other screens show until you are signed in is chosen in **Settings** › **Displays** › **Other displays while signing in**. See [Multiple displays](./displays.mdx#sign-in).

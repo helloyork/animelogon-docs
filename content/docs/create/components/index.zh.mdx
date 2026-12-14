@@ -1,0 +1,73 @@
+---
+title: 组件概述
+description: 使用 component.alc 编写时钟、待办事项、天气等锁屏组件。
+---
+
+组件是叠加在主题壁纸上的内容，例如时钟、日期、电量、正在播放的音乐、待办事项和天气。本节介绍组件的格式（格式 2）以及编写、调试和发布组件的方法。
+
+AnimeLogon 的内置组件仅使用本节介绍的公开格式，可直接作为编写组件的起点：`parser builtin` 列出全部内置组件，`parser builtin clock` 输出时钟的 `component.alc`（指定 `--lang en` 时，仅保留英语文字）。内置组件的源文件位于 AnimeLogon 仓库的 `common/components/` 文件夹中。
+
+<Callout>
+AnimeLogon 1.0 的组件格式（`component.xml`）仍可导入和使用。新组件请使用本节介绍的格式 2。
+</Callout>
+
+## 组件的文件 [#folder]
+
+每个组件是一个文件夹：
+
+```text
+my-component/
+  component.alc    组件本身：设置、数据声明、脚本和标记
+  assets/          图片、Lottie 动画和音效
+  lib/             脚本用 require 加载的 Lua 模块
+  *.alc            由 component.alc 导入的其他 .alc 文件
+```
+
+- `assets/` 可包含图片（`.png`、`.jpg`、`.jpeg`、`.webp`、`.bmp`、`.gif`、`.svg`）、Lottie 动画（`.json`）和音效（`.wav`、`.mp3`、`.m4a`、`.aac`、`.flac`、`.wma`）。
+- 组件可直接以文件夹形式导入（选择其中的 `component.alc`），也可打包为 `.alcomp` 文件进行分享。
+- 导入时，AnimeLogon 读取全部内容，将图片解码为位图，将音效解码为音频采样。锁屏界面不解码任何文件。
+
+## 格式的规则 [#rules]
+
+锁屏是系统中敏感而重要的区域。在锁屏上进行的任何操作都必须忠于意图，且该意图应属于用户，而非程序。组件格式的设计目的是使组件直观地表达其意图，各项限制由此而来，具体体现为以下四条规则：
+
+1. **组件的能力由声明决定。** 未声明的能力不可用。
+2. **字面量仅表示值。** 文字始终不会被视为函数、操作或变量的名称。
+3. **AnimeLogon 提供的名称是保留字。** 保留字的清单随 `<meta format>` 的版本固定，其余名称均可由作者使用。
+4. **不允许的内容在其所在行报告错误。** 此类内容不会被静默忽略。
+
+## component.alc 的组成 [#parts]
+
+`component.alc` 以 `<meta>` 开头，随后是以下声明（顺序不限），最后是标记。
+
+| 元素 | 作用 | 详见 |
+|---|---|---|
+| `<meta>` | 格式版本、名称、作者、分类等，必须位于文件开头 | [文件与语法](./file.mdx) |
+| `<settings>` | 每个放置在主题编辑器中可调整的设置 | [设置](./settings.mdx) |
+| `<feed>` | 用户在「数据」页中填写的数据 | [数据](./data.mdx) |
+| `<store>` | 组件保存的数据 | [数据](./data.mdx) |
+| `<var>` | 每个放置独立的变量 | [数据](./data.mdx) |
+| `<permissions>` | 联网地址、按键、系统音量与亮度、媒体控制和私人数据 | [权限与安装确认](./permissions.mdx) |
+| `<fetch>` | 无需脚本、定时从网络获取的数据 | [联网与取数](./network.mdx) |
+| `<namespace>` | 供其他程序调用的操作，以及发送给其他程序的事件 | [与其他程序通信](./namespace.mdx) |
+| `<signal>` | 后台脚本发送给界面脚本的通知 | [界面脚本](./frontend.mdx) |
+| `<script lang="lua" context="service">` | 后台脚本 | [后台脚本](./backend.mdx) |
+| `<script lang="lua">` | 界面脚本 | [界面脚本](./frontend.mdx) |
+| `<import file="…"/>` | 在原处展开另一个 `.alc` 文件 | [文件与语法](./file.mdx#import) |
+| 面板（`<div>`）与 `<style>` | 标记与样式：组件在锁屏上显示的内容 | [标记与样式](./markup.mdx) |
+
+大多数组件仅需要 `<meta>`、`<settings>` 和标记。需要用户填写数据时，添加 `<feed>`；需要在锁屏上更改数据、联网或与其他程序交互时，添加脚本和相应的声明。
+
+## 开发环境 [#what-you-need]
+
+- **AnimeLogon。** 设置程序可在沙盒中导入和预览组件，不影响正在使用的主题，见[开发与调试](./tools.mdx#sandbox)。
+- **文本编辑器。** `component.alc` 是 UTF-8 文本文件。
+- **开发工具（可选）。** `parser` 从 AnimeLogon 1.1 起随安装程序安装，用于检查和打包组件，以及通过 `parser dev` 在桌面上运行包含脚本的组件；alc 基于该工具运行。从源码构建 AnimeLogon 时，还会生成 `skin_preview`，用于在图片上绘制组件。见[开发与调试](./tools.mdx)。
+
+## 入门 [#start]
+
+- [快速上手](./quick-start.mdx)：编写首个时钟组件，并在 AnimeLogon 中测试。
+- [示例](./examples.mdx)：从简单的时钟到连接 Home Assistant 的完整组件。
+- [标记与样式](./markup.mdx)：使用 ALC（类 HTML/CSS 语法）编写面板，以及组件在屏幕上的位置。
+- [CSS 参考](./css.mdx)：支持的 CSS 属性、取值和选择器。
+- [数据](./data.mdx)：设置、「数据」页、Store 与变量各自的用途。

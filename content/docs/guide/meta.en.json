@@ -1,0 +1,26 @@
+{
+  "title": "User guide",
+  "icon": "BookOpen",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "index",
+    "install",
+    "first-theme",
+    "---Themes---",
+    "...themes",
+    "---Components---",
+    "...components",
+    "---Lock screen---",
+    "...lock-screen",
+    "---Settings and plug-ins---",
+    "settings",
+    "plugins",
+    "---Reference---",
+    "reference/troubleshooting",
+    "uninstall",
+    "reference/system-changes",
+    "reference/command-line",
+    "reference/files"
+  ]
+}

@@ -1,0 +1,60 @@
+---
+title: Introduction
+description: What AnimeLogon is, how the lock screen works, and the pages of the settings app.
+---
+
+AnimeLogon is a customizable replacement for the Windows 10 and Windows 11 lock screen. It supports video, picture and web page wallpapers, with clocks, calendars, media controls, audio spectrums and other components placed over them.
+
+## How the lock screen works [#how-it-works]
+
+1. When you lock your PC (<kbd>Win</kbd>+<kbd>L</kbd>) or start it, AnimeLogon shows the current theme: a wallpaper with components such as a clock on top of it.
+2. Press any key, click, or swipe up from the bottom edge of the screen with a finger or pen. The lock screen gives way to the Windows sign-in screen, using the theme's wake transition.
+3. Enter your password or PIN on the sign-in screen to reach the desktop. If the theme has a greeting, it plays now.
+
+![The lock screen in the lock screen preview](/static/img/docs/getting-started/lock-preview.en.webp)
+
+Windows' own sign-in screen always handles the password and PIN. AnimeLogon does not change this part. AnimeLogon sets the background of the sign-in screen to the picture of the current theme. See [Sign-in screen background](./lock-screen/sign-in-background.mdx).
+
+You can use the buttons and sliders on the lock screen directly, for example to change the song or the volume, without waking the lock screen. See [How the lock screen behaves](./lock-screen/index.mdx).
+
+## Themes [#themes]
+
+What the lock screen shows is called a **theme**. A theme has:
+
+- **Wallpaper**: a video, a picture or a web page.
+- **Components**: the clock, the date, the battery, the music that is playing, and more. AnimeLogon has 42 built-in components, and you can also import components that other people made.
+- **Layers**: a character or other things cut out of the wallpaper, which can stand in front of components. Only themes made in the [Editor](../create/editor/index.mdx) have layers.
+- **Wake transition**: how the lock screen gives way when you wake it.
+- **Background music** and **greeting**: music that plays while the screen is locked, and a sound that plays when you reach the desktop.
+
+You can export a theme as an `.altheme` file to share it. You can add several themes to a rotation list, and AnimeLogon changes them on a schedule or every time the screen locks.
+
+## The settings app [#app]
+
+Open AnimeLogon from the Start menu. These pages are at the top of the window:
+
+| Page | Use |
+|---|---|
+| **Themes** | Browse, apply, import and edit themes, and manage the rotation. See [Theme library](./themes/index.mdx). |
+| **Component data** | Fill in what components need, such as the date of a countdown or a server address. See [The Component data page](./components/data.mdx). |
+| **Components** | Browse all installed components and add components to a theme. See [Component library](./components/index.mdx). |
+| **Discover** | Shows news of AnimeLogon, such as **Open the Steam store page** once AnimeLogon is on Steam. |
+| **Settings** (gear button) | Settings that apply to all themes. See [Settings](./settings.mdx). |
+
+**Create a wallpaper** on **Themes** and on **Discover** opens the [Editor](../create/editor/index.mdx), for making themes.
+
+AnimeLogon also shows an icon in the system tray. Click it to open the window, or right-click it to switch between recently used themes.
+
+## System requirements [#requirements]
+
+- x64 PC: Windows 10 or Windows 11
+- ARM64 PC: Windows 11
+- Installing requires administrator rights
+- The AnimeLogon window needs the Microsoft Edge WebView2 Runtime. Windows 11 includes it. On Windows 10, setup tells you if it is missing.
+
+Windows N and KN editions are not supported unless the Media Feature Pack is installed.
+
+## Next [#next]
+
+- [Install](./install.mdx): download the setup program and choose where to install.
+- [Set up your first theme](./first-theme.mdx): import a video and show it on the lock screen.

@@ -1,0 +1,155 @@
+---
+title: Developing and debugging
+description: Try components in a sandbox, check, preview, debug and pack them with alc, and read the logs of installed components.
+---
+
+## The sandbox [#sandbox]
+
+A sandbox is an AnimeLogon window that works on separate data (themes, components, settings), for testing: importing there needs no administrator approval, and the lock screen never uses it.
+
+```powershell
+& "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test
+```
+
+Import a component in the sandbox and place it in a theme to see it in the preview, change its settings and fill in its data on the Component data page. Give `--sandbox` and an `.alcomp` file together on the command line to import the package straight into the sandbox:
+
+```powershell
+& "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test D:\my-component.alcomp
+```
+
+The app's previews run no scripts and fetch nothing. To run a background script, an interface script or a `<fetch>`, use [alc dev](#alc).
+
+## alc [#alc]
+
+alc is the command line for developing components and theme packages. It knows nothing of the formats itself: every check, package, picture and preview is the work of the parser of the AnimeLogon installed on the computer (`parser.exe`, installed from AnimeLogon 1.1 on), so what alc accepts is what that AnimeLogon accepts.
+
+```powershell
+irm https://github.com/helloyork/AnimeLogon/releases/download/alc-latest/install.ps1 | iex   # install it
+alc update                                                   # bring it up to the newest version
+alc info                                                     # the AnimeLogon, parser and WebView2 it found
+alc lsp                                                      # the language server, for an editor (AnimeLogon 1.2 on)
+alc new my-clock --template clock                            # a folder from a template (alc templates lists them)
+cd my-clock
+alc dev                                                      # see parser dev below; type help in it for its commands
+alc check                                                    # as an import checks it
+alc shot -o out.png                                          # no window: saves what it shows
+alc pack                                                     # into .alc\build\my-clock.alcomp
+alc app                                                      # packs it and opens it in the app's sandbox, as a person would import it
+```
+
+- alc works on the project the folder is in: the nearest folder upwards with `component.alc` or `theme.xml`, stopping at one with `.git`. Run in `assets\` it works on the same project.
+- While `alc dev` runs, its terminal takes the session's commands typed without `alc dev`: `feed get|set|remove|samples`, `secret <module> <value>`, `call <namespace> <action> [text]`, `listen <namespace> <event> [--once]` (until `unlisten`), `reload`, `shot [file]` and `quit`; `help` lists them. After `feed set <key>`, `call <namespace> <action>` and `secret <module>` the rest of the line is taken as typed, so JSON needs no quotes. Up and Down bring back earlier lines, and Tab completes a command. Another terminal gives the session the same commands after `alc dev`: `alc dev feed set <key> <json|->`, `alc dev call <namespace> <action> [text|-]`, `alc dev listen <namespace> <event>`, `alc dev quit` and so on, where `-` reads the value from stdin. A script or an agent that runs `alc dev` with its input or output redirected reaches it the same way, as such an `alc dev` takes no commands itself. A project folder named like one of the commands is given to `alc dev` as `.\feed`.
+- alc keeps its work in the project's `.alc\`, which can be deleted whole and is not to be committed; `alc new` puts it in `.gitignore`.
+- Every command takes `--json`. `alc help <command>` says how each is used.
+- Where GitHub is out of reach, use a mirror: an `https://` address under which the files of the release `alc-latest` are found by their own names (`install.ps1`, `alc-x64.exe`, `alc-arm64.exe`, `SHA256SUMS.txt`). Set `$env:ALC_MIRROR = '<mirror>'`, then run `irm "$env:ALC_MIRROR/install.ps1" | iex`; the install script keeps it as your `ALC_MIRROR` environment variable, and `alc update` downloads from it too (or `alc update --mirror <mirror>`). Given a mirror, only the mirror is used, and the files are checked against its own `SHA256SUMS.txt`.
+- With a build of AnimeLogon from source, set `ALC_PARSER` to `build\x64\bin\Release\parser.exe` and alc uses that parser.
+
+## The development tools [#build]
+
+`parser` is installed with AnimeLogon from 1.1 on, as `parser.exe` in its install folder, and alc runs that one. The commands below call it `parser`; run it by its path in the install folder, for instance `& "$env:ProgramFiles\AnimeLogon\parser.exe" check my-component`.
+
+`skin_preview` and `feed_cli` are built with AnimeLogon's source code, not shipped with its installer; such a build has a `parser` of its own as well. [Building AnimeLogon](https://github.com/helloyork/AnimeLogon/blob/develop/documentation/building.md) in its repository says how; the programs end up in `build\x64\bin\Release\`:
+
+```powershell
+git clone https://github.com/helloyork/AnimeLogon.git
+cd AnimeLogon
+cmake --preset x64
+cmake --build --preset x64-release --target parser skin_preview
+```
+
+## parser [#parser]
+
+The parser: AnimeLogon's own readers, checking components and theme packages as an import does, with the file and line of each error.
+
+```powershell
+parser check my-component                     # a component's folder (or its component.alc)
+parser check my-component.alcomp              # a packed component
+parser pack my-component my-component.alcomp  # checked, then packed
+parser check theme-folder                     # a theme package's folder
+parser pack theme-folder out.altheme
+parser builtin clock                          # a built-in component's component.alc, to start from
+parser builtin clock --lang en                # the same with its words in English alone, half as long
+parser templates                              # the templates a new project can start from
+parser template clock my-clock                # the clock template, written into the folder my-clock
+```
+
+- What begins with a dot in a folder (`.alc\`, `.git\`, `.gitignore` and the like) is neither checked nor packed, and the same folder always packs into the same bytes.
+- Every command takes `--json`, for editors and scripts to read what it says.
+- It decodes every asset, and says how an animated image plays and which parts a Lottie animation names. It warns of a `segment` naming a part the image does not have.
+- It prints the component's [install confirmation](./permissions.mdx#confirmation).
+- It notes things to look at: a ready-made group outside `<properties>`, a ready-made group no panel names, functions the markup calls that a script does not seem to define, and the like.
+- It warns of what is accepted and then shows nothing, or not what was meant: a value in a style that its property never takes, such as a length without a unit; an expression in a `style="..."` that can be `nil`, `true` or `false`; a font's name without quotes; a field an object does not have, such as `{Time.txt}`; a picture that is not in `assets/`; a `<number>` whose slider moves in steps too large for its default. Each warning says what to write instead.
+
+### Templates [#templates]
+
+`alc new <folder> --template <name>`, or `parser template <name> <folder>`, starts a component from one of these:
+
+| Template | What it is |
+|---|---|
+| `minimal` | Words of the person's own in a colour they pick: the smallest start. |
+| `clock` | The time and date in a corner, with settings for the seconds, the colour and the corner. |
+| `adjustable-clock` | The time and date, each with a text style of its own, and text effects, a shadow and a background plate: the ready-made groups. |
+| `picture-ring` | A picture the person chooses, with the sound that plays as bars around it. |
+| `todo` | Tasks filled in on the Component data page and ticked on the lock screen, with a background script. |
+| `weather` | The temperature from a public weather service, with a `<fetch>` and no script. |
+| `theme` | A theme package's folder. |
+
+## skin_preview [#skin-preview]
+
+Draws a component over a picture, as on a lock screen or the sign-in screen at startup:
+
+```powershell
+skin_preview wallpaper.jpg out.png --skin my-component\component.alc --time 21:05:30 seconds=true
+```
+
+| Option | Description |
+|---|---|
+| `--skin <component.alc>` | The component to draw. Without it, the built-in clock. |
+| `--startup` | As on the sign-in screen at startup, nobody signed in. |
+| `--data sample` | Sample battery and music. |
+| `--time 21:05:30`, `--date 2027-01-01`, `--hours 12`, `--locale ja-JP` | The clock's time, date, 12-hour clock and language. |
+| `--store store.json` | A JSON object as the component's data (an array is a list, an object a table), as the Component data page would have filled it. |
+| `--motion 0.5` | Draws the component 0.5 seconds after it appeared. Without it, animations show one frame, still, as in the app's previews. |
+| `setting=value` | The placement's settings, such as `seconds=true` or `time.weight=300`. |
+
+## parser dev and parser shot [#dev]
+
+`parser dev` runs a component from its folder on the desktop, with no lock screen and without installing it. Develop any component with a background script, an interface script, `<fetch>`es, Feed modules, a namespace or network addresses with it.
+
+```powershell
+parser dev my-component                                     # the folder that holds component.alc
+parser dev my-component --startup --wallpaper D:\pictures\sea.jpg --display 2560x1440 rows=4
+parser shot my-component out.png --seconds 5                # no window: runs 5 seconds, then saves the picture
+```
+
+- The window draws the component as the lock screen does, on a screen of the given size (the primary display's by default), over a dark, light or picture backdrop. Buttons hover, press, hold and call the background script; sliders drag; the one key a component may take each time the lock screen comes up goes to it. A press elsewhere or any other key would wake the lock screen, and the log says so.
+- The background script, the interface script and the requests run as on a lock screen: in the same sandboxed processes (`backend.exe`, `frontend.exe`, `fetcher.exe`), with the same address limits. They run from your account, on your desktop; AnimeLogon itself never runs a component there.
+- `<fetch>`es run in the background process as on a lock screen; run as the sign-in screen at startup, nothing is fetched. A `<fetch>` that names a setting keeps one result for each value, and the picture shows the placement's own; change the setting under **Settings** and it is fetched for the new value.
+- Pictures the background script makes are checked, kept and let go as AnimeLogon does, in the session's own folder.
+- Saving any file in the folder loads the component again and starts its scripts afresh; the store is kept. A `component.alc` with an error leaves the last good one on the screen and shows the error. Each version is checked as an import would check it. Changes to what begins with a dot (`.alc\`, `.git\` and the like) load nothing again.
+- At the top of the panel, switch between **Lock screen** and **Start-up screen**, and make the background script stop (**Backend down**: calls answer `unavailable`, `Service.ready` is `false`) or the network go (**Network off**: every request fails with `failed`). **Restart** brings the screen up again and forgets the crash counts; **Empty store** empties the store and `Private`, as for a component just installed; **Sample data** writes the Feed modules' samples.
+- The tabs: **Log** has what the scripts print and what the sandboxes and the screen say; **Calls & requests** lists each call with its answer and how long it took, each request with its status and size or why it failed, and how each `<fetch>` went; **Store** shows and edits the store and `Private`; **Feed** fills in each module with the Component data page's rules; **Namespace** calls the component's actions and shows the events it sends; **Settings** sets the placement's settings, which the background script hears in `onInstances`. Each line is printed in the console too.
+- What the lock screen does to the machine (`System.setVolume(0.3)`, `Media.toggle()`, `Wallpaper.toggleMute()`) changes the sample data instead, so that what shows it moves; anything else is only logged. Sounds are not played.
+- The session keeps the store, the pictures, `<var>` values, the crash counts and the tokens you fill in in the component folder's `.alc\dev` (`--scratch <folder>` for another), never in AnimeLogon's data. Tokens there are encrypted for your Windows account. The `.alc` folder can be deleted whole; do not commit it.
+- A folder has one session at a time: running `parser dev` on it again brings the open window to the front.
+- The session has a control pipe, through which another terminal fills in the Feed, calls actions and listens to events; only the account that started the session can connect to it.
+- `parser shot` runs with no window or panel for `--seconds` (3 by default), saves the picture as a PNG and ends, printing the scripts' log: a way to look at a component from a script or an AI assistant. A component with `<fetch>`es is given up to `--wait` seconds more (15 by default), until the first request of each has ended and what it brought is drawn; any still unanswered by then are listed, and `--wait 0` does not wait. It uses `.alc\shot`; `--store store.json` starts it with a JSON object as the store.
+- With `--json`, every line printed is a JSON object.
+
+`parser dev` needs `backend.exe`, `frontend.exe`, `fetcher.exe` and `WebView2Loader.dll` beside it, as they are in AnimeLogon's install folder and in a build's `bin\Release` folder. Its panel needs the WebView2 runtime, which keeps the panel's browser data in `%LOCALAPPDATA%\AnimeLogon\dev\WebView2`.
+
+## feed_cli [#feed-cli]
+
+`feed_cli read|write|remove <component id> …` reads and writes an installed component's Feed as the Component data page does, through the AnimeLogon service and its checks. `feed_cli --sandbox <folder>` works on a sandbox's components.
+
+## Troubleshooting installed components [#troubleshooting]
+
+For a component with a background script or an interface script, its details on the app's Components page show Troubleshooting: when it last crashed, which script and why, and View logs, which shows each log read-only, with Copy.
+
+| Log | File |
+|---|---|
+| Background script (lock screen) | `%LOCALAPPDATA%\AnimeLogon\backends\<component id>.log`: your own lock screens only; another person's are in their profile |
+| Background script (sign-in screen at startup) | `%ProgramData%\AnimeLogon\logs\backends\<component id>.log` |
+| Interface script | `%ProgramData%\AnimeLogon\logs\frontends\<component id>.log` |
+
+A crash or timeout is a line of its own, such as `backend failure (2 in a row): a call was not answered within 10 seconds` or `frontend failure: …`; the details show the newest. Once a script has failed three times in a row, the details say it will not start until the component is updated. What a script prints itself never counts as a crash.

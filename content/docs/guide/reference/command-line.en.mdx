@@ -1,0 +1,54 @@
+---
+title: Command line
+description: The options and exit codes of the installer, the uninstaller and animelogon.exe.
+---
+
+For `alc`, used to develop components, and the parser `parser.exe`, see [Developing and debugging](../../create/components/tools.mdx).
+
+## Installer [#setup]
+
+`AnimeLogon-<version>-setup.exe` (`install.exe` when built from source):
+
+| Option | Description |
+|---|---|
+| `--quiet` | Shows no wizard and prints the result to the command line. In a script, wait for it to finish, for example with PowerShell's `Start-Process -Wait`. |
+| `--lang <language>` | The interface language: `zh-Hans`, `zh-Hant`, `en` or `ja`. |
+| `--dir <path>` | A folder in `C:\Program Files` to install the program to, or `<drive>:\AnimeLogon` on another local disk to keep the theme library in (the program then goes to `C:\Program Files\AnimeLogon`). When not given, a new installation goes to `C:\Program Files\AnimeLogon`, and an update leaves both where they are. |
+| `--drive <drive>` | The disk for the theme library and the web wallpaper runtime: in `<drive>:\AnimeLogon` when it is not the disk that Windows is on. The program goes to `C:\Program Files\AnimeLogon` either way. Removable disks, network drives, FAT32 and exFAT disks, and disks that BitLocker doesn't unlock automatically at startup can't be used. An update leaves the theme library on its disk. |
+| `--setup-in-app` | Used with `--quiet`: installs only, without turning it on. The wizard turns it on when you first open AnimeLogon. |
+
+Exit codes: `0` installed, `1` failed, `1223` canceled.
+
+```powershell
+Start-Process .\AnimeLogon-<version>-setup.exe -ArgumentList '--quiet', '--drive', 'D' -Wait
+```
+
+## Uninstaller [#uninstall]
+
+`uninstall.exe` in the installation folder:
+
+| Option | Description |
+|---|---|
+| `--quiet` | Shows no wizard and uninstalls AnimeLogon, keeping themes, wallpapers and settings. |
+| `--quiet --purge` | Also deletes themes, wallpapers and settings. |
+
+Exit codes: `0` uninstalled, `1` some changes couldn't be undone, `1223` canceled.
+
+## animelogon.exe [#app]
+
+`animelogon.exe` in the installation folder:
+
+| Option | Description |
+|---|---|
+| `--tray` | Shows the system tray icon without opening a window. The startup entry runs it with this option at sign-in. |
+| `--show switch`, `--show lock`, `--show feed` | Opens or switches to the window and goes to the **Enable AnimeLogon** switch, the lock screen preview of the current theme, or the **Component data** page. |
+| `--sandbox <folder>` | Opens a window that uses separate data (themes, components, settings) in `<folder>`, for testing. Imports in it need no administrator approval, and the lock screen doesn't use this data. |
+| `<file>.altheme` | Imports the theme package, the same as **Import…**. When a window is already open, that window imports it. Double-clicking an `.altheme` file runs it this way. Can be combined with `--sandbox`. |
+| `<file>.alcomp` | Imports the component package into the component library. When a window is already open, that window imports it. Double-clicking an `.alcomp` file runs it this way. Can be combined with `--sandbox`. |
+| `<file>.alplugin` | Installs the plug-in after showing the warning, the same as **Settings** › **Plug-ins** › **Install a plug-in**. Double-clicking an `.alplugin` file runs it this way. Can be combined with `--sandbox`. |
+| `--switch-on`, `--switch-off` | Turns AnimeLogon on or off, the same as the switch in Settings. Needs administrator rights. Exit codes: `0` done, `1` failed, `4` not run as an administrator. |
+| `--lock-feed`, `--unlock-feed` | Locks the **Component data** page (once locked, the window needs administrator rights to open it), or unlocks it. Needs administrator rights. The exit codes are the same as above. |
+| `call <namespace> <action> <text>` | Calls an action that a component declares. See [Talking to other programs](../../create/components/namespace.mdx). |
+| `listen <namespace> <event> [--once]` | Receives events that a component sends. See [Talking to other programs](../../create/components/namespace.mdx). |
+
+When an option isn't recognized, `animelogon.exe` shows a message and exits with code `2`. It is a Windows program: in PowerShell, pipe its output on (for example `& animelogon.exe listen you.today ticked --once | Out-Host`), so that PowerShell waits for it to finish and sets `$LASTEXITCODE`.

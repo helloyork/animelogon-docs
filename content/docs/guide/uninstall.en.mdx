@@ -1,0 +1,41 @@
+---
+title: Turn off and uninstall
+description: Bring back the Windows lock screen for now, or remove AnimeLogon from your PC.
+---
+
+## Turn off for now [#turn-off]
+
+In **Settings**, turn off **Enable AnimeLogon**. The lock screen goes back to Windows' own, and the changes AnimeLogon made to Windows are undone. Your themes and settings are kept. To use AnimeLogon again, turn the switch back on.
+
+When it is off, the AnimeLogon service stops and is set to start manually. The system tray icon is still shown, and **Enable AnimeLogon…** in its right-click menu turns AnimeLogon on again.
+
+## Uninstall [#uninstall]
+
+Use either of these ways:
+
+- Open Windows **Settings** > **Apps** > **Installed apps**, find AnimeLogon, and select **Uninstall**.
+- In AnimeLogon, open **Settings** › **System** and select **Uninstall** next to **Uninstall AnimeLogon**.
+
+The uninstaller removes AnimeLogon and restores the Windows lock screen and sign-in screen settings.
+
+### Keep or delete your themes [#keep-themes]
+
+The uninstaller has an option, **Also delete my themes, wallpapers and settings**:
+
+- **Cleared** (default): your themes, wallpapers and settings stay in the folder of the theme library. They are available again if you reinstall on the same drive.
+- **Selected**: they are deleted too.
+
+### What is restored after uninstalling [#restored]
+
+- The Windows lock screen.
+- The lock screen picture and Windows Spotlight of all accounts are restored: accounts that are signed in at once, other accounts the next time they sign in.
+- The Windows setting that **Show the sign-in screen after a restart** changed goes back to its value from before installing.
+- The service, the startup entry at sign-in, the shortcuts and the `.altheme`, `.alcomp` and `.alplugin` file associations are removed.
+
+If some files are in use, the uninstaller tells you they will be deleted the next time you restart.
+
+If the uninstaller shows “Uninstall didn't finish”, it lists the steps that did not finish. The original lock screen settings are still recorded in the registry, so you can restore them by installing again and then uninstalling again.
+
+### Silent uninstall [#quiet]
+
+`uninstall.exe` in the install folder accepts `--quiet` and `--quiet --purge`. See [Command line](./reference/command-line.mdx#uninstall).

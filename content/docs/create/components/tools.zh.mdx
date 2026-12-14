@@ -1,0 +1,155 @@
+---
+title: 开发与调试
+description: 在沙盒中测试组件，使用 alc 检查、预览、调试和打包，以及查看已安装组件的日志。
+---
+
+## 沙盒 [#sandbox]
+
+沙盒是使用独立数据（主题、组件、设置）的 AnimeLogon 窗口，用于测试：在沙盒中导入组件无需管理员批准，锁屏也不使用沙盒的数据。
+
+```powershell
+& "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test
+```
+
+在沙盒中导入组件并将其添加到主题后，可在预览中查看效果、调整设置，并在「数据」页中填写数据。在命令行中同时指定 `--sandbox` 和 `.alcomp` 文件时，组件包直接导入沙盒：
+
+```powershell
+& "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test D:\my-component.alcomp
+```
+
+设置程序的预览不运行组件的脚本，也不获取数据。需要运行后台脚本、界面脚本或 `<fetch>` 时，请使用 [alc dev](#alc)。
+
+## alc [#alc]
+
+alc 是用于开发组件和主题包的命令行工具。alc 自身不解析任何格式，所有检查、打包、渲染和预览均由本机已安装的 AnimeLogon 中的解析器（`parser.exe`，自 AnimeLogon 1.1 起随安装程序安装）完成，因此 alc 接受的内容与本机的 AnimeLogon 接受的内容一致。
+
+```powershell
+irm https://github.com/helloyork/AnimeLogon/releases/download/alc-latest/install.ps1 | iex   # 安装
+alc update                                                   # 更新到最新版
+alc info                                                     # 找到的 AnimeLogon、解析器、WebView2
+alc lsp                                                      # 给编辑器用的语言服务器（AnimeLogon 1.2 起）
+alc new my-clock --template clock                            # 用模板生成文件夹（alc templates 列出模板）
+cd my-clock
+alc dev                                                      # 见下文 parser dev；在里面输入 help 查看命令
+alc check                                                    # 按导入的规则检查
+alc shot -o out.png                                          # 不显示窗口，保存画面
+alc pack                                                     # 打包到 .alc\build\my-clock.alcomp
+alc app                                                      # 打包后在设置程序的沙盒中打开，与用户导入时一样
+```
+
+- alc 从当前文件夹向上查找包含 `component.alc` 或 `theme.xml` 的文件夹作为项目，遇到包含 `.git` 的文件夹时停止；在 `assets\` 中运行时，也作用于同一个项目。
+- `alc dev` 运行时，所在的终端直接接受会话命令（无需添加 `alc dev`）：`feed get|set|remove|samples`、`secret <模块> <值>`、`call <命名空间> <操作> [文字]`、`listen <命名空间> <事件> [--once]`（直至运行 `unlisten`）、`reload`、`shot [文件]` 和 `quit`；`help` 列出全部命令。`feed set <键>`、`call <命名空间> <操作>`、`secret <模块>` 之后的内容按原样作为一个参数，JSON 无需加引号。按上下方向键可选择之前输入的命令，按 Tab 键可补全命令名。在另一个终端中，在命令前添加 `alc dev`，可向会话发送相同的命令：`alc dev feed set <键> <json|->`、`alc dev call <命名空间> <操作> [文字|-]`、`alc dev listen <命名空间> <事件>`、`alc dev quit` 等，`-` 表示从标准输入读取值。由脚本或 agent 运行 `alc dev` 时，如果输入或输出被重定向，则 `alc dev` 自身不接受命令，也需使用此方式操作。项目文件夹与上述命令同名时，请以 `.\feed` 的形式传递给 `alc dev`。
+- alc 的工作文件均位于项目的 `.alc\` 中。该文件夹可整个删除，请勿提交到版本库；`alc new` 将其写入 `.gitignore`。
+- 每条命令均支持 `--json`。`alc help <命令>` 说明每条命令的用法。
+- 无法连接 GitHub 时，可使用镜像。镜像为一个 `https://` 地址，其下按原文件名提供 `alc-latest` 这一 release 的文件（`install.ps1`、`alc-x64.exe`、`alc-arm64.exe`、`SHA256SUMS.txt`）。首先运行 `$env:ALC_MIRROR = '<镜像地址>'`，然后运行 `irm "$env:ALC_MIRROR/install.ps1" | iex`；安装脚本将该地址保存为当前用户的 `ALC_MIRROR` 环境变量，之后 `alc update` 也从该地址下载（也可运行 `alc update --mirror <镜像地址>`）。指定镜像后，仅使用该镜像，文件按镜像自身的 `SHA256SUMS.txt` 校验。
+- 从源码构建 AnimeLogon 后，将 `ALC_PARSER` 设为 `build\x64\bin\Release\parser.exe`，alc 即使用该解析器。
+
+## 开发工具 [#build]
+
+`parser` 自 AnimeLogon 1.1 起随安装程序安装，即安装目录中的 `parser.exe`，alc 运行的也是此解析器。下文的命令均写作 `parser`，运行时请写出其在安装目录中的路径，例如 `& "$env:ProgramFiles\AnimeLogon\parser.exe" check my-component`。
+
+`skin_preview` 和 `feed_cli` 随 AnimeLogon 的源码一起构建，不随安装程序分发；从源码构建时，也生成一个独立的 `parser`。构建方法见 AnimeLogon 仓库的[构建说明](https://github.com/helloyork/AnimeLogon/blob/develop/documentation/building.zh-CN.md)，生成的程序位于 `build\x64\bin\Release\`：
+
+```powershell
+git clone https://github.com/helloyork/AnimeLogon.git
+cd AnimeLogon
+cmake --preset x64
+cmake --build --preset x64-release --target parser skin_preview
+```
+
+## parser [#parser]
+
+解析器使用 AnimeLogon 自身的读取器，按导入时的规则检查组件和主题包，并指出每个错误所在的文件和行。
+
+```powershell
+parser check my-component                     # 检查组件文件夹（也可以给出其中的 component.alc）
+parser check my-component.alcomp              # 检查打包好的组件
+parser pack my-component my-component.alcomp  # 检查后打包
+parser check theme-folder                     # 检查主题包文件夹
+parser pack theme-folder out.altheme
+parser builtin clock                          # 打印内置组件的 component.alc，作为起点
+parser builtin clock --lang en                # 同上，文字只保留英语一种语言，篇幅约为一半
+parser templates                              # 列出新项目可用的模板
+parser template clock my-clock                # 用模板 clock 生成文件夹 my-clock
+```
+
+- 文件夹中以点开头的内容（`.alc\`、`.git\`、`.gitignore` 等）不参与检查和打包；同一个文件夹每次生成的包逐字节相同。
+- 每条命令均支持 `--json`，以 JSON 格式输出结果，供编辑器和脚本读取。
+- 解码每个素材，说明动图的播放方式和 Lottie 动画包含的命名片段。`segment` 指定了图片中不存在的片段时，给出警告。
+- 输出组件的[安装确认](./permissions.mdx#confirmation)清单。
+- 在以下情况下给出提示：预设组写在 `<properties>` 之外、预设组未被面板引用、标记调用了脚本可能未定义的函数等。
+- 对可通过检查，但组件不显示或显示结果不符合预期的写法给出警告：样式中的值始终不符合属性的要求，例如长度缺少单位；`style="..."` 中的表达式可能为 `nil`、`true` 或 `false`；字体名称未加引号；使用了对象不包含的字段，例如 `{Time.txt}`；引用了 `assets/` 中不存在的图片；`<number>` 的滑块步长过大，无法调整回默认值。每条警告均说明正确的写法。
+
+### 模板 [#templates]
+
+`alc new <文件夹> --template <名称>` 或 `parser template <名称> <文件夹>` 使用下列模板创建组件：
+
+| 模板 | 内容 |
+|---|---|
+| `minimal` | 用户填写的一段文字，颜色可选，为内容最少的模板。 |
+| `clock` | 位于屏幕角落的时间和日期，可设置秒、颜色和所在的角。 |
+| `adjustable-clock` | 时间和日期，分别具有各自的文字样式，并包含文字效果、阴影和背景底板，全部使用预设组。 |
+| `picture-ring` | 用户选择的图片，周围以柱形显示正在播放的声音。 |
+| `todo` | 在「数据」页中填写、在锁屏上勾选的任务，包含后台脚本。 |
+| `weather` | 公开天气服务提供的气温，使用 `<fetch>`，无需脚本。 |
+| `theme` | 主题包文件夹。 |
+
+## skin_preview [#skin-preview]
+
+在图片上绘制组件，模拟锁屏或开机登录界面：
+
+```powershell
+skin_preview wallpaper.jpg out.png --skin my-component\component.alc --time 21:05:30 seconds=true
+```
+
+| 参数 | 说明 |
+|---|---|
+| `--skin <component.alc>` | 要绘制的组件。未指定时绘制内置时钟。 |
+| `--startup` | 按开机登录界面绘制（无人登录）。 |
+| `--data sample` | 使用示例数据填充电池和播放内容。 |
+| `--time 21:05:30`、`--date 2027-01-01`、`--hours 12`、`--locale ja-JP` | 设置时钟的时间、日期、12 小时制和语言。 |
+| `--store store.json` | 使用一个 JSON 对象作为组件的数据（数组为列表，对象为表），相当于在「数据」页中填写的内容。 |
+| `--motion 0.5` | 绘制组件出现后 0.5 秒时的画面。未指定时，动画显示为静止的一帧，与设置程序的预览相同。 |
+| `设置=值` | 设置该放置的设置，如 `seconds=true`、`time.weight=300`。 |
+
+## parser dev 与 parser shot [#dev]
+
+`parser dev` 在桌面上运行组件文件夹中的组件，无需锁屏，也无需安装。包含后台脚本、界面脚本、`<fetch>`、Feed 模块、命名空间或网络地址的组件均应使用此命令开发。
+
+```powershell
+parser dev my-component                                     # 包含 component.alc 的文件夹
+parser dev my-component --startup --wallpaper D:\pictures\sea.jpg --display 2560x1440 rows=4
+parser shot my-component out.png --seconds 5                # 不显示窗口：运行 5 秒后保存画面
+```
+
+- 窗口按锁屏的方式绘制组件，屏幕大小为指定的值（默认为主显示器的大小），背景可选深色、浅色或图片。按钮支持悬停、按下和长按，并可调用后台脚本；滑块可拖动；每次锁屏可接管一次的按键传递给组件。在其他位置点按或按下其他键时，锁屏被唤醒，并记录在日志中。
+- 后台脚本、界面脚本和网络请求的运行方式与锁屏相同：使用相同的沙盒进程（`backend.exe`、`frontend.exe`、`fetcher.exe`）和相同的地址限制。这些进程以当前帐户在当前桌面上运行；AnimeLogon 本身从不在桌面上运行组件。
+- `<fetch>` 在后台进程中运行，与锁屏相同；按开机登录界面运行时不获取数据。引用了设置的 `<fetch>` 为每个取值分别保存结果，画面显示该放置对应的结果；在 **Settings** 中修改设置时，为新值获取数据。
+- 后台脚本生成的图片按 AnimeLogon 的规则检查、保存和删除，保存在会话自身的文件夹中。
+- 保存文件夹中的任何文件时，组件重新加载，脚本重新启动，Store 保持不变。`component.alc` 包含错误时，画面保留上一个正确的版本并显示错误。每个版本均按导入的规则检查。以点开头的内容（`.alc\`、`.git\` 等）变化时，不重新加载。
+- 在面板顶部可切换 **Lock screen**（锁屏）和 **Start-up screen**（开机登录界面），并可模拟后台脚本停止（**Backend down**，调用返回 `unavailable`，`Service.ready` 为 `false`）和无网络（**Network off**，每个请求以 `failed` 失败）。**Restart** 使屏幕重新出现，并清除崩溃计数；**Empty store** 清空 Store 和 Private，相当于刚安装组件时的状态；**Sample data** 写入 Feed 模块的示例值。
+- 选项卡：**Log** 显示脚本的 `print` 输出以及沙盒和屏幕的信息；**Calls & requests** 列出每次调用及其结果和耗时、每个请求的状态和大小或失败原因，以及每个 `<fetch>` 的状态；**Store** 显示并可编辑 Store 和 Private；**Feed** 按「数据」页的规则填写各模块；**Namespace** 调用组件的操作，并显示组件发出的事件；**Settings** 更改放置的设置，后台脚本通过 `onInstances` 接收变化。每一行同时输出到控制台。
+- 在锁屏上执行的系统操作（如 `System.setVolume(0.3)`、`Media.toggle()`、`Wallpaper.toggleMute()`）改为修改示例数据，以便显示变化；其余操作仅记录在日志中。不播放音效。
+- 会话在组件文件夹的 `.alc\dev` 中保存 Store、图片、`<var>` 的值、崩溃计数和填写的令牌（可使用 `--scratch <文件夹>` 指定其他位置），从不写入 AnimeLogon 的数据。令牌使用当前 Windows 帐户加密保存。`.alc` 文件夹可整个删除，请勿提交到版本库。
+- 同一个文件夹同时仅支持一个会话：再次运行 `parser dev` 时，已打开的窗口切换到前台。
+- 会话提供一条控制管道，在另一个终端中可通过该管道填写 Feed、调用操作和监听事件；仅启动会话的帐户可连接。
+- `parser shot` 不显示窗口和面板，运行 `--seconds` 秒（默认 3 秒）后将画面保存为 PNG 并退出，同时输出脚本的日志，适合在脚本或 AI 助手中查看组件。组件包含 `<fetch>` 时，最多再等待 `--wait` 秒（默认 15 秒），直至每个 `<fetch>` 的第一次请求结束且获取的内容已绘制，然后保存画面；列出届时仍未结束的请求。`--wait 0` 表示不等待。该命令使用 `.alc\shot` 文件夹，`--store store.json` 使用一个 JSON 对象作为初始的 Store。
+- 使用 `--json` 时，输出的每一行均为一个 JSON 对象。
+
+`parser dev` 要求 `backend.exe`、`frontend.exe`、`fetcher.exe` 和 `WebView2Loader.dll` 位于同一文件夹，AnimeLogon 的安装目录和构建输出的 `bin\Release` 文件夹均符合此要求。面板需要 WebView2 运行时，其浏览器数据保存在 `%LOCALAPPDATA%\AnimeLogon\dev\WebView2`。
+
+## feed_cli [#feed-cli]
+
+`feed_cli read|write|remove <组件 id> …` 通过 AnimeLogon 服务及其检查读写已安装组件的 Feed，与「数据」页相同。`feed_cli --sandbox <文件夹>` 作用于沙盒中的组件。
+
+## 已安装组件的疑难解答 [#troubleshooting]
+
+组件包含后台脚本或界面脚本时，设置程序「组件库」的组件详细信息中显示「疑难解答」，包括最近一次崩溃的时间、脚本和原因，以及「查看日志」。日志以只读方式显示，可使用「复制」复制其内容。
+
+| 日志 | 文件 |
+|---|---|
+| 后台脚本（锁屏） | `%LOCALAPPDATA%\AnimeLogon\backends\<组件 id>.log`：仅包含当前用户的锁屏；其他用户的日志位于各自的配置文件中 |
+| 后台脚本（开机登录界面） | `%ProgramData%\AnimeLogon\logs\backends\<组件 id>.log` |
+| 界面脚本 | `%ProgramData%\AnimeLogon\logs\frontends\<组件 id>.log` |
+
+每次崩溃或超时占一行，例如 `backend failure (2 in a row): a call was not answered within 10 seconds` 或 `frontend failure: …`；详细信息中显示最近一次。脚本连续失败 3 次后，详细信息说明该脚本在组件更新之前不再启动。脚本自身使用 `print` 输出的内容不计为崩溃。

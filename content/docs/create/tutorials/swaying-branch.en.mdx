@@ -1,0 +1,95 @@
+---
+title: Make a branch sway in the wind
+description: Use bones to bend and sway parts of a layer, and add falling petals.
+---
+
+This tutorial adds bones to a blossoming branch so that it sways in the wind. Hair, ribbons, hems and tails are made in the same way. It takes about 10 minutes.
+
+<LoopVideo src="/static/img/docs/tutorials/swaying-branch.en" label="The finished theme: two twigs sway gently while petals drift down to the left" pause="Pause" play="Play" />
+
+## Prepare a layered file [#file]
+
+Download the practice file <a href="/static/files/tutorials/en/cherry-branch.psd" download>cherry-branch.psd</a> (2560×1440, from a photograph published under CC0). It contains two layers:
+
+| Layer | Content |
+|---|---|
+| Branch | The branch; the rest is transparent. |
+| Sky | The complete sky, including what the branch covers. |
+
+When a layer sways, the picture behind it is revealed, so the background has to be complete. In a PSD file, draw each part that is to move on its own in a separate layer, and complete what lies behind it. For a single picture, separate the layer with [Cut out](../editor/cut-out.mdx); **Fill the background** then fills the background automatically.
+
+## 1. Create the project [#create]
+
+On the Editor's home page, under **New project**, select **Picture or PSD…**, then select `cherry-branch.psd`. **Sky** covers the canvas and becomes the background of the project. **Branch** becomes a layer of its own.
+
+## 2. Hold the main branch still [#still]
+
+The main branch on the right is thick and should stay still. First give it rigid bones:
+
+1. Select **Branch**, then select **Bones** on the toolbar.
+2. Select **Add**, and select **Chain** and **Rigid**.
+3. Drag from the lower-right corner of the picture along the main branch to the upper left, and release where the two twigs part.
+
+Rigid bones do not sway by default and hold the picture around them still.
+
+## 3. Add bones to the twigs [#bones]
+
+1. Select **Soft**.
+2. Starting where the twigs part, drag along the upper twig to the blossoms at its end.
+3. Starting where the twigs part, drag along the long twig on the left to its tip.
+
+![The three bone chains of the branch; the selected one, Bone 3, is blue](/static/img/docs/tutorials/swaying-branch-bones.en.webp)
+
+The direction of the drag determines how the chain sways: the starting point is the root, which stays in place, and the end point is the tip, which moves the most. The chain starts to sway as soon as the mouse button is released.
+
+If a chain was drawn in the wrong direction, press <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo it and draw it again.
+
+## 4. Adjust the wind [#wind]
+
+1. With **Bone 3** selected, set **Wind** to **Breeze** under **Sway** in the properties panel.
+2. Click **Apply sway to sibling bones** to give the other twig the same settings. The two twigs are offset in time automatically.
+
+For further adjustment, the most common settings are:
+
+| Setting | Effect |
+|---|---|
+| Angle | How far the chain sways. 3° to 8° is recommended for twigs, and 8° to 15° for long hair and ribbons. |
+| Period | The time one sway takes. Longer and heavier objects need a longer period. |
+| Tip lag | How far the tip lags behind the root. The higher the value, the softer the object looks. |
+
+## 5. Add petals [#petals]
+
+1. Press <kbd>Esc</kbd> to leave **Bones**, then click **+** at the top of the **Layers** list and select **Petals**.
+2. Expand **Particles** in the properties panel and set **Wind** to `-60`. The petals drift down to the left.
+
+## 6. Build the theme [#build]
+
+Press <kbd>F5</kbd> to preview, then click **Build theme**. The steps are the same as in [Make a moving landscape wallpaper](./moving-landscape.mdx#build).
+
+## Use it for illustrated characters [#characters]
+
+The steps are the same for the hair and clothes of a character:
+
+1. Draw the hair, hems and similar parts in separate layers, or keep the whole character in one layer.
+2. Draw a rigid chain along the body to hold the body still.
+3. Draw a soft chain for each strand of hair, from its root to its tip. One chain for each strand looks better than one chain for all of the hair.
+
+The following features take the animation of a character further:
+
+- [Breathing and head sway](../editor/bones.mdx#torso): make the body rise and fall slightly.
+- [Physics](../editor/physics.mdx): make the hair swing with the movement of the body.
+- [Shapes and eyes](../editor/shapes.mdx): create blinking and eyes that look around.
+
+## Troubleshooting [#troubleshooting]
+
+### The main branch moves with the twigs [#trunk-moves]
+
+The area of a twig's chain includes the main branch. Select the chain, switch to **Weights**, and clear the color on the main branch with the **Subtract** brush.
+
+### The blossoms are distorted as they sway [#stretched]
+
+The chain sways too far. Lower **Angle**, or reduce **Segments** on the **Bones** card.
+
+### The message "The bones do not lie on the layer's picture." appears [#outside]
+
+The line that was drawn does not pass through visible content of the layer. Draw it again along the branch.

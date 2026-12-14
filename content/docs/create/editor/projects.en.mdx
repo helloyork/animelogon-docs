@@ -1,0 +1,105 @@
+---
+title: Projects
+description: Create, open, back up and move projects.
+---
+
+A project is the folder that holds the edits. It contains the original picture or video, the layers, the effects, the animation and the components. A theme is built from a project and, once built, is added to the theme library. See [Build a theme](./building.mdx#build).
+
+The lock screen shows the theme and does not read the project. After a project is changed, build the theme again to update what the lock screen shows.
+
+![The start page of the Editor](/static/img/docs/editor/start.en.webp)
+
+## Create a project [#new]
+
+On the start page, select the starting content under **New project**:
+
+| Option | Result |
+|---|---|
+| Picture or PSD… | Uses the picture as the background and adds a clock. The layers of a PSD file are imported as the layers of the project. |
+| Video… | Uses the video as the background and adds a clock. |
+| Blank | Contains only a clock and no background. |
+
+Layers, effects and bones apply only to projects with a picture as the background. A project with a video as the background supports adding components only.
+
+The following file formats are supported:
+
+| Type | Formats |
+|---|---|
+| Picture | PNG, JPEG, WebP, BMP, GIF, TIFF, HEIC, AVIF |
+| Layered picture | PSD, PSB |
+| Video | MP4, MKV, MOV, WebM, AVI, M4V, WMV |
+
+### Location [#location]
+
+- **Documents\AnimeLogon\Projects**: Creates a folder named after the project in that folder.
+- **Choose a folder each time**: Select an empty folder when a project is created.
+
+## Use an example [#examples]
+
+**Examples** on the start page contains three projects: **Lake**, **Aurora** and **Snowy Forest**. When an example is selected, the Editor creates a copy of it in **Location** and opens it. The layers, masks, effects and animation of the example can all be edited.
+
+A new project is created each time an example is selected. Existing projects are not affected.
+
+## Use a PSD file [#psd]
+
+The layers and groups of a PSD file are converted to the layers and groups of the project, with their names, order, visibility, opacity and blend modes kept. If the lowest layer is opaque and fills the canvas, it becomes the background; otherwise the background is white.
+
+The file must be in RGB or grayscale mode, with 8 or 16 bits per channel. A file in another color mode must first be converted in Photoshop.
+
+The following cannot be kept as they are:
+
+| Content | Handling |
+|---|---|
+| Adjustment layers and fill layers | Not imported. |
+| Layer styles such as drop shadows and strokes | Not imported. |
+| Vector masks and Blend If | Not applied. |
+| Clipped layers | Merged into the layer below. |
+| Blend modes the Editor does not support | Fixed as the color the blend made over what is below. Dissolve is drawn as Normal. |
+| Groups nested more than 4 deep | Merged into one layer. |
+| Canvases that are too large | Scaled down proportionally. |
+
+When such content exists, the Editor shows **Some layers are not as they were** after creating the project, and lists the layers concerned. To keep the effect of adjustment layers or layer styles, merge them into the layers in Photoshop before importing.
+
+## Use an existing theme [#from-theme]
+
+A theme that you created or imported can be converted to a project: in the theme library, open the menu of the theme, then select **Edit › New project from this theme**. The new project is a copy of the theme, and the original theme is unchanged. Built-in themes, plug-in themes and themes subscribed to from the Workshop cannot be converted.
+
+If the theme contains effects or animation, its picture becomes a single background in the new project. The layers and effects in it cannot be edited, and layers, effects and bones cannot be added. To change such a theme, open the project that built it.
+
+## Open a project [#open]
+
+**Recent** lists the projects that were opened before. Click one to open it. **Open folder…** opens a project that is not in the list.
+
+Click **More** (⋯) on a project card, or right-click the card, for the following actions:
+
+| Action | Description |
+|---|---|
+| Rename… | Changes the name of the project. The name of the project folder is unchanged. |
+| Open in File Explorer | Shows the project folder. |
+| Copy path | Copies the path of the project folder. |
+| Remove from list | Removes the project from **Recent** only. The project folder is not deleted, and the project is listed again when it is next opened. |
+
+A project cannot be open in two windows at once.
+
+To close a project and return to the start page, select **Close project** in the **More** menu, or select the back button at the upper left. Changes are saved automatically, but the undo history is cleared when the project is closed.
+
+## Back up and move a project [#backup]
+
+The pictures, components, fonts and sounds that a project needs are all kept in the project folder.
+
+- **Back up**: Close the project, then copy the project folder.
+- **Move**: Move the project folder to another location or another computer, then open it with **Open folder…**.
+
+When a copy is opened on the same computer, it is an independent project, and the theme built from it is independent of the theme built from the original project.
+
+Custom presets are not kept in the project folder. For how to move presets to another computer, see [Presets](./presets.mdx).
+
+## Troubleshooting [#troubleshooting]
+
+### “This folder doesn't hold a project this version of AnimeLogon can open.” is shown [#not-a-project]
+
+The selected folder is not a project folder, or the project was saved by a newer version of AnimeLogon. Select the folder that directly contains `project.ini`; if the project still cannot be opened, update AnimeLogon.
+
+### “The project couldn't be saved.” is shown [#not-saved]
+
+The disk does not have enough free space, or another program, such as sync software, is using the project folder. Free disk space, pause syncing, or move the project to a folder that is not synced.

@@ -1,0 +1,26 @@
+{
+  "title": "使用指南",
+  "icon": "BookOpen",
+  "root": true,
+  "pages": [
+    "---开始使用---",
+    "index",
+    "install",
+    "first-theme",
+    "---主题---",
+    "...themes",
+    "---组件---",
+    "...components",
+    "---锁屏---",
+    "...lock-screen",
+    "---设置与插件---",
+    "settings",
+    "plugins",
+    "---参考---",
+    "reference/troubleshooting",
+    "uninstall",
+    "reference/system-changes",
+    "reference/command-line",
+    "reference/files"
+  ]
+}

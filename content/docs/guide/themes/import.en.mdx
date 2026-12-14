@@ -1,0 +1,82 @@
+---
+title: Import
+description: Create a theme from a video, a picture, an animated picture, a web page or a Wallpaper Engine wallpaper, or import a theme package.
+---
+
+On **Themes**, select **Import…**, then choose what to import:
+
+- **Theme**: create a theme from a video, a picture, an animated picture or a web page, or import a theme package.
+- **Wallpaper Engine**: create themes from your Wallpaper Engine video and web wallpapers. See [Import from Wallpaper Engine](#wallpaper-engine).
+- **Component**: add a component to the component library. See [Component library](../components/index.mdx#import).
+
+After you select **Theme**, choose a source:
+
+![The Import a theme dialog](/static/img/docs/themes/import.en.webp)
+
+| Source | Result |
+|---|---|
+| **Video or picture** | Creates a theme with the video or picture as its wallpaper. |
+| **Animated picture (scene)** | Creates a theme with the scene file (`.alscene`) as its wallpaper. |
+| **Theme package** | Imports a theme exported from AnimeLogon (`.altheme`), with its wallpaper and components. |
+| **Web wallpaper (folder)** | Creates a theme from the folder of a web page, which becomes its wallpaper. See [Web wallpapers](./web-wallpapers.mdx). |
+
+After you choose a file, Windows shows a User Account Control prompt, because themes are stored in a folder that only administrators can change. A settings window usually asks for administrator rights only once, from when it opens until it closes; installing a plug-in always asks again. If your account is not an administrator and you type an administrator’s password, every change asks.
+
+When the import finishes, the new theme becomes the current theme and shows the next time you lock your PC. The new theme has a clock. The color and shadow of the clock are chosen automatically from how light or dark the wallpaper is where the clock sits.
+
+Only one import can run at a time. You can cancel an import while it runs. If you close the window before an import finishes, you are asked first whether to cancel the import. After you cancel, nothing that was processed is kept.
+
+## Supported files [#formats]
+
+| Type | Extensions |
+|---|---|
+| Video | `.mp4`, `.mkv`, `.mov`, `.webm`, `.avi`, `.m4v`, `.wmv` |
+| Picture | `.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`, `.tiff`, `.heic`, `.heif`, `.avif` |
+| Scene file | `.alscene` |
+| Theme package | `.altheme` |
+
+You can import any video or picture that Windows can decode. Some formats need a Windows extension. For example, HEIC pictures need the HEIF Image Extensions.
+
+## How videos are processed [#video]
+
+The lock screen plays only H.264 video. When you import, AnimeLogon checks each video:
+
+- **An H.264 video that the lock screen can play directly** is copied as it is, without re-encoding. There is no quality loss, and the import is fast.
+- **Any other video** is re-encoded as H.264. The conversion runs in a low-priority process, so it does not disturb the other programs you are using. The window shows the progress, and you can cancel. A video whose width or height is over 3840 pixels is scaled down in proportion.
+- The audio track of the video is kept, and you can use it as the background music of the theme. See [Background music and greeting](./sound.mdx).
+- Full-range (0–255) video is shown with the colors of the original.
+
+These videos cannot be imported:
+
+- Videos with a rotation flag (common with phone videos shot upright). Rotate the picture upright with another tool first.
+- Videos whose picture size or audio format changes partway through.
+- Videos whose audio is longer than the 4 GB limit of a WAV file.
+
+On Windows N and KN editions, install the Media Feature Pack first. Otherwise videos cannot be converted.
+
+## Import from Wallpaper Engine [#wallpaper-engine]
+
+When Wallpaper Engine is installed, select **Import…** › **Wallpaper Engine**. **Import from Wallpaper Engine** lists its video and web wallpapers, including ones downloaded from the Steam Workshop and ones you made in Wallpaper Engine:
+
+- You can search by name, choose one or more wallpapers, and see their size, picture and source. Select **Preview** to watch one first.
+- Each wallpaper you choose becomes a new theme with a clock. When you choose web wallpapers, you can turn on **Interactive** for them at the same time; see [Web wallpapers](./web-wallpapers.mdx#interactive).
+- Wallpaper Engine's wallpapers of the scene and application types cannot be imported. The number of them is shown below the list.
+- For a wallpaper from the Steam Workshop, the theme keeps its author, its original title and its Workshop ID. The library's current theme shows **Author** and **Source**; select **Steam Workshop …** to open its page in your browser. AnimeLogon asks Steam for the author's name during the import, sending only the wallpaper's Workshop ID; if Steam does not answer, the author is left empty. You can change these details with **Edit** › **Credits…** in the theme's menu; see [Themes](./index.mdx).
+
+AnimeLogon looks for these wallpapers in the Steam library folders. A wallpaper that you deleted in Wallpaper Engine cannot be imported.
+
+## Import a theme package [#package]
+
+Select **Theme package**, or double-click an `.altheme` file, to import a theme that someone shared. When a component in the package needs extra permissions (for example network access or reading notifications), **Review component permissions** is shown before it is installed. See [Component permissions](../components/permissions.mdx).
+
+Messages you may see when you import a theme package:
+
+| Message | Cause |
+|---|---|
+| This theme needs a newer version of AnimeLogon. | The theme uses something this version does not support. Update AnimeLogon. |
+| This theme package is compressed and can't be imported. | An `.altheme` must be an uncompressed zip file. In 7-Zip, repack it with the zip format and the compression level “Store”. |
+| The package's component … is invalid | A component file in the package does not follow the format. Contact the author of the theme. |
+
+## Change the wallpaper of an existing theme [#change-wallpaper]
+
+To replace only the wallpaper of a theme without creating a new theme, on the theme page select **Change…** on the **Background** row of the **Outline**, then choose a wallpaper that is already in your library, import a picture or a video from a file, or choose from Wallpaper Engine. See [Edit a theme](./editing.mdx#wallpaper).

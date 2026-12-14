@@ -1,0 +1,13 @@
+{
+  "title": "创作指南",
+  "icon": "Palette",
+  "root": true,
+  "pages": [
+    "index",
+    "tutorials",
+    "editor",
+    "themes",
+    "components",
+    "plugins"
+  ]
+}

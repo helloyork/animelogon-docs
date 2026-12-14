@@ -1,0 +1,97 @@
+---
+title: Quick start
+description: Write a component that shows the time and date, import it in a sandbox and place it in a theme.
+---
+
+This page writes a clock for the bottom-left corner of the screen from scratch: it shows the time and the date, and the person can choose its color and whether it shows seconds.
+
+## Write component.alc [#write]
+
+Make a folder `corner-clock`, and in it a UTF-8 text file `component.alc`:
+
+```svelte title="corner-clock/component.alc"
+<meta format="2" name="Corner clock" author="Your name" category="time"/>
+
+<settings>
+  <toggle id="seconds" label="Show seconds" default="false"/>
+  <color id="ink" label="Color" default="#FFFFFF"/>
+</settings>
+
+<div anchor="bottom-left" size="9" style:color={Settings.ink}>
+  <p class="row">
+    <span class="time">{Time.text}</span>
+    {#if Settings.seconds}
+      <span class="seconds">{string.format("%02d", Time.second)}</span>
+    {/if}
+  </p>
+  <p class="date">{Time.date}</p>
+</div>
+
+<style>
+  .row { display: flex; align-items: baseline; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .seconds { margin-left: 0.15rem; font-size: 0.4em; opacity: 0.7; }
+  .date { margin-top: 0.15rem; font-size: 0.32em; }
+</style>
+```
+
+![Corner clock](/static/img/docs/components/corner-clock.en.png)
+
+Part by part:
+
+- `<meta>` must come first. `format="2"` is the format version, `name` is what the component library calls the component, and `category="time"` lists it under Time and date.
+- `<settings>` declares two settings: a switch and a color. They appear on the component's page in the theme editor, and the markup reads them as `Settings.seconds` and `Settings.ink`.
+- The `<div>` at the top is a panel. `anchor="bottom-left"` puts it in the bottom-left corner of the screen, and `size="9"` makes its font size 9% of the screen's height. `style:color={Settings.ink}` makes the colour setting the words' colour, which everything in the panel inherits.
+- `<p>` is a paragraph and `<span>` words in it styled on their own. Expressions are in `{…}`: `Time.text` is the time as AnimeLogon's clock settings format it, and `Time.date` the date.
+- `{#if Settings.seconds}` … `{/if}` shows the seconds only while the switch is on.
+- `<style>` is the sheet, written as a web page's CSS. `rem` is the panel's font size and `em` the element's own, so the component scales with the screen and with the size the person gives it.
+
+## Try it in a sandbox [#sandbox]
+
+A sandbox is an AnimeLogon window that works on separate data: importing there needs no administrator approval and changes neither the themes in use nor the lock screen.
+
+1. Open PowerShell and run:
+
+   ```powershell
+   & "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test
+   ```
+
+   Where AnimeLogon 1.2.1 or earlier is installed on another drive, use the path it is installed in.
+2. In Components, select Import… and choose `component.alc` in the `corner-clock` folder.
+3. In Themes, select Customize on a theme, then Add component under Components, and add Corner clock.
+4. The preview shows the component. Select it to change Show seconds and Color on the right, or drag the panel to move and resize it.
+
+AnimeLogon checks the whole file when it is imported. When the file has an error, the import says what is wrong and on which line.
+
+## Check and preview [#check]
+
+With [alc](./tools.mdx#alc), you can check and preview the component without the app:
+
+```powershell
+cd corner-clock
+alc check
+alc shot -o out.png
+```
+
+`alc check` checks the file as an import does; `alc shot` runs the component as the lock screen does for a few seconds and saves what it shows as `out.png`; `alc dev` opens a window that keeps showing it, loading it again on every save. With a build of AnimeLogon from source, `skin_preview` also draws the component over a picture:
+
+```powershell
+skin_preview wallpaper.jpg out.png --skin corner-clock\component.alc --time 21:05:30 seconds=true
+```
+
+See [Developing and debugging](./tools.mdx).
+
+## Pack it to share [#pack]
+
+```powershell
+alc pack
+```
+
+The `.alc\build\corner-clock.alcomp` file is ready to share. Others install it by double-clicking it, or with Import… in Components. When a component is installed for real, Windows asks for administrator approval once: components are kept where only administrators can write, because the lock screen shows them before anyone signs in.
+
+## Next [#next]
+
+- Let the person fill in tasks on the Component data page: [Data](./data.mdx)
+- Add buttons to press: [Buttons, sliders and keys](./interaction.mdx)
+- Fetch the weather from the network: [Network and fetching](./network.mdx)
+- More complete components: [Examples](./examples.mdx)

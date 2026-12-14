@@ -1,0 +1,113 @@
+---
+title: Cut out and mask
+description: Separate part of the picture into a layer, and limit where effects and layers apply.
+---
+
+**Cut out** separates part of the background or of a layer into a new layer. The new layer can be moved, given effects and bones on its own, and can cover components.
+
+**Mask** limits where an effect applies or where a layer is shown, and creates no new layer. Both tools use the same selection and brush.
+
+## Separate a layer [#cut]
+
+1. Select the background or a picture layer, then select **Cut out** on the toolbar. Playback pauses and components are hidden for the time being.
+2. Use **Click** to click the content to be separated. Connected areas of similar color are added to the selection, and the picture outside the selection is dimmed.
+3. Use **Brush** and **Eraser** to refine the edge of the selection.
+4. Select **Cut out as layer**.
+
+![Selecting the cabin with Click](/static/img/docs/editor/cut-out-select.en.webp)
+
+The new layer is named **Foreground** and lies above the original layer. The effects and animation of the original layer stay on the original layer.
+
+Press <kbd>Esc</kbd> to leave **Cut out**.
+
+### Click [#pick]
+
+| Action | How |
+|---|---|
+| Add to the selection | Click, or drag to draw a rectangle around the subject. |
+| Subtract from the selection | Hold <kbd>Alt</kbd> and click, or right-click. |
+| Clear the selection | Select **Clear** on the toolbar. |
+
+The selection is determined by color. When the subject and the background are similar in color, the selection may extend beyond the subject. Subtract the excess area, or refine it with **Eraser**.
+
+### Fill the background [#fill]
+
+**Fill the background** is enabled by default. It fills the area separated from the original layer with the surrounding colors, so that the original content is not revealed when the new layer is moved. The filled content is blurred, which suits small movements.
+
+When it is disabled, the original layer is unchanged, and the original content behind the new layer is visible when the new layer moves. When a layer needs to move a long way, create the project from a [PSD file](./projects.mdx#psd) with a complete background.
+
+## Brush [#brush]
+
+**Brush** and **Eraser** are used by **Cut out** and **Mask**. The properties panel has the following settings:
+
+| Setting | Description |
+|---|---|
+| Size | The diameter of the brush, in pixels. |
+| Softness | As the value increases, the transition at the edge of a stroke widens. |
+| Strength | As the value decreases, each stroke has less effect. |
+| Snap to edges | When enabled, a stroke applies only to areas of a color similar to where it started, and does not cross edges in the picture. Disable it when painting large areas or gradients. |
+
+The following actions are available while painting:
+
+| Action | How |
+|---|---|
+| Change the size | Press <kbd>[</kbd> and <kbd>]</kbd>, or hold <kbd>Alt</kbd> and drag left or right. |
+| Change the softness | Hold <kbd>Alt</kbd> and drag up or down. |
+| Paint a straight line | Hold <kbd>Shift</kbd> and click, to paint from the end of the previous stroke to the point clicked. |
+| Switch temporarily between brush and eraser | Paint with the right mouse button. |
+| Move the picture | Hold the space bar or the middle mouse button and drag. |
+
+The brush supports pressure-sensitive pens.
+
+## Adjust the selection [#selection]
+
+**Selection** in the properties panel applies to the whole selection:
+
+| Setting | Description |
+|---|---|
+| Display | **Dim rest** or **Tint**. Affects only how the stage is shown, not the result. |
+| Invert | Selects the area outside the current selection. |
+| Fill holes | Adds the holes inside the selection to the selection. |
+| Remove specks | Removes small areas separate from the subject. |
+| Expand, Contract | Moves the edge of the selection outward or inward by the distance set by **Amount**. |
+| Feather | Makes the edge of the selection transition gradually, over the range set by **Amount**. |
+
+When the edge of the new layer keeps some of the background color, undo **Cut out as layer**, contract the selection by 1 to 2 pixels, and separate it again.
+
+## Mask [#area]
+
+An effect applies to the whole layer by default. After a mask is set for an effect, the effect applies only to the area inside the mask, for example to make only the surface of a lake ripple. After a mask is set for a layer, only the part inside the mask is shown, and the content of the layer is unchanged.
+
+![The mask of the Ripples effect, with the area the effect applies to marked in red](/static/img/docs/editor/cut-out-mask.en.webp)
+
+Select the range under **Mask** on the effect card or in the layer properties:
+
+| Option | Where it applies |
+|---|---|
+| Whole layer | Not limited. |
+| Upper half, Lower half, Left, Right, Middle | The corresponding part of the layer. **Edge** adjusts the position of the dividing line. |
+| Custom | The range painted with the brush. |
+
+To paint a mask:
+
+1. Select a layer or an effect, then select **Mask** on the toolbar, or **Paint** in the properties panel.
+2. Use **Click**, **Brush** and **Eraser** to change the range. The area inside the mask is marked in red.
+3. Press <kbd>Esc</kbd> to finish.
+
+The masks of **Hair in the wind** and **Water** start out empty, so after adding the effect, first paint the area where the hair or the water is. The background does not support layer masks, but effects of the background support masks.
+
+When **Born at** of a particle layer is set to **Painted area**, it is painted with the same tools. See [Particles](./particles.mdx).
+
+## Troubleshooting [#troubleshooting]
+
+### Cut out is unavailable [#unavailable]
+
+**Cut out** applies only to projects with a picture as the background. Projects with a video as the background, with no background, or converted from a theme that contains effects do not support it.
+
+### Fine content cannot be selected [#fine-detail]
+
+Fine content such as strands of hair and twigs may not be fully selected with **Click**. Disable **Snap to edges**, reduce the **Size** of the brush, zoom in on the stage, and paint by hand.
+
+### “Choose an area first.” is shown [#empty]
+
+The selection is empty. Create a selection with **Click** or **Brush**, then select **Cut out as layer**.

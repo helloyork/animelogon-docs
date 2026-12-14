@@ -1,0 +1,206 @@
+---
+title: Buttons, sliders and keys
+description: Make a component answer presses, the pointer, drags and keys on the lock screen, call built-in methods and play sounds.
+---
+
+## button [#button]
+
+A `<button>` makes its box something to press on the lock screen. It holds words and inline elements, has no system button look, is `display: inline-block` by default, and looks as CSS says.
+
+```svelte
+<button on:click={Component.nextPage()}>{Component.page == 1 and Time.text or Time.dayname}</button>
+
+<style>
+  button { opacity: 0.8; transition: opacity 0.15s, scale 0.1s; }
+  button:hover { opacity: 1; }
+  button:active { scale: 0.92; }
+</style>
+```
+
+| Event | When |
+|---|---|
+| `on:click` | Pressed with the left mouse button, a pen or a finger, and let go over the button. |
+| `on:longpress` | Held down for 0.6 seconds. Letting go then does not also click it. |
+| `on:wheel-up`, `on:wheel-down` | The mouse wheel turns over the button. |
+
+A button has at least one event. Each is a call of:
+
+- a [built-in method](#methods), such as `{Media.toggle()}`;
+- a function of the interface script, such as `{turn(1)}`; see [The interface script](./frontend.mdx);
+- a function of the background script, such as `{Service.finish(i)}`; see [The background script](./backend.mdx#calls).
+
+The arguments are the values as the component shows them when it is pressed, and may be expressions. A button holds no buttons or sliders.
+
+**States.** In the sheet, `:hover` applies while the mouse is over the button, `:active` while it is held down, and `:state(pending)` while its call of the background script waits for an answer. The elements in a button can follow its state through descendant selectors, such as `button:active .icon { color: #FF6060; }`. With `transition`, a state's changes ease there and back.
+
+**Sound.** `sound="assets/click.m4a"` plays each time the button does what it does; see [Sounds](#sound).
+
+**Waking.** A press anywhere else wakes the lock screen, as it always has; the right and middle buttons currently do too. A pen or finger that swipes up from near the bottom edge wakes it even when it starts on a button. With the screen dark, the first press only lights it. A component that fills the screen with buttons should have one that wakes it (`{Screen.wake()}`). When the person turns off Settings › Components › Interactive lock screen content, every press wakes the lock screen.
+
+## Pointer events [#pointer]
+
+Not only buttons: as on a web page, any element drawn as a box of its own answers the pointer, that is `div`, `p`, `span`, `b`, `strong`, `i`, `em`, `s`, `small`, `img`, `button`, `svg`, `spectrum` and `chart`, the panel itself included.
+
+| Event | When |
+|---|---|
+| `on:pointerdown` | Pressed on the element with the left mouse button, a pen or a finger. |
+| `on:pointerup` | Let go. It always goes to the element that was pressed, even when the pointer has moved off it. |
+| `on:pointerenter` | The pointer comes into the element's box. |
+| `on:pointerleave` | The pointer leaves the element's box. |
+
+```svelte
+<meta format="2" name="Date on hover" pages="2"/>
+
+<div anchor="bottom-right" size="6" class="card"
+     on:pointerenter={Component.setPage(2)} on:pointerleave={Component.setPage(1)}>
+  {Component.page == 1 and Time.text or Time.date}
+</div>
+
+<style>
+  .card { padding: 0.3em 0.6em; border-radius: 0.4em; transition: background-color 0.2s; }
+  .card:hover { background-color: rgba(255, 255, 255, 0.15); }
+</style>
+```
+
+- An event's value is what a button's is: a built-in method, a function of the interface script or `Service.name(…)`. A script's function is given one more argument after the ones written: where the pointer is on the element, `{ x = …, y = … }`, measured on the element's own box, 0, 0 at its top left and 1, 1 at its bottom right, below 0 or above 1 outside it.
+- An element with `on:pointerdown` or `on:pointerup` is pressed: a press on it does not wake the lock screen. One with only `on:pointerenter` and `on:pointerleave` takes no presses, and a press on it wakes the lock screen as anywhere else.
+- Entering and leaving are as on the web: every element with pointer events under the pointer counts as under it, so a card does not leave when the pointer moves onto a button in it. When both happen at once, the leave comes first.
+- In the sheet, `:hover` and `:active` apply to elements with pointer events as well.
+- What a button holds is pressed as the button and takes no pointer events of its own; neither do sliders or the shapes inside an SVG drawing.
+- A pen held over the screen without touching it counts as over an element but never wakes the lock screen; a finger counts only while it touches.
+- There is no pointer move event and no double click. Only the main pointer counts (the left mouse button, a pen, a finger); the right and middle buttons wake the lock screen as before.
+- When the person turns off Interactive lock screen content, pointer events do not fire and `Pointer` is always `nil`.
+
+**Where the pointer is.** The markup in a panel reads `Pointer.x` and `Pointer.y`: where the pointer is on the panel's box, measured as above; on a panel the person has rotated, on its box as if it were not turned, and on a tilted one, at the point of the box seen under the pointer. `Pointer` has a value only while the pointer is over the panel, or while a press or drag that started on it goes on; otherwise it is `nil`. Markup that reads `Pointer` is worked out again as the pointer moves.
+
+```svelte
+<meta format="2" name="Glow"/>
+
+<div anchor="center" size="8" class="pad">
+  {#if Pointer}
+    <span class="glow" style:left={Pointer.x * 100 .. "%"} style:top={Pointer.y * 100 .. "%"}></span>
+  {/if}
+  {Time.text}
+</div>
+
+<style>
+  .pad { position: relative; padding: 0.5em 1em; }
+  .glow {
+    position: absolute; width: 3em; height: 3em; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(rgba(255, 255, 255, 0.35), transparent 70%);
+  }
+</style>
+```
+
+A very large panel, one filling the screen for instance, reads `Pointer` nearly all the time, but that is not a good way to make a component: it should answer the pointer only when the person points at it.
+
+## Built-in methods [#methods]
+
+| Method | What it does | Declaration it needs |
+|---|---|---|
+| `Screen.wake()` | Wakes the lock screen, as a key would. | — |
+| `Component.nextPage()`, `Component.previousPage()` | Turns this placement's page on or back, going round. | — |
+| `Component.setPage(n)` | Turns to page `n`. | — |
+| `System.setVolume(v)` | Sets the system volume to `v` (0 to 1), unmuting it. | `<system allow="volume">` |
+| `System.stepVolume(d)` | Turns the system volume up or down by `d` (-1 to 1), unmuting it. | `<system allow="volume">` |
+| `System.toggleMute()` | Mutes the sound, or unmutes it. | `<system allow="volume">` |
+| `System.setBrightness(v)`, `System.stepBrightness(d)` | Sets the built-in screen's brightness, or turns it up or down. | `<system allow="brightness">` |
+| `Media.play()`, `Media.pause()`, `Media.toggle()` | Plays, pauses, or switches between them. | `play`, `pause`, `toggle` in `<media allow>` |
+| `Media.next()`, `Media.previous()` | The next or previous track. | `next`, `previous` |
+| `Media.seek(s)` | Moves on `s` seconds, or back when negative (-3600 to 3600). | `seek` |
+| `Media.setProgress(v)`, `Media.stepProgress(d)` | Moves to `v` of the track (0 to 1), or on or back by `d`. | `progress` |
+| `Wallpaper.setVolume(v)`, `Wallpaper.stepVolume(d)`, `Wallpaper.toggleMute()` | Sets the theme's background music's volume, turns it up or down, or mutes it. | — |
+
+- A method that needs a declaration does not exist without it in `<permissions>`: in the markup it is refused at import, and called from a script it is an error on that line. See [Permissions and the install confirmation](./permissions.mdx).
+- The system volume is that of the output device the signed-in person uses (when nobody is signed in, the one used last). The brightness is the built-in screen's: on a computer without one, such as a desktop with monitors, the brightness methods do nothing and `System.brightness` is `nil`.
+- The media methods act on what `Media` shows: what plays through Windows' media controls in the session of the person who locked the computer. They work only on that person's lock screen, never on the sign-in screen at startup. The component shows what was asked at once, playing or paused or the new place in the track, until what plays answers a moment later.
+- The background music's volume is a share of what the theme and the settings give it, never louder. It lasts as long as the lock screen is up: nothing is saved, and the next lock screen plays as the app says.
+- A component cannot show another theme or hold the wallpaper still: which theme the lock screen shows is the AnimeLogon app's to say, through the person's choice and the theme rotation.
+- From the interface script, each placement calls built-in methods at most 10 times a second.
+
+## Pages [#pages]
+
+`<meta pages="3">` says how many pages the component has (1 to 20). Pages belong to each placement and start at 1 each time the lock screen comes up. The markup reads `Component.page` (the page, from 1) and `Component.pages` (how many) to show each:
+
+```svelte
+<meta format="2" name="Two pages" pages="2"/>
+
+<div anchor="top-right" size="4">
+  <button on:click={Component.nextPage()}>{Component.page == 1 and Time.text or Time.date}</button>
+</div>
+```
+
+For a state that should last from one lock screen to the next, use `<var>`; see [Data](./data.mdx#var).
+
+## Sliders [#slider]
+
+An `<input type="range">` is a slider to drag. Pressed anywhere along it, or dragged, it sets the value its `bind:value` names to where the pointer is; the mouse wheel over it moves the value by `step`.
+
+```svelte
+<p class="volume">
+  <button class="icon" on:click={System.toggleMute()}>{System.mute and "\u{E74F}" or "\u{E767}"}</button>
+  <input type="range" bind:value={System.volume} class:muted={System.mute}>
+</p>
+
+<style>
+  .volume { display: flex; align-items: center; gap: 0.35em; }
+  .icon { font-family: "Segoe Fluent Icons"; font-size: 0.6em; }
+  input { width: 5em; height: 0.1em; background: rgba(255, 255, 255, 0.3); accent-color: #FFFFFF; }
+  input.muted { opacity: 0.4; }
+</style>
+```
+
+| `bind:value` | What it sets | Declaration it needs |
+|---|---|---|
+| `{System.volume}` | The system volume, unmuting it. | `<system allow="volume">` |
+| `{System.brightness}` | The built-in screen's brightness. | `<system allow="brightness">` |
+| `{Media.progress}` | Where the track is: dragged, it moves there once the drag rests. Empty for a track of no known length. | `<media allow="progress">` |
+| `{Wallpaper.volume}` | The theme's background music for as long as the lock screen is up, unmuting it. Empty when there is none. | — |
+| `{name}` | A variable of the interface script, from 0 to 1. | — |
+
+`step` is how far the wheel moves it, as a share of its length, 0.02 by default. A slider's look is CSS:
+
+- `width` and `height` are the track's length and thickness, and `background` its colour; without a background, the track is drawn in `color` at 25% opacity.
+- `accent-color` colours the part dragged and the knob, `color` by default. The knob is 2.5 times as wide as the track is thick.
+- With `appearance: none` a slider draws nothing and keeps only where it is dragged, for other elements to show it, such as one as wide as `System.volume` says.
+- The slider is empty while its value is not known. Turned with `rotate`, it is dragged along where it is drawn: `rotate: -90deg` stands it up, empty at the bottom.
+- However thin it is drawn, it can be pressed within a box at least 0.6 em tall.
+- The volume and media keys never wake the lock screen: Windows does what they say, and a component reading `System.volume` shows the change.
+
+## Keys [#keys]
+
+Very few components should take a key, such as one that shows more when space is pressed. Nearly every component should use a button instead, which has none of the limits below.
+
+Keys are declared in `<permissions>`:
+
+```svelte
+<permissions>
+  <keys key="space" action={Component.nextPage()} description="Space shows the details"/>
+</permissions>
+```
+
+- `key` is one key: `a` to `z`, `0` to `9` (the row above the letters), `space`, `enter`, `tab`, `backspace`, `delete`, `insert`, `home`, `end`, `pageup`, `pagedown`, `up`, `down`, `left`, `right`, `f1` to `f24`. Esc, F11 and Fn always wake the lock screen and cannot be taken; nor can the volume and media keys.
+- `action` is as a button's event: a built-in method, a function of the interface script, or `Service.name(…)`.
+- `description` says what it is for. The install confirmation keeps it behind a ⋯ button beside the key.
+- A component takes at most 8 keys, each once.
+
+**Each time the lock screen comes up, only one key press in all goes to a component.** After that every key wakes the lock screen as it always has, a key a component takes too. The press that went to the component is not typed into the password box. A key pressed with Ctrl, Alt or a Windows key held is always Windows'; with the screen dark, the first key only lights it. When components take the same key, it goes to the one placed first in the primary display's theme. AnimeLogon does not promise that a key reaches a component; with Interactive lock screen content off, no component takes any key.
+
+## Sounds [#sound]
+
+A component can play short sounds: a click when a button is pressed, a chime on the hour, a reminder. They play only once the person turns on Component sounds under Settings › Sound (it is off by default), and never while the screen is off or once the lock screen is woken.
+
+- A button's `sound="assets/click.m4a"` plays each time the button does what it does.
+- `<sound src="assets/chime.m4a"/>`, in a panel or an element in it, plays as it comes into the component: inside an `{#if}`, each time the condition turns true. One already there when the lock screen comes up does not play. `volume` is 0 to 1, 1 by default, under the volume the person gives component sounds.
+
+```svelte
+<div anchor="bottom-left" size="7">
+  {#if Time.minute == 0}
+    <sound src="assets/chime.m4a" volume="0.8"/>
+  {/if}
+  <button on:click={Component.nextPage()} sound="assets/click.m4a">{Component.page == 1 and Time.text or Time.date}</button>
+</div>
+```
+
+- A sound is a `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac` or `.wma` file in `assets/`, named outright, at most 10 seconds long. The import decodes it with Windows' own decoders and refuses one it cannot decode.
+- Sounds play over the background music, at most four at once; the same sound does not start again within 80 milliseconds of its start.

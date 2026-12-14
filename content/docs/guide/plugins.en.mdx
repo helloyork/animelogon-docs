@@ -1,0 +1,75 @@
+---
+title: Plug-ins
+description: Install, manage and uninstall plug-ins. A plug-in's program runs with the highest system privileges, so install only plug-ins you fully trust.
+---
+
+A plug-in draws the whole lock screen with its own program. After you wake the lock screen, it can also draw content on the sign-in screen, such as a character you can interact with. Plug-in files have the extension `.alplugin`.
+
+<Callout type="warn" title="A plug-in can control the whole computer">
+A plug-in's program runs as SYSTEM on the sign-in screen. It can access and change everything on this computer, and it can read the passwords and PINs you type on the sign-in screen. The name, version and author of a plug-in are stated by the plug-in itself. AnimeLogon can't verify them and can't limit what the plug-in does. Install only plug-ins from sources you fully trust.
+</Callout>
+
+## Install [#install]
+
+1. In **Settings** › **Plug-ins**, select **Choose a file…** next to **Install a plug-in**, or double-click a `.alplugin` file.
+2. AnimeLogon shows the **Install plug-in** warning, which lists what the plug-in's program can do: run with full privileges, read input on the sign-in screen, and come from an unverified source.
+3. Select **I trust where this plug-in comes from**, then **Install**, and then confirm the User Account Control prompt.
+
+![The Install plug-in warning](/static/img/docs/plugins/plugin-warning.en.webp)
+
+After installation, the plug-in's theme appears in **Themes**.
+
+Each plug-in is installed only once:
+
+- Installing the same version changes nothing.
+- Installing a higher version updates it in place and shows the warning again.
+- A lower version isn't installed when a higher one is already installed.
+
+## Plug-ins and themes [#theme]
+
+Each plug-in has one theme, and the components and fonts that come with the plug-in are installed with it:
+
+- You apply it, edit it and add it to a rotation the same way as other themes.
+- You can't copy or export this theme, and it doesn't support export previews.
+- **Deleting this theme uninstalls the plug-in.**
+
+On the theme page:
+
+- The **Picture** section lists the options the plug-in provides, for example changing the background music or the font. The plug-in plays the music, so the **Background music** section has nothing to add audio to.
+- The preview is drawn live by the plug-in's program.
+- When the plug-in draws content on the sign-in screen, the theme page can switch between two pages, **Lock screen** and **Sign-in screen**.
+
+### Parts on the sign-in screen [#sign-in-parts]
+
+A plug-in can draw parts on the sign-in screen that you can place, for example characters. After you switch to **Sign-in screen**:
+
+- Drag a part in the preview to move it, and drag its border to resize it. Before you move it, a part is **Placed by the plug-in**. After you move it, it becomes **Custom position**, and **Reset position** hands it back to the plug-in.
+- You can add the same part several times, and each one has its own **Options**.
+- The Windows sign-in controls in the preview are only a sketch.
+
+After you wake the lock screen in **Preview lock screen**, you can see the sign-in screen that the plug-in draws and interact with it using the mouse.
+
+## Manage [#manage]
+
+**Settings** › **Plug-ins** lists the installed plug-ins. Each plug-in shows:
+
+- Its version, size and install date.
+- Its author (marked “as the plug-in says; not verified”).
+- Its theme.
+- The result of its last run on the lock screen, for example ended normally, the program quit unexpectedly, the program stopped drawing, the program stopped responding on the password screen and was ended, or the plug-in didn't pass the check before starting.
+
+Each plug-in has a switch. When it is off, the plug-in's program doesn't run, and its theme shows only the still picture. When a plug-in is paused after repeated failures, **Try again** appears next to the switch; choose it to have the plug-in start on the next lock. The **More** menu has:
+
+- **View log**: the log that the plug-in's program wrote.
+- **Update from file…**: choose a new version of the plug-in file.
+- **Uninstall…**: uninstalls the plug-in and deletes its theme.
+
+## Safeguards [#safety]
+
+- Before it starts a plug-in's program, AnimeLogon checks that the program's files match what was recorded at install time. If they were changed, it doesn't start.
+- After a plug-in fails on the lock screen 3 times in a row, it is paused and shows only the still picture until you choose **Try again** or install a new version.
+- When a plug-in stops responding on the password screen, it is ended, and the Windows sign-in screen keeps working.
+
+## Write a plug-in [#develop]
+
+See [Plug-in development](../create/plugins.mdx).

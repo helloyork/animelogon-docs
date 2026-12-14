@@ -1,0 +1,76 @@
+---
+title: Timeline and keyframes
+description: Create animation with keyframes.
+---
+
+A keyframe records the value of a property at a given moment, and the Editor calculates the values between neighboring keyframes automatically. Position, size, rotation, opacity and most effect parameters support keyframes.
+
+The timeline is below the stage. When playback reaches the end, it loops from the start. Press <kbd>Space</kbd> to play or pause, and <kbd>,</kbd> and <kbd>.</kbd> to move one frame at a time.
+
+![The timeline, with the two tracks of Camera](/static/img/docs/editor/timeline.en.webp)
+
+## Add keyframes [#add]
+
+The following steps create an animation in which a layer floats up and down:
+
+1. Select a layer, pause playback, then press <kbd>Home</kbd> to move the playhead to the start.
+2. In the properties panel, click the diamond before **Vertical position**. The diamond turns orange, and a keyframe is added to the timeline.
+3. Click the current time on the timeline, enter `6` and press <kbd>Enter</kbd>. The playhead moves to 6 seconds.
+4. Enable **Auto key**, then change **Vertical position**. A keyframe is added at 6 seconds automatically.
+5. Disable **Auto key**, then click **Play** to preview the animation.
+
+The Editor also adds a third keyframe at the end of the timeline, with the same value as the first, so that the loop is continuous. See [Smooth loop](#loop).
+
+When a property already has keyframes, changing its value at another moment requires **Auto key** to be enabled; otherwise the change has no effect.
+
+### States of the diamond [#diamond]
+
+| State | Description |
+|---|---|
+| Hollow | The property has no keyframes. |
+| Half filled | The property has keyframes, but none at the playhead. |
+| Filled | There is a keyframe at the playhead. Click again to delete it. |
+
+Press <kbd>K</kbd> to add a keyframe at the playhead as well. When a track is selected, a keyframe is added to the selected track only.
+
+## Edit keyframes [#edit]
+
+| Action | How |
+|---|---|
+| Select | Click a keyframe. Hold <kbd>Shift</kbd> and click to select several, or drag on an empty area to box-select. |
+| Move | Drag a keyframe, or press <kbd>←</kbd> <kbd>→</kbd> to move it frame by frame. |
+| Scale | Select several keyframes, then drag either end of the blue range bar below the ruler. |
+| Copy and paste | <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>. Keyframes are pasted at the playhead. |
+| Delete | <kbd>Delete</kbd> |
+
+When a keyframe is dragged, it snaps to frames, the playhead and other keyframes. Hold <kbd>Ctrl</kbd> to turn snapping off temporarily.
+
+## Interpolation [#easing]
+
+Interpolation determines how values change between neighboring keyframes. Right-click a keyframe to change its interpolation:
+
+| Interpolation | Marker | How values change |
+|---|---|---|
+| Auto | Dot | Calculated from the neighboring keyframes, passing smoothly through each keyframe. |
+| Smooth | Rounded diamond | Eases in and out. |
+| Linear | Diamond | Changes at a constant speed. |
+| Hold | Square | Keeps the current value and switches directly at the next keyframe. |
+
+For precise control of the transition, switch from **Dope sheet** to **Curves** and adjust the curve handles.
+
+## Smooth loop [#loop]
+
+**Smooth loop** is enabled by default and keeps the first and last keyframes the same. When a second keyframe is added to a property, the Editor adds a keyframe identical to the first at the end of the timeline; when one of them is changed, the other changes with it.
+
+When the button is yellow, the selected track has a corner or a jump at the loop.
+
+## Timeline length [#length]
+
+Click **Length 12 s** and enter a new length, then confirm with one of the following keys:
+
+- <kbd>Enter</kbd>: The keyframes scale with the timeline length.
+- <kbd>Alt</kbd>+<kbd>Enter</kbd>: The keyframes stay where they are.
+
+## Still [#still]
+
+The still picture of the lock screen and the thumbnail of the theme use the picture at the moment marked by **Still**. Drag the marker on the ruler, or click the marker and enter a time, to change this moment.

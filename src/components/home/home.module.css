@@ -1,0 +1,622 @@
+/* The homepage: a painted dusk landscape (public/static/img/home/twilight-ridges.webp, drawn by
+ * scripts/make-twilight-ridges.py) behind the first screen, and below it the parts of AnimeLogon on
+ * the colour the landscape ends in. */
+
+.home {
+  --night: #07060e;
+  --ink: #fff;
+  --soft: rgb(255 255 255 / 0.68);
+  --line: rgb(255 255 255 / 0.12);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The header's width: 1280 px between its paddings, so that it begins where the windows do. */
+  --fd-layout-width: 1312px;
+  background: var(--night);
+  color: var(--ink);
+}
+
+/* The scrollbar beside a dark page is dark too, also for readers whose theme is light. */
+:global(html):has(.home) {
+  background: #07060e;
+  /* next-themes writes the reader's own scheme into the style attribute. */
+  color-scheme: dark !important;
+}
+
+/* The header lies over the landscape: no line and no blur until the page is scrolled, when the
+ * layout gives it its background. */
+.home :global(#nd-nav) > div:not([class*='bg-fd-background']) {
+  border-color: transparent;
+  backdrop-filter: none;
+}
+
+.home :global(#nd-nav) > div > nav {
+  color: var(--ink);
+}
+
+.home :global(#nd-nav) a {
+  color: rgb(255 255 255 / 0.82);
+}
+
+.home :global(#nd-nav) a:hover {
+  color: var(--ink);
+}
+
+/* The mark's blue, lifted off the blue of the sky. */
+.home :global(#nd-nav) img {
+  filter: brightness(1.35);
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  /* Under the header, which is 56 px high. */
+  margin-top: -56px;
+  overflow: clip;
+  /* The top of the landscape fades into the first colour. */
+  background: linear-gradient(to bottom, #0b0a22 420px, var(--night) 900px);
+}
+
+/* ---------- The first screen ---------- */
+
+.hero {
+  position: relative;
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(56px + clamp(40px, 6.5vh, 88px)) 24px 0;
+  text-align: center;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(3.25rem, 7.6vw, 5.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.lead {
+  max-width: 39rem;
+  margin: 14px 0 0;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+/* Both buttons are the same box: each has a border, seen or not, and centres its own text, so that
+ * neither is stretched by the other and the words stand on one line. Centred, their baseline falls
+ * on half a pixel, and a display at 100 % draws Chinese text a pixel high for it;
+ * the pixel of padding there puts the baseline on a whole one. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 44px;
+  min-width: 116px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+@media (max-resolution: 1dppx) {
+  .button {
+    padding-top: 1px;
+  }
+}
+
+.primary {
+  background: #fff;
+  color: #100d24;
+}
+
+.primary:hover {
+  background: #e4e0f3;
+}
+
+.secondary {
+  border-color: rgb(255 255 255 / 0.3);
+  background: rgb(30 24 66 / 0.35);
+  color: #fff;
+  backdrop-filter: blur(12px);
+}
+
+.secondary:hover {
+  border-color: rgb(255 255 255 / 0.55);
+  background: rgb(54 44 104 / 0.45);
+}
+
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.stage {
+  position: relative;
+  margin-top: clamp(56px, 8.5vh, 104px);
+  /* The landscape's width. It is 2:1 and puts the lock screen's top edge at 60 % of its height. */
+  --art-w: max(2000px, 120vw);
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: calc(var(--art-w) * -0.3);
+  width: var(--art-w);
+  aspect-ratio: 2;
+  translate: -50% 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+
+/* ---------- Windows ---------- */
+
+.windowFrame {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1344px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* What Windows 11 draws round a window: corners of 8 px, a light hairline on its edge with a dark
+ * one outside it, and a wide soft shadow. The hairline lies over the picture, so that no colour
+ * shows between the two at the corners. */
+.window {
+  position: relative;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 2px 10px rgb(0 0 0 / 0.35),
+    0 36px 90px -12px rgb(0 0 0 / 0.75);
+}
+
+.window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---------- The parts below ---------- */
+
+.section {
+  box-sizing: border-box;
+  max-width: 1344px;
+  margin: clamp(112px, 15vw, 176px) auto 0;
+  padding: 0 32px;
+}
+
+.section .windowFrame {
+  padding: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 48px;
+  margin-bottom: 36px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.sectionBody {
+  max-width: 52rem;
+  margin: 12px 0 0;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+/* Chinese is broken after a mark of punctuation, not inside a word. */
+.lead:lang(zh),
+.sectionBody:lang(zh) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  font-size: 15px;
+}
+
+.arrowLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.arrowLink::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  rotate: 45deg;
+  transition: translate 0.25s var(--ease);
+}
+
+.arrowLink:hover::after {
+  translate: 3px 0;
+}
+
+/* ---------- Lock screens ---------- */
+
+.lock {
+  width: 100%;
+}
+
+.lockScreen {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 36px 90px -12px rgb(0 0 0 / 0.75);
+}
+
+.lockScreen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.lockScreen video[data-shown='true'] {
+  opacity: 1;
+}
+
+.lockScreen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.stripItems {
+  display: flex;
+  gap: 12px;
+}
+
+/* Two bars while it plays, a triangle while it is paused. */
+.pause {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+  translate: 0 -50%;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.pause:hover {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.pause::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 3px;
+}
+
+.pause[data-paused='true']::before {
+  width: 12px;
+  height: 14px;
+  border: 0;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: 1.5px 0;
+}
+
+/* As in the app's rotation bar: the theme that is shown has a ring round it, apart from its picture. */
+.stripItem {
+  flex: 0 1 112px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    opacity 0.3s,
+    border-color 0.3s;
+}
+
+.stripItem:hover {
+  opacity: 1;
+}
+
+.stripItem[aria-pressed='true'] {
+  border-color: #fff;
+  opacity: 1;
+}
+
+.stripItem img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+/* ---------- Components ---------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  margin: 0;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.tile figcaption {
+  padding: 12px 2px 8px;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ---------- Documentation ---------- */
+
+.guides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.guide {
+  padding: 36px 48px 40px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.guide:first-child {
+  padding-left: 0;
+  border-right: 1px solid var(--line);
+}
+
+.guide h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.guide ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.guide li a,
+.footer a {
+  transition: color 0.2s;
+}
+
+.guide li a:hover,
+.footer a:hover {
+  color: #fff;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 48px;
+  box-sizing: border-box;
+  max-width: 1344px;
+  margin: 56px auto 0;
+  padding: 0 32px 56px;
+  color: rgb(255 255 255 / 0.56);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Narrow screens ----------
+ * A window shrunk to a phone's width cannot be read, so it keeps a width it can be read at and runs
+ * off the right edge of the screen. */
+
+@media (max-width: 767px) {
+  .stage {
+    --art-w: 1300px;
+  }
+
+  .words,
+  .section,
+  .footer {
+    padding-inline: 20px;
+  }
+
+  .windowFrame {
+    padding: 0 0 0 20px;
+  }
+
+  .window {
+    width: 720px;
+  }
+
+  .lead,
+  .sectionBody {
+    font-size: 1rem;
+  }
+
+  .lockScreen {
+    border-radius: 8px;
+  }
+
+  .lock {
+    padding-right: 20px;
+  }
+
+  .strip {
+    justify-content: flex-start;
+    padding-right: 52px;
+  }
+
+  .stripItems {
+    gap: 8px;
+  }
+
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .tile img {
+    border-radius: 8px;
+  }
+
+  .guides {
+    grid-template-columns: 1fr;
+  }
+
+  .guide,
+  .guide:first-child {
+    padding: 28px 0 32px;
+    border-right: 0;
+  }
+
+  .guide:first-child {
+    border-bottom: 0;
+  }
+}
+
+/* ---------- Entrance ----------
+ * The landscape fades in, the name, the sentence and the buttons rise one after another, then the
+ * lock screen. */
+
+@keyframes dawn {
+  from {
+    opacity: 0;
+    scale: 1.03;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 18px));
+  }
+}
+
+.art {
+  animation: dawn 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Give each element its own `--delay`. */
+.enter {
+  animation: rise 0.9s var(--ease) var(--delay, 0s) both;
+}
+
+.windowEnter {
+  --rise: 56px;
+  animation: rise 1.2s var(--ease) 0.55s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .enter,
+  .windowEnter {
+    animation: none;
+  }
+
+  .lockScreen video {
+    transition: none;
+  }
+}

@@ -1,0 +1,58 @@
+---
+title: Performance and power use
+description: Limit the frame rate of the wallpaper and components by power state, or pause them; choose the graphics card that draws them.
+---
+
+While the lock screen is shown, video wallpapers and animated components are drawn continuously. In **Settings** › **Performance** › **Frame rate** you can limit how many frames per second they are drawn at: a higher frame rate is smoother and uses more power.
+
+## Frame rate [#frame-rate]
+
+The frame rate is set separately for three power states. Each state has one column for the wallpaper (videos included) and one for components:
+
+![Performance in Settings](/static/img/docs/lock-screen/performance.en.webp)
+
+| Power state | When it is used |
+|---|---|
+| **On mains power** | When the computer runs on AC power. |
+| **On battery** | When the computer runs on battery. On a computer without a battery this row is grayed out, but you can still set it. |
+| **Energy saver** | While Windows Energy saver is on, plugged in or not. |
+
+The row in effect is marked **Now**.
+
+The values you can choose:
+
+- 15, 24, 30, 45, 60, 90, 120, 144, 165 and 240 fps.
+- **Match the display**: no extra limit.
+- **Pause wallpaper** (wallpaper column only): the wallpaper stops on one frame, and the background music stops too.
+- **Pause animation** (components column of **Energy saver** only): components such as the audio spectrum stop, and clocks and the like keep running.
+
+The frame rate limit applies to video wallpapers too. For example, with a limit of 24 fps, a 60 fps video plays at 24 fps.
+
+## Animated pictures [#scenes]
+
+These settings under **Settings** › **Performance** apply only to animated pictures, which are the animated themes made in the [Editor](../../create/editor/index.mdx) and imported scene files:
+
+| Setting | Description |
+|---|---|
+| **Quality** | **Automatic** follows the speed of the computer: when it falls behind, the frame rate is lowered first, then the sharpness. You can also choose **Highest**, **High**, **Medium** or **Low**. |
+| **Video memory limit** | An animated picture whose images need more is shown less sharp. |
+| **Particle density** | How much rain, snow, petals and the like is drawn, from 10% to 100%. |
+
+## Graphics card [#gpu]
+
+On a computer with two graphics cards (a laptop with a dedicated card, or a desktop with its integrated graphics turned on), **Settings** › **Performance** › **Graphics card** chooses the card the lock screen is drawn on. The lock screen, the sign-in screen at startup, animated wallpapers and the previews in the settings app all use the same card.
+
+- **Same as Windows**: the default. The card Windows' graphics settings (**Settings** › **System** › **Display** › **Graphics**) give AnimeLogon, power saving or high performance; when nothing was chosen there, the card the main display is connected to. The description under the setting says which card that is now. With **Same as Windows**, a button under the setting opens Windows' graphics settings.
+- **A card by name**: always that card, whatever Windows' graphics settings say.
+
+Windows keeps its graphics settings for each account: the lock screen follows those of the account that is locked, and the sign-in screen at startup, before anybody has signed in, those of the account that signed in last.
+
+A change takes effect from the next lock, without restarting; with **Same as Windows**, so does connecting the main display to the other card. When the card chosen before is not in the computer (its integrated graphics turned off in the firmware settings, say), the card is chosen as with **Same as Windows** until it is back.
+
+A dedicated card draws more smoothly, and on a laptop uses more power. A laptop's own screen is usually connected to the integrated graphics, so **Same as Windows** uses those; when a plug-in or a web wallpaper does not run smoothly, choose the dedicated card here.
+
+## Components redraw only when needed [#on-demand]
+
+The frame rate is a ceiling, not a fixed number of draws. A component is recalculated only when the data it uses changes: for example, a clock that doesn't show seconds updates once a minute. A component that hasn't changed reuses the image it drew last time, so a still picture wallpaper with a few components uses almost no processor time on the lock screen.
+
+What needs continuous drawing is mainly video wallpapers and components that keep changing, such as spectrums, flips and animations. To save power, lower the frame rates of the **On battery** and **Energy saver** rows first.

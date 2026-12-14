@@ -1,0 +1,143 @@
+---
+title: The interface script
+description: An interface script in Lua holds the state of a component's interface, answers presses and keys, and writes to the Feed and the store directly.
+---
+
+An interface script is Lua 5.4 in `<script lang="lua">` (without `context`). It holds the state of the component's interface, such as which page shows, whether a part is open, or how far a little game has got; the markup reads its global variables by their names.
+
+Most components need none: `<meta pages>`, built-in methods, the Feed and the background script do most things. Write one when what the interface does next depends on more than one press.
+
+```svelte
+<meta format="2" name="Notes" author="Your name" category="text"/>
+
+<feed>
+  <list id="notes" label="Notes" max="20">
+    <text id="text" label="Note" max="200" required="true"/>
+  </list>
+</feed>
+
+<var>
+  <number id="page" default="1"/>
+</var>
+
+<permissions>
+  <keys key="space" action={toggle()} description="Space opens or closes the note"/>
+</permissions>
+
+<script lang="lua">
+  open = false                       -- a plain global: the markup reads it; gone when the lock screen goes
+  count = #(Feed.notes or {})
+
+  function turn(by)                  -- on:click={turn(1)} calls this
+    page = (page - 1 + by) % math.max(count, 1) + 1   -- page is a <var> variable: checked, and kept across lock screens
+  end
+
+  function toggle()
+    open = not open
+  end
+
+  onChange(function(object)          -- the Component data page or another placement changed the notes
+    if object == "Feed" then
+      count = #(Feed.notes or {})
+      page = 1
+    end
+  end)
+</script>
+
+<div anchor="top-right" size="4">
+  <p class="row">
+    <button on:click={turn(-1)}>‹</button>
+    <span>{page} / {count}</span>
+    <button on:click={turn(1)}>›</button>
+  </p>
+  {#if open and Feed.notes}
+    <p class="note" transition:fade>{Feed.notes[page] and Feed.notes[page].text}</p>
+  {/if}
+</div>
+
+<style>
+  .row { display: flex; gap: 0.3em; }
+  .note { max-width: 10em; line-clamp: 3; }
+</style>
+```
+
+## Where it runs [#where]
+
+- Each placement's script runs in a Lua state of its own; the placements of one component on the screen share one isolated process, apart from the lock screen. That process has no access to files, other programs, the registry or the network.
+- The script starts as a screen with the component comes up (the sign-in screen at startup and a lock screen alike) and ends as it goes.
+- The markup is drawn at once, without waiting for the script. Until the script's first run ends, its global variables are `nil`. A `<var>` variable kept at the last lock screen has its kept value from the start; otherwise it has its default once the script has first run. Write the markup so that `nil` draws something sensible, such as `{@const p = page or 1}`.
+
+## What the markup reads [#globals]
+
+The markup reads the script's global variables as they are at the end of each run: the script's first run, a handler finishing, or a handler waiting for the background script. Only the names the markup reads are sent, and only when they change.
+
+- A local (`local page = 1`) is invisible to the markup.
+- A global is a number, a string, `true` or `false`, or a table that is a list or a record. Anything else (a function, a table holding itself) reads as `nil` in the markup, and the log says so.
+- A global is never a reserved name; see [The file](./file.mdx#reserved).
+
+## The Lua it may use [#lua]
+
+Lua 5.4 with `string` (without `string.dump`), `table`, `math`, `utf8`, `coroutine`, `os.time`, `os.date`, `os.clock`, `load` of text only, and `require "name"`, which runs `lib/name.lua` of the component's folder (names of lowercase letters, digits and `_`). There is no `io`, no other `os` function, no `debug` and no `package`, and no precompiled Lua.
+
+## What it has [#api]
+
+| Name | Description |
+|---|---|
+| global variables, `<var>` variables | What the markup reads by name. `<var>` variables are checked against their types and kept across lock screens; see [Data](./data.mdx#var). |
+| `Feed`, `Store` | Reads and writes of declared keys; for the rules, see [Data](./data.mdx#writes). |
+| `Settings` | This placement's settings, read-only. |
+| `Session`, `Battery`, `Power`, `Media`, `System`, `Network`, `Keyboard`, `Wallpaper`, `User` | Read-only, as the markup reads them. `Media` and `User` need their declarations. See [Runtime data](./runtime-data.mdx). |
+| `Time.at(zone)`, `Time.offset` | The time in a time zone now, and this computer's offset from UTC in minutes, as the markup reads them; see [Other time zones](./runtime-data.mdx#time-zones). `Time` has these two alone: for the local time, use `os.date`. |
+| a `<fetch>` in `<var>`, `Fetch` | What it fetched, by its `id`, and how fetching went, read-only; see [Network and fetching](./network.mdx#fetch). |
+| a `<fetch>`'s `handler` | The function each new result is given to; see [Network and fetching](./network.mdx#fetch). |
+| `Secret.<id>` | A token object once filled in, otherwise `nil`. In the interface script, `:read()` gives the empty string `""`. |
+| `Service.name(…)` | Calls the background script; see [Calling the background script](#service). `Service.ready` is `true` while it runs. |
+| built-in methods | Such as `Media.pause()` and `Component.nextPage()`: only those declared, at most 10 a second for each placement. See [Built-in methods](./interaction.mdx#methods). |
+| `onChange(fn)` | `fn(object)` when data changes: `object` is `"Feed"`, `"Store"`, `"Session"`, `"Battery"`, `"Media"` and so on. |
+| `every(seconds, fn)`, `after(seconds, fn)` | `fn` every so many seconds, or once after so many; at least 1 second. |
+| `json`, `xml`, `rss`, `ics` | Decoders for text; see [Network and fetching](./network.mdx#decode). |
+| `print(…)` | A line in the log: `%ProgramData%\AnimeLogon\logs\frontends\<component id>.log`. |
+
+The script never runs once a frame. For motion, use CSS transitions and keyframes, and the markup's transitions and counting numbers; see [Motion](./motion.mdx).
+
+## Called from the markup [#from-markup]
+
+- A button's `on:click={name(…)}` and its other events run the script's global function `name`, with the values as the component shows them when it is pressed.
+- `<keys action={name(…)}>` runs it when the declared key is pressed.
+- `<input type="range" bind:value={name}>` sets the variable `name` from 0 to 1 as it is dragged, and the slider follows at once.
+
+When a name the markup, a `<keys>` or a `<signal>` calls is not a function of the script, that call is not made, and the log says why.
+
+## Calling the background script [#service]
+
+`Service.name(…)` calls the background script's `Service.name` function and waits for its answer: what that function returns, or `nil` and why on a failure: `unavailable`, `timeout`, `undefined`, `error`, or the function's own reason.
+
+- What the call changes in the Feed and the store is there before the answer arrives.
+- It is called from a handler or the script's first run, not from a coroutine of the script's own.
+
+## Notices from the background script [#signal]
+
+The background script can tell the interface script of something that happened once, such as "synced" or "failed", with a signal. Declare the signal and its handler at the top of the file:
+
+```svelte
+<signal name="refresh" handler={onRefresh}/>
+
+<script lang="lua">
+  function onRefresh(value)
+    note = value.text
+  end
+</script>
+```
+
+- `handler` names a function of the interface script, which takes the signal's value.
+- The background script calls `Signals.refresh(value)` to send it to every placement of the component, or `Signals.refresh(value, instance)` to one. `value` may be any plain value.
+- A signal not declared does not exist. At most 20 a second. It needs both a background script and an interface script. At most 32 signals.
+- Keep what should last in the store or the Feed; a signal is only a notice.
+
+## Limits and failures [#limits]
+
+- Each placement's script has 16 MB of memory; each run may take a few million Lua instructions, some hundredths of a second, and is stopped beyond that.
+- An error stops only the function it happens in, and is logged.
+- An interface script that crashes, cannot start or runs too long three times in a row is not started again until the component is updated; the markup still shows, and `<var>` keeps what was kept.
+- With Interactive lock screen content off, the scripts still run, but presses do nothing and no key is taken.
+- `parser` refuses a script that does not compile, and notes variables the markup reads that the script does not seem to set.

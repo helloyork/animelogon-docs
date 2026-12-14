@@ -1,0 +1,5 @@
+{
+  "title": "Editor",
+  "icon": "Brush",
+  "pages": ["index", "projects", "layers", "cut-out", "effects", "particles", "timeline", "curves", "clips", "bones", "physics", "shapes", "values", "presets", "building", "shortcuts"]
+}

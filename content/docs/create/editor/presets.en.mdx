@@ -1,0 +1,101 @@
+---
+title: Presets
+description: Apply built-in presets, save your own, and share them with others.
+---
+
+A preset is a group of parameters set in advance. The Editor offers built-in presets for some effects, for sway and for physics, and also lets you save your own settings as presets, to use in other projects or share with others.
+
+## Apply a preset [#apply]
+
+Select a preset in the **Preset** list of the properties panel. The list shows the values that each preset contains; when the pointer is over a preset, the stage shows the picture with it applied. After a preset is selected, each parameter can still be changed on its own.
+
+<img src="/static/img/docs/editor/presets-list.en.webp" alt="The preset list of Glow, with built-in presets and your own" width="320" height="544" />
+
+When the parameters match none of the presets, the list shows **Custom**.
+
+## Built-in presets [#built-in]
+
+| Content | Presets |
+|---|---|
+| Hair in the wind | Breeze, Wind, Gale |
+| Water | Calm, Waves, Rough |
+| Waves, Drifting clouds, Glow | Light, Medium, Strong |
+| [Sway](./bones.mdx) | Breeze, Wind, Gale, selected under **Wind** |
+| [Physics](./physics.mdx) | Long hair, Short hair, Scarf, Spring |
+
+A built-in preset changes only the values shown in the list, and the other parameters stay as they are. Particle layers and the camera have no built-in presets; the **Preset** list appears after you save your own preset.
+
+## Save a preset [#save]
+
+1. Select an effect, a particle layer, a chain of bones or the camera, and finish the settings.
+2. Click **⋯**, then select **Save as preset…**. For a chain of bones, select **Save sway as preset…** or **Save physics as preset…**.
+3. Enter a name, then click **Save**.
+
+Presets are saved on this computer and can be used in all projects, up to 500.
+
+### What can be saved [#contents]
+
+| Content | Where it is applied |
+|---|---|
+| Effects | The **Preset** list of the same kind of effect, and the effect browser |
+| Particle layers | The **Preset** list of particle layers, and the effect browser |
+| The sway of a chain of bones | The **Wind** list of **Sway**, and the effect browser |
+| The physics of a chain of bones | The **Preset** list of **Physics**, and the effect browser |
+| The camera | The **Preset** list of the camera, and the effect browser |
+
+A preset contains all parameters, together with the keyframes, clips and [bindings](./values.mdx) that make the parameters change. The preset of a particle layer also contains its pictures and lifetime curves.
+
+The following depend on a particular picture or project, and are not included in a preset:
+
+- Masks and the birth area of particles;
+- Position coordinates, such as **Source** and **Horizon**;
+- The **Phase** of sway;
+- Exposed properties. Values that have been exposed are saved at their default values.
+
+When your own preset is applied, the existing parameters, keyframes and bindings are replaced. Masks and position coordinates stay as they are. Values that have been exposed are still adjusted by the user, and their defaults change to the values in the preset.
+
+## Use in the effect browser [#browser]
+
+After a preset is saved, a **My presets** group is shown at the top of the [effect browser](./effects.mdx#add). Click a preset to add an effect or particle layer with those settings.
+
+Presets of sway and physics require a chain of bones to be selected first. The preset of the camera replaces the existing camera animation.
+
+## Manage presets [#manage]
+
+In the effect browser, click **⋯** at the upper right, then select **Manage presets…**.
+
+<img src="/static/img/docs/editor/presets-manage.en.webp" alt="The Manage presets dialog" width="560" height="320" />
+
+In this dialog, presets can be renamed, deleted, exported and imported. A deleted preset is kept under **Recently deleted** for 7 days, and can be restored during that time.
+
+Deleting a preset does not affect projects that already use it.
+
+## Export and import [#share]
+
+Presets are shared as `.alpreset` files, and one file can contain several presets.
+
+- Export: In **Manage presets**, tick the presets, then click **Export…**.
+- Import: In **Manage presets**, click **Import…**, or drag an `.alpreset` file onto the Editor window.
+
+On import, presets with identical content are not added twice; a preset with the same name but different content gets a number added to its name.
+
+### Files made by a newer version [#newer]
+
+When a preset contains something the current version does not support, “This file was made by a newer version of AnimeLogon. Update AnimeLogon to use it.” is shown, and none of the presets in the file are imported. After updating AnimeLogon, import the file again.
+
+## Troubleshooting [#troubleshooting]
+
+### The **Preset** list is not shown [#no-list]
+
+Possible causes:
+
+- The effect has no built-in presets, and no preset of your own has been saved.
+- The values changed by the built-in presets have keyframes, or are bound to sound, data or an exposed property. After the binding is removed, the list is shown again.
+
+### A clip was added after a preset was applied [#clip]
+
+The preset contains keyframes, and the timeline length differs from the length when it was saved. The keyframes are then placed in a [clip](./clips.mdx) with the name of the preset, to keep the original playback speed.
+
+### “Unreadable presets” is shown [#unread]
+
+A file listed under **Manage presets** is damaged, or was made by a newer version of AnimeLogon. The file stays where it is, and presets made by a newer version can be used again after AnimeLogon is updated.

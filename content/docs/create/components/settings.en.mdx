@@ -1,0 +1,454 @@
+---
+title: Settings
+description: Declare with <settings> what each placement can adjust in the theme editor, and the ready-made text styles, text effects, background plate, shadow, glow, reflection, blending, date and language, and entrance.
+---
+
+`<settings>` declares what the person can adjust for each placement of the component in the theme editor. It is laid out as the component's page is: what the file nests is what the page shows.
+
+Where a panel is and how large need no declaration; the theme editor always offers them. See [Markup and styles](./markup.mdx#placement).
+
+## Structure [#structure]
+
+| Written | On the component's page |
+|---|---|
+| straight in `<settings>` | the first card, Appearance |
+| in a `<toggle>` | under that switch, while it is on (or off, for those written `while="off"`) |
+| in an `<option>` of a `<choice>` | under that choice, while the option is chosen |
+| a `<group>` in `<settings>` | a card of its own, titled by the group's `label` |
+| a ready-made group in `<settings>` | a card of its own; `<animation/>` is the Entrance card |
+| in `<properties>` | the Properties card: each group and ready-made group in it is a row that opens to a page of its own |
+
+```svelte
+<settings>
+  <font id="font" label="Font"/>
+  <color id="color" label="Color" default="#FFFFFF"/>
+  <toggle id="shade" label="Shade" default="true">
+    <number id="strength" label="Opacity" default="0.22" min="0" max="1" step="0.01" unit="percent"/>
+  </toggle>
+
+  <group id="content" label="Content">
+    <toggle id="date" label="Date" default="true"/>
+  </group>
+
+  <animation/>
+
+  <properties>
+    <group id="date" label="Date" toggle={Settings.content.date}>
+      <color id="color" label="Color" default={Settings.color}/>
+      <number id="size" label="Relative size" default="0.36" min="0.05" max="2" step="0.01" unit="times"/>
+    </group>
+    <shadow blur="0.08" opacity="0.3" y="0.02"/>
+  </properties>
+</settings>
+
+<div anchor="top" size="10" extend="animation shadow" class="clock"
+     style="--shade: {Settings.shade and Settings.strength or 0}">
+  <p style:font-family={Settings.font ~= "" and ('"' .. Settings.font .. '"') or nil} style:color={Settings.color}>{Time.text}</p>
+  {#if Settings.content.date}
+    <p style:color={Settings.date.color} style:font-size={Settings.date.size .. "em"}>{Time.date}</p>
+  {/if}
+</div>
+
+<style>
+  .clock { padding: 0.3em 0.5em; border-radius: 0.35em; background: rgba(0, 0, 0, var(--shade)); }
+</style>
+```
+
+Settings reach styles through expressions: `style:property={…}` sets one property, and `style="--name: {…}"` gives the sheet a CSS variable; see [Markup and styles](./markup.mdx#styles).
+
+## Kinds of setting [#kinds]
+
+| Element | Value in expressions | Attributes |
+|---|---|---|
+| `<number>` | a number | `min`, `max`, `step`: without them the slider goes from 0 to 100 in steps of 1, so write all three, such as `min="0" max="1" step="0.01"`; `unit`, `zero` (below) |
+| `<toggle>` | `true` or `false` | children: the settings shown under it |
+| `<choice>` | the chosen `<option>`'s `value`; with `from` and none chosen, `nil` | `<option value="…" label="…"/>` children, each of which may hold settings shown while it is chosen; `from` (see [Options from the Component data page](#options-from-feed)) |
+| `<color>` | `"#RRGGBB"` or `"#RRGGBBAA"` | |
+| `<colors>` | color stops, such as `"#8FD3FF 0%, #F3A6FF 100%"` (1 to 8); two at the same place, as in `"#FF4D8D 50%, #35C4FF 50%"`, make a sharp edge there, and a list of only such edges is bands. The page shows an editor for gradients and bands | `default` is required |
+| `<date>` | `"YYYY-MM-DD"`; the page shows a date picker | `default` is required |
+| `<text>` | a string of at most `max` characters (1 to 128) | `max` |
+| `<font>` | a font family, `""` for the default; an imported font file is named by its SHA-256, so CSS takes the value in quotes: `style:font-family={Settings.font ~= "" and ('"' .. Settings.font .. '"') or nil}` | |
+| `<place>` | a table `{lat, lon, id, name, names, tz}`; see [Places](#places); the page shows a city search box | `default` is required, such as `"31.23,121.47"` |
+| `<picture>` | a picture the person chooses from their own computer, as a [picture from data](./graphics.mdx#image) for an `<img>`'s `src` or a CSS background image's `url()`: `"file#<64 hex digits>"` while one is chosen, `nil` while none is; the page shows a thumbnail with buttons to choose and remove one | no `default`: write `src={Settings.photo or "assets/frame.png"}` to show an asset while none is chosen |
+
+A `<picture>` keeps the id of the picture AnimeLogon keeps for it: the settings app decodes the file the person chooses (its first frame, turned upright by its EXIF orientation, its transparency kept, its longer side at most 2048 pixels) and the lock screen draws those pixels. Neither your markup nor your scripts ever see the picture itself, only the string; a `<fetch>` may not name a `<picture>`. While none is chosen it is `nil` on the lock screen, at startup, in the lock-screen preview and on the theme library's pictures; the component library and the preview on the theme page show a sample picture there (a sky over hills, drawn by AnimeLogon), so that the component can be seen and placed before a picture is chosen. Write `{#if Settings.photo}` around what needs one.
+
+```svelte
+<settings>
+  <picture id="photo" label="Photo"/>
+</settings>
+
+{#if Settings.photo}
+  <div anchor="center" size="12">
+    <img src={Settings.photo} style="width: 4em; height: 3em; object-fit: cover; border-radius: 0.3em"/>
+  </div>
+{/if}
+```
+
+A `<number>` may say how the page shows it, without changing the value the markup reads:
+
+| `unit` | The page shows |
+|---|---|
+| `percent` | a share from 0 to 1 as a whole percentage (0.35 as 35%) |
+| `em`, `seconds`, `hz` (whole hertz), `degrees`, `times` | the number followed by its unit |
+| `weight` | a font's named weights (Regular, Semibold…), for a value from 100 to 900 |
+| none | a plain number |
+
+`zero="none"` has the page say None at 0, for a setting whose 0 turns something off, such as `<number id="flow" unit="seconds" zero="none"/>`.
+
+## What every setting has [#common]
+
+Every setting has:
+
+- `id`: a lowercase letter, then lowercase letters, digits and `_`, at most 32 characters.
+- `label`: its name on the page.
+- `detail`: words that explain it, if needed.
+- `default`: its default value (all but a `<picture>`, which has none).
+
+Write `label` and `detail` in the component's source language; other languages take theirs from the string tables, see [Translation](./translation.mdx).
+
+**A default that follows another setting.** `default={Settings.color}` (or `{Settings.group.id}`) makes a setting follow another setting of the same kind: until the person sets it, it has that setting's value, and putting it back to its default makes it follow again. So a date's color can follow the component's color and still be set apart. Settings may follow in chains, but never in a loop.
+
+## Keys and reading [#keys]
+
+- A setting at the top level is read as `Settings.<id>` and kept for the placement under `<id>`.
+- A setting in a group is read as `Settings.<group>.<id>` and kept under `<group>.<id>`, so each group may have its own `color` or `size`.
+- Top-level settings and groups share one set of names; groups hold settings, never other groups. A group's `id` is never `p` and a number (those name panels).
+
+**Settings under a switch.** The settings in a `<toggle>` show while it is on; those written `while="off"` while it is off. They are read as any setting at their level is. A toggle in a toggle holds no settings.
+
+**Settings under an option.** The settings in an `<option>` of a `<choice>` show under that choice while the option is chosen. They are written as a switch's are, without `while`, and read as any setting at their level is; the markup reads them whichever option is chosen. A setting is written in one option only: one that several options use is written after the `<choice>`. Settings in an option hold no settings of their own, and neither do the options of a `<choice>` written in a switch or an option.
+
+```svelte
+<choice id="look" label="Style" default="solid">
+  <option value="solid" label="Solid"/>
+  <option value="outline" label="Outline">
+    <number id="stroke" label="Outline width" default="0.025" min="0.005" max="0.1" step="0.005" unit="em"/>
+  </option>
+  <option value="gradient" label="Gradient">
+    <colors id="gradient" label="Gradient" default="#FFD6A5 0%, #C6B9FF 100%"/>
+  </option>
+</choice>
+```
+
+**Groups.** `<group id="…" label="…">` holds settings. `toggle={Settings…}` names the switch the group's row (or card) carries, which usually also decides in the markup whether that part is drawn.
+
+**Properties.** `<properties>` is written at most once, straight in `<settings>`: it is the Properties card. Nothing requires it, but by convention the ready-made groups other than `<animation/>` go in it, so that every component offers them in the same place. `parser` notes a ready-made group written outside it.
+
+At most 320 settings (those in groups and ready-made groups included; 256 in AnimeLogon 1.2 and earlier) and 32 groups.
+
+**Settings and data.** A setting belongs to one placement in one theme. What should be the same whichever theme or screen the component is placed in, such as a list of tasks or a home town, belongs on the Component data page instead; see [Data](./data.mdx). One `id` is never both a setting and a Feed module.
+
+## Options from the Component data page [#options-from-feed]
+
+A `<choice>` may take further options from what is on the Component data page with `from`:
+
+- `from={Feed.<id>}`: a list of words, each an option;
+- `from={Feed.<id>.<field>}`: a list of records, each item's field an option.
+
+The theme editor offers them as the data is when it is opened, at most 64. With none chosen, the setting is `nil`. So the person can keep several lists on the Component data page, and each placement shows one:
+
+```svelte
+<settings>
+  <choice id="list" label="List shown" from={Feed.lists.name}/>
+</settings>
+<feed>
+  <list id="lists" label="Lists">
+    <text id="name" label="Name" required="true"/>
+  </list>
+</feed>
+```
+
+## Places [#places]
+
+A `<place>` is a place, as a setting or as a module of the [Component data page](./data.mdx). In the settings app the person types a city's name and picks it from the results shown as they type, or types a latitude and a longitude, such as `31.23, 121.47`. The cities that can be found are those of 15,000 people or more and the seats of government, about 40,000, by the start of their Simplified Chinese, Traditional Chinese, Japanese or English names; finding them needs no network. The place data is from [GeoNames](https://www.geonames.org/), used under CC BY 4.0.
+
+```svelte
+<settings>
+  <place id="city" label="City" default="35.68,139.69"/>
+</settings>
+
+<div anchor="top-right" size="4">
+  <p>{Settings.city.name}</p>
+  <p>{Settings.city.tz}</p>
+</div>
+```
+
+A place's value is a table:
+
+| Field | Value |
+|---|---|
+| `lat`, `lon` | its latitude and longitude |
+| `name` | its name in the lock screen language, such as `"Tokyo"` |
+| `names` | its four names: `names["zh-Hans"]`, `names["zh-Hant"]`, `names.ja`, `names.en`. A language it has no name in has its English name |
+| `tz` | its IANA time zone, such as `"Asia/Tokyo"` |
+| `id` | a setting's only: `"latitude,longitude"` |
+
+- A place given as coordinates (typed by the person, or in a `default` or a `sample`) takes the `name`, `names` and `tz` of the nearest city. Where cities with more people are within 5 km of the nearest one, it takes the one with the most.
+- Where the lock screen language is other than Simplified Chinese, Traditional Chinese or Japanese, `name` is the English name.
+- A name the person gives a place on the Component data page (such as "Home") stays as given, whatever the lock screen language.
+- A theme keeps only `"latitude,longitude"` for a setting. The Component data page keeps a place as `{lat, lon, name, tz, names}`, `name` in the app's language when it was chosen; a background script reads what is kept, and the markup and the interface script read `name` in the lock screen language.
+- In a `<fetch>`'s address, a setting's place is written as `.lat`, `.lon` or `.id`, and a Component data page's as `.lat`, `.lon` or `.name`; see [Network](./network.mdx).
+
+## Ready-made groups [#ready-made]
+
+A ready-made group is a group whose settings AnimeLogon fixes, so that it knows how to draw with them: an element that names it in `extend` is drawn with its values, without any CSS for them. AnimeLogon names its settings on the page, in the person's own language.
+
+Here is a whole component. The time and the date each have a page of text settings, the date can be turned off, and the background, the shadow and a gradient can be adjusted under Properties:
+
+```svelte
+<meta format="2" name="Time and date" category="time"/>
+
+<settings>
+  <font id="font" label="Font"/>
+  <color id="color" label="Color" default="#FFFFFF"/>
+  <properties>
+    <textstyle id="time" label="Time" font={Settings.font} color={Settings.color} weight="600" figures="tabular"/>
+    <textstyle id="date" label="Date" show="true" font={Settings.font} color={Settings.color} size="0.36" opacity="0.8"/>
+    <texteffects/>
+    <backdrop/>
+    <shadow blur="0.08" opacity="0.3" y="0.02"/>
+  </properties>
+</settings>
+
+<div anchor="top" size="10" extend="texteffects backdrop shadow">
+  <p extend="time">{Time.text}</p>
+  <p extend="date">{Time.date}</p>
+</div>
+```
+
+The attributes of a ready-made group are its settings' defaults, written out or following another setting (`color={Settings.color}`). Its `id` is its tag unless it gives another, and its `label` the page's own name for it unless it gives one; only `<textstyle>` must give both. Its values are read as any group's, with `_` in an expression where the attribute has `-`: `Settings.shadow.opacity`, `Settings.backdrop.padding_x`.
+
+| Element | Its settings, with their defaults | On an element that names it |
+|---|---|---|
+| `<textstyle>` | see [Text styles](#textstyle) | The font, size, color and the rest of one text. |
+| `<animation/>` | `effect` (`fade`, `rise`, `zoom` or `none`; `fade`), `delay` (0 to 5 seconds; 0), `duration` (0 to 3 seconds; 0.4) | How the panel comes in: its `enter`, `enter-delay` and `enter-duration`. In the theme editor's Entrance card, Delay is the panel's `delay` (see [Where the person puts it](./markup.mdx#placement)); this group's `delay`, the component's own wait, is not listed beside it unless the person changed it before. |
+| `<shadow/>` | `opacity` (0.3), `blur` (0.1 em), `x` (0), `y` (0), `color` (`#000000`) | A shadow of all the panel draws, following the outlines of its words and graphics. |
+| `<glow/>` | `strength` (1), `radius` (0.3 em), `softness` (0.5), `spread` (0 em), `whiten` (0), `tint` (`own` or `color`; `own`), `color` (`#FFFFFF`) | Light round all it draws; see [Glow](#glow). |
+| `<reflection/>` | `edge` (`none`, `bottom`, `top`, `left` or `right`; `none`), `turn` (`false`), `opacity` (0.4), `length` (0.6), `gap` (0.05 em), `angle` (0), `perspective` (1), `skew` (0), `blur` (0 em) | The panel mirrored beyond one edge; see [Reflection](#reflection). |
+| `<backdrop/>` | see [Background plate](#backdrop) | A glow behind what it holds, or a plate round it. |
+| `<texteffects/>` | see [Text effects](#texteffects) | An outline, a glow and a gradient for all the words in it. |
+| `<blend/>` | `mode` (`normal`, `overlay`, `soft-light`, `screen`, `multiply` or `difference`; `normal`) | How the panel is laid over the wallpaper: its `mix-blend-mode`. |
+| `<datetime/>` | see [Date and language](#datetime) | Named by no element: it is for the whole component. |
+
+**The component's own CSS wins.** What a ready-made group gives is below the style sheet and the element's `style`. For an element that differs from its text style in one thing, write that one thing: `<p extend="date" style="font-weight: 700">`.
+
+**The version they need.** AnimeLogon 1.2 and earlier do not import a component, or a theme package with one, that uses any of these: `<textstyle>`; the newer attributes of `<backdrop>`, such as `fill`, `outline`, `drop`, `toggle` and `without`, or settings written in it; `gradient` and its attributes on `<texteffects>`; `<glow/>`; `<blend/>`; `<datetime/>`; `Time.format()`; `extend` on an element other than a panel; `extend:<id>`; more than 256 settings. A component that writes `<backdrop/>` and `<texteffects/>` with the attributes they had before works there as ever, without the newer settings.
+
+**Without ready-made groups.** A component may also write a group of its own and put its values into the panel's attributes or styles: in place of `<animation/>`, settings of its own for how it comes in, put into the panel's `enter`, `enter-delay` and `enter-duration`.
+
+## Text styles [#textstyle]
+
+`<textstyle id="…" label="…">` holds all the settings for how one text looks. Write one for each text of the component that is to be adjusted on its own, each with an `id` and a `label`; several elements may name the same one.
+
+| Attribute | Values | Default | Description |
+|---|---|---|---|
+| `font` | a font family | the component's default font | The font. |
+| `weight` | 100 to 900 | `400` | The font's weight. |
+| `size` | 0.05 to 2 | `1` | The font size, relative to the panel's. |
+| `color` | a color | `#FFFFFF` | The color. |
+| `opacity` | 0 to 1 | `1` | The opacity. |
+| `tracking` | -0.2 to 0.5 | `0` | The space between letters, relative to this text's font size. |
+| `rise` | -0.5 to 0.5 | `0` | How far it is raised in its line, or lowered when negative, relative to the panel's font size. |
+| `max` | 0 to 30 | `0` | The most it may be wide, relative to the panel's font size. Longer text stays on one line and is cut short with an ellipsis; 0 is no limit. |
+| `figures` | `proportional` `tabular` | `proportional` | The width of digits; with `tabular` it stays the same as a number changes. |
+| `style` | `normal` `italic` | `normal` | Upright or italic. |
+| `case` | `none` `upper` `lower` | `none` | Capitals or small letters, for Latin letters. |
+
+A few more say what the page offers:
+
+| Attribute | Description |
+|---|---|
+| `show="true"` or `show="false"` | Gives the text a switch, Show, and says whether it is on to begin with. While it is off, the elements that name the style are not there, as if written in an `{#if}`. Read as `Settings.<id>.show`. |
+| `toggle={Settings…}` | Shows a switch there is already on the text's row. Whether the text is shown is still for the markup to say. Not together with `show`. |
+| `without="max case"` | Settings not offered, apart by spaces. They are not on the page and have no key. One whose attribute is written keeps that value, which may follow another setting; for one whose attribute is not, the element keeps what its own CSS gives. |
+
+**Declaring a setting again.** A setting written in the `<textstyle>` with the name of one of these attributes takes the place of the ready-made one, to change its range, its name or its options. It must be of the same kind.
+
+**Settings of your own.** Any other setting written in the `<textstyle>` comes after the ready-made ones, for the component's own use.
+
+```svelte
+<settings>
+  <properties>
+    <textstyle id="quote" label="Quote" weight="300" without="rise case">
+      <number id="size" label="Relative size" default="3" min="0.2" max="8" step="0.1" unit="times"/>
+      <number id="gap" label="Space above" default="0.2" min="0" max="2" step="0.01" unit="em"/>
+    </textstyle>
+  </properties>
+</settings>
+
+<div anchor="center" size="4">
+  <p extend="quote" style="margin-top: {Settings.quote.gap}rem">…</p>
+</div>
+```
+
+## Text effects [#texteffects]
+
+`<texteffects/>` applies to all the words in the element that names it. As a rule the panel names it, and any component with words can offer it.
+
+| Attribute | Default | Description |
+|---|---|---|
+| `outline`, `outline-color`, `outline-opacity` | `0`, `#000000`, `1` | The outline's width (0 to 0.5 em), color and opacity. |
+| `glow`, `glow-color`, `glow-opacity` | `0`, `#FFFFFF`, `0.8` | How far the glow reaches (0 to 1 em), its color and opacity. |
+| `gradient` | `false` | Whether a gradient takes the place of the text's color. |
+| `gradient-colors`, `gradient-angle` | `#8FD3FF 0%, #C6B9FF 50%, #F3A6FF 100%`, `90` | The gradient's stops and angle; 0 degrees runs from bottom to top, 90 from left to right. |
+| `gradient-span` | `text` | `text`: each text has a gradient of its own; `panel`: all the words in the element that names `<texteffects/>` share one. |
+
+- A text is an element that names a `<textstyle>`; without one, the block the words are written in.
+- Words whose own CSS sets `-webkit-text-stroke` or `text-shadow` keep their own outline or glow.
+- The gradient takes the place of the text's color. An element that names a `<textstyle>` and whose own CSS sets `color` as well keeps that color, such as an "overdue" in the accent color; so does a part of a text that is given a `color` of its own. The `currentColor` that graphics and borders use is not affected.
+
+## Background plate [#backdrop]
+
+`<backdrop/>` draws a glow or a plate behind the element that names it. Its opacity is 0 by default, so a component that writes `<backdrop/>` shows no background until the person turns it up.
+
+| Attribute | Values | Default | Description |
+|---|---|---|---|
+| `opacity` | 0 to 1 | `0` | The opacity of all of it. |
+| `shape` | `glow` `plate` | `glow` | A glow that fades out all round, or a plate with round corners. All that follows but `color` is for a plate. |
+| `fill` | see below | `color` | How the plate is filled. |
+| `color` | a color | `#000000` | The base color, and the glow's. |
+| `radius` | 0 to 2 | `0.35` | Its corners (em). |
+| `padding-x`, `padding-y` | 0 to 3 | `0.6`, `0.4` | From the content to the plate's edge (em). The plate takes no room and moves nothing. |
+| `blur` | 0 to 2 | `0` | Blurs what is under the plate (em). |
+| `saturation` | 1 to 3 | `1.6` | How vivid what is blurred is, with the three fills that are glass. |
+| `outline` | 0 to 1 | `0` | How strong the line round the plate's edge is. |
+| `outline-color`, `outline-width` | a color, 0.005 to 0.3 | `#FFFFFF`, `0.0625` | That line's color and thickness (em). |
+| `outline-glow` | 0 to 2 | `0` | How far that line glows outward (em). |
+| `drop` | 0 to 1 | `0` | How dark the shadow under the plate is. |
+
+| `fill` | The plate | Settings shown while it is chosen |
+|---|---|---|
+| `acrylic` | What is under it, blurred, with the base color over it | `tint`: how strong the base color is, `0.4` by default |
+| `clear` | Glass that is almost transparent | |
+| `light` | Milky glass | `ink`: the color of dark text on it, `#16181D` by default; see `recolors` below |
+| `color` | The base color | |
+| `gradient` | A gradient | `colors`, `angle`: its stops and its angle, `135` degrees by default |
+| `picture` | A picture the person chooses | `picture`: the picture; `picture-blur`, `picture-dim`: its blur (em) and brightness, `0` and `1` by default. The base color until one is chosen |
+
+`acrylic`, `clear` and `light` need a `blur`: `<backdrop opacity="1" shape="plate" fill="acrylic" color="#101218" blur="1" outline="0.14" drop="0.3"/>` is the card of the built-in components.
+
+`toggle`, `without`, declaring a setting again and settings of your own work as in a [text style](#textstyle), except that there is no background while the switch `toggle` names is off. A `fill` declared again can leave out fills and add options of its own; an option AnimeLogon does not know is drawn as `color`, and the component puts its own content on the plate (`position: absolute; z-index: -1`).
+
+These are the author's alone and are not on the page:
+
+| Attribute | Description |
+|---|---|
+| `recolors={Settings.color}` | Gives the text the `ink` color while the plate is light; see below. |
+| `glow-reach="0.4 0.3 1.5"` | How far a glow goes past the content: a share of its height, a share of its width, and em on top. |
+| `sheen="0.07"` | How strong the light on the top of the plate is, 0 to 1. By default it depends on the fill; `color`, `gradient` and `picture` have none. |
+| `around="content"` | Makes the plate wider where something the element holds stands out beside it, on that side alone, such as an AM/PM placed past the time with `position: absolute`. Nothing else moves. `box`, the default, goes round the element's own box. |
+
+**Text on a light plate.** White text cannot be read on a light plate. With `recolors={Settings.color}`, `Settings.color` reads as the `ink` color whenever the plate is on and its fill is `light`; the markup, the styles and the text styles that follow it need nothing more.
+
+**Every other color setting with the same value as `Settings.color` changes with it**, whether it follows `Settings.color` or happens to be set to the same color. So a date and a progress bar that follow the component's color turn dark together, and what is set to another color stays as it is. The colors of the ready-made shadow, reflection, text effects and background plate are not affected. For a text that must always keep its own color, write the color in its style instead of taking it from a setting: `<p extend="title" style="color: #FFFFFF">`.
+
+## Date and language [#datetime]
+
+`<datetime/>` lets the person give one component a date format and a language of its own, whatever the clock settings say: 12.07, or Monday on a Chinese lock screen. It is written once, in `<settings>`, and no `extend` names it.
+
+```svelte
+<settings>
+  <datetime/>
+</settings>
+
+<div anchor="top" size="4">{Time.date}</div>
+```
+
+| Attribute | Values | Default | Description |
+|---|---|---|---|
+| `format` | `auto` `MM.dd` `M/d` `yyyy.MM.dd` `EEEE` `MMMM` `custom` | `auto` | What `Time.date` is written by. `auto` is the clock settings' date style. |
+| `pattern` | a [pattern](./runtime-data.mdx#time-format) | `MM.dd EEE` | The pattern for `custom`. While it is empty, the date is as with `auto`. |
+| `language` | `auto` `en` `zh-Hans` `zh-Hant` `ja` | `auto` | The component's language. `auto` is the lock screen's. |
+
+- `Time.date` follows the format, and so does `Time.format()` without a pattern.
+- All the component's words follow the language: `Time.date`, `Time.long`, `Time.dayname`, `Time.monthname`, `Time.ampm`, `Time.language`, `Locale`, [`t()`](./translation.mdx#t) and the names of places. Whether the clock has 12 or 24 hours stays as the clock settings say.
+- A component that puts its date together from `Time.month` and `Time.day` does not follow the format. Use `Time.date` where `Settings.datetime.format ~= "auto"`, or leave the format out: `<datetime without="format pattern"/>` has the language alone.
+
+## extend [#extend]
+
+`extend` lists the ids of the ready-made groups an element is drawn with, apart by spaces, each once, at most 8.
+
+| Written on | May name |
+|---|---|
+| A panel (a `<div>` at the top) | Every ready-made group but `<datetime/>` |
+| `<div>`, `<p>`, `<span>`, `<b>`, `<strong>`, `<i>`, `<em>`, `<s>`, `<small>`, `<button>` in a panel | `<textstyle>`, `<texteffects/>`, `<backdrop/>`, `<glow/>` |
+| `<spectrum>`, `<img>`, `<svg>`, `<chart>` in a panel | `<glow/>` |
+
+```svelte
+<settings>
+  <properties>
+    <shadow id="near" label="Near shadow" blur="0.04" opacity="0.5"/>
+    <shadow id="far" label="Far shadow" blur="0.2" opacity="0.25" y="0.06"/>
+  </properties>
+</settings>
+
+<div anchor="bottom" size="8" extend="near far">…</div>
+```
+
+`extend:<id>={condition}` names a group only while the condition holds: `<p extend="task" extend:late={task.overdue}>`.
+
+- It names groups by `id`, not by kind: with two shadows, each has an id, and the panel names the one it wants, or both.
+- `extend="…"` names at most one `<textstyle>`. With `extend:<id>={condition}` an element can name others, which go over the ones before while their conditions hold; what such a style does not say (left out with `without`, and no attribute written) stays as the ones before have it.
+- An inline element (such as a `<span>`) that names a background plate, a glow, or a text style with a most width, is laid out as an `inline-block`.
+- Shadows add up in the order named, 4 at most, and so do glows. They are apart from any `filter` or `box-shadow` in the sheet.
+- A panel comes in one way and is blended one way: it names at most one `<animation/>` and one `<blend/>`.
+- Naming anything else (a group of the component's own, or an id with no ready-made group) is an error where it is written. A ready-made group no element names is drawn with by none, and `parser` notes it.
+
+## Glow [#glow]
+
+`<glow/>` draws light round what names it: a whole panel, or one element of it. The light follows the outlines of the words, pictures and graphics, in their own colors or in one you choose, and lies behind them. Declare it in `<settings>` (in `<properties>`, as a rule) and name it in an `extend`; the person adjusts it under Properties. The built-in components write `<glow strength="0"/>`, so that nothing glows until the person turns the strength up.
+
+```svelte
+<settings>
+  <properties>
+    <glow strength="2" radius="0.5"/>
+  </properties>
+</settings>
+
+<div anchor="center" size="12">
+  <spectrum shape="ring" mode="line" extend="glow" style="width: 3rem; height: 3rem"/>
+</div>
+```
+
+| Setting | Values | Default | Description |
+|---|---|---|---|
+| `strength` | 0 to 10 | `1` | How dense the light is. 1 is a soft glow; from about 3 it is nearly solid close by, and keeps its colors. 0 draws none. |
+| `radius` | 0.02 to 2 | `0.3` | How far the light reaches (em). |
+| `softness` | 0 to 1 | `0.5` | 0 keeps the light close by; 1 spreads it evenly over the whole radius. |
+| `spread` | 0 to 0.5 | `0` | Grows what glows by that much before it is blurred, which thickens the glow of thin lines and small text (em). |
+| `whiten` | 0 to 1 | `0` | How far what glows, and the light close to it, turns white, as a neon tube does: the brighter its color the more, and black not at all. What shows a picture keeps its own colors, and only the light turns white. 0 keeps the colors. |
+| `tint` | `own` `color` | `own` | The colors of what glows, or `color` for all of it. |
+| `color` | a color | `#FFFFFF` | That one color. |
+
+- On a panel, all its words and graphics glow, but not the background plate under them. On an element, that element and what it holds. To have only a spectrum glow, name the glow on the `<spectrum>`.
+- The light takes no room and no presses, and a panel's shadows are not cast by the light of the panel or of a spectrum. It fades with what it is on, by its `opacity` and by a spectrum's `idle-opacity`.
+- A glow is worked out again each time what it is on is drawn. Round a spectrum or an element that keeps changing, that is every frame: name it there only if it is meant to glow.
+
+## Reflection [#reflection]
+
+A panel can stand on glass, mirrored beyond one edge of its box and fading away from it. Declare the ready-made `<reflection/>` in `<settings>` (in `<properties>`, as a rule) with its defaults, and name it in the panel's `extend`; the person can turn it on or off or change it for each placement under Properties in the theme editor.
+
+```svelte
+<settings>
+  <properties>
+    <reflection edge="bottom" opacity="0.45" length="0.7" gap="0.05" angle="-20"/>
+  </properties>
+</settings>
+
+<div anchor="bottom" size="6" extend="reflection">…</div>
+```
+
+| Setting | Default | Description |
+|---|---|---|
+| `edge` | `none` | The edge of the box the reflection appears beyond: `bottom`, `top`, `left` or `right` (the box around a plate backdrop, if there is one). `none` draws none. |
+| `turn` | `false` | For a panel that is turned: `true` mirrors it beyond its own edge, so that the reflection turns with it. With `false` it is mirrored beyond that side of the box around the turned panel, straight down, up or to a side of the screen, so that the reflection leans the other way, as in still water. |
+| `opacity` | `0.4` | 0 to 1: its opacity right at the edge. |
+| `length` | `0.6` | 0.1 to 1: how far it fades to nothing, as a share of the panel's size across that edge. It never shows more than the panel. |
+| `gap` | `0.05` | 0 to 1 em: how far beyond the edge it starts. |
+| `angle` | `0` | -75 to 75 degrees: folds it about the edge, in perspective. Positive folds it towards the viewer, like the floor in front of the panel or the other wall at a corner; negative folds it away. |
+| `perspective` | `1` | 0 to 3: how strongly a folded reflection shows perspective, the parts nearer the viewer larger. `0` is none: the far end is as wide as the near one, and the reflection is only shorter. However strong it is, the far end is at most 5 times as wide. |
+| `skew` | `0` | -60 to 60 degrees: slants it to a side, as with light from the side; it stays joined to the edge. Positive goes right beyond the top or bottom edge, and down beyond the left or right one; with `turn` on, as the panel itself has them. |
+| `blur` | `0` | 0 to 0.5 em: softens it. |
+
+The reflection shows all the panel draws, its backdrop and shadows too, but not the blur of frosted glass. It is not part of the panel's box, so it neither moves the panel nor takes presses. Only panels that name it have one: to mirror only a spectrum, give the words above it a panel of their own without `extend`. A short, wide panel such as a spectrum reflects best.

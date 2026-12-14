@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/*
+ * The accent is the AnimeLogon settings app's own (`--accent` in its tokens),
+ * so the docs and the app read as one product. The dark theme takes the app's
+ * lighter dark-mode accent, which white text does not contrast with enough, so
+ * buttons there carry dark text instead.
+ */
+@theme {
+  --color-fd-primary: #2f6fe4;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #2f6fe4;
+}
+
+:root {
+  --color-fd-primary: #2f6fe4;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #2f6fe4;
+}
+
+.dark {
+  --color-fd-primary: #4a8af4;
+  --color-fd-primary-foreground: #0b1220;
+  --color-fd-ring: #4a8af4;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}

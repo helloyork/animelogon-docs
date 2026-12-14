@@ -1,0 +1,97 @@
+---
+title: Make a moving landscape wallpaper
+description: Add water, clouds, light dust and a camera movement to a photograph of a lake, and build a theme from it.
+---
+
+This tutorial turns a still photograph into a moving theme: ripples run across the lake, the clouds drift slowly, and light dust floats in the air. No experience in drawing or animation is needed, and it takes about 10 minutes.
+
+<LoopVideo src="/static/img/docs/tutorials/moving-landscape.en" label="The finished theme: ripples run across the lake, the clouds drift to the right, and the mountains stay still" pause="Pause" play="Play" />
+
+## Prepare the photograph [#photo]
+
+Download the practice photograph <a href="/static/files/tutorials/lake-at-dusk.jpg" download>lake-at-dusk.jpg</a> (3840×2160). It is published under CC0 and can be used and changed freely.
+
+You can also use a photograph of your own. Photographs with water, clouds or lights suit moving effects best. A width of at least 2560 pixels is recommended.
+
+## 1. Create the project [#create]
+
+1. Select **Create a wallpaper** in the theme library to open the Editor.
+2. Under **New project**, select **Picture or PSD…**, then select the photograph.
+
+The photograph becomes the background of the project, and a clock is added near the top. Changes are saved automatically, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes any step.
+
+## 2. Add ripples to the lake [#water]
+
+1. Select **Background** in the **Layers** list, then click **Add effect** in the properties panel on the right.
+2. Click **Water** under **Distortion**. The Editor switches to the mask brush and waits for the area of the water to be painted. In this example the lake takes up the lower half of the picture, so no painting is needed: press <kbd>Esc</kbd> to return to the properties panel.
+3. Under **Mask** at the bottom of the **Water** card, select **Lower half**, then set **Edge** to `52`.
+4. The horizontal line on the stage is the horizon. Drag it up to where the lake meets the foot of the mountains, where **Horizon** is about `51.8`.
+5. Set **Strength** to `55` and **Glints** to `70`.
+
+![The settings of Water: the horizon lies on the shore, and the mask is Lower half](/static/img/docs/tutorials/moving-landscape-water.en.webp)
+
+Click **Play** below the stage or press <kbd>Space</kbd> to play or pause the animation. The farther from the horizon, the larger the ripples, which gives the water its perspective.
+
+## 3. Make the clouds drift [#clouds]
+
+1. Click **Add effect** again, then click **Drifting clouds** under **Distortion**.
+2. Set **Amount** to `3` and **Speed** to `8`.
+
+**Drifting clouds** applies to the upper half of the picture by default, which includes the mountain peaks, so they bend along with the clouds. The following steps take the peaks out of the area the effect applies to:
+
+1. Under **Mask** on the **Drifting clouds** card, click **Paint**. The red area is where the effect applies.
+2. Select **Click** on the toolbar.
+3. Hold <kbd>Alt</kbd> and click the red part of each of the three peaks. The mountain at the point clicked is removed from the area.
+4. Under **Selection** in the properties panel, set **Amount** to `40`, click **Contract**, then click **Feather**. This leaves a gap between the area and the mountains, and softens its edge.
+5. Press <kbd>Esc</kbd> to finish.
+
+![The mask of Drifting clouds: the red area covers the sky and leaves out the peaks](/static/img/docs/tutorials/moving-landscape-mask.en.webp)
+
+Play the animation again. Now only the clouds move, and the mountains stay still.
+
+## 4. Add light dust and a camera movement [#dust]
+
+1. Click **+** at the top of the **Layers** list and select **Light dust**.
+2. Under **Particles** in the properties panel, set **Amount** to `30` and **Size** to `14`.
+3. Click **+** again and select **Slow camera**. The whole picture starts to zoom and pan slowly, while the clock stays in place.
+
+![The finished project, with Light dust, Background and Camera](/static/img/docs/tutorials/moving-landscape-done.en.webp)
+
+## 5. Preview and build the theme [#build]
+
+1. Click **Preview lock screen** or press <kbd>F5</kbd>. Press any key to simulate waking, and press <kbd>Esc</kbd> to close the preview.
+2. Click **Build theme**, then select **Yes** at the User Account Control prompt.
+3. When a message says that the theme has been built, click **Show theme library**, then select the new theme.
+4. Press <kbd>Win</kbd>+<kbd>L</kbd> to lock the computer and see the result.
+
+The project and the theme are independent of each other. After changing the project, click **Build theme** again to update the theme. See [Build the theme](../editor/building.mdx#build).
+
+## Use other photographs [#other-photos]
+
+Choose effects according to what the photograph shows:
+
+| In the photograph | Effect | Description |
+|---|---|---|
+| A lake, the sea, a river | Water | Move the horizon to the far end of the water. Where the water has an irregular shape, paint the mask with the brush. |
+| Clouds, mist, an aurora | Drifting clouds | Take buildings, mountains and trees out of the mask. |
+| A night sky | Stars | A particle style that adds points of light of changing brightness to the sky. |
+| Snow or rain | Snow, Rain | Particle styles. |
+| Lamps, windows, neon signs | Glow, Flicker | Use the mask to limit the effect to the light source. |
+| Sunlight through trees or clouds | Light rays | Move **Source** to where the sun is. |
+
+All effects are listed in [Effects](../editor/effects.mdx#list).
+
+## Troubleshooting [#troubleshooting]
+
+### The lake has no ripples [#no-waves]
+
+**Lower half** is not selected under **Mask**, or the horizon lies below most of the water. **Water** does not change the picture above the horizon.
+
+### The outline of the mountains appears twice [#double-peak]
+
+The area of **Drifting clouds** comes too close to the mountains. Open the mask of the effect again and click **Contract** and **Feather** once more, or lower the **Amount** of the effect.
+
+## Next steps [#next]
+
+- [Put the clock behind the foreground](./clock-behind.mdx): separate part of the picture into a layer.
+- [Make a branch sway in the wind](./swaying-branch.mdx): create swaying with bones.

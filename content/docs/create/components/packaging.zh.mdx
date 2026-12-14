@@ -1,0 +1,162 @@
+---
+title: 发布与主题包
+description: 组件库中的分类和预览、示例值、打包为 .alcomp、修改已发布的组件，以及随主题包分发组件。
+---
+
+## 组件库中的分类与预览 [#library]
+
+设置程序的「组件库」按分类列出所有已安装的组件，并显示每个组件的预览。`<meta>` 指定分类和预览图：
+
+```svelte
+<meta format="2" name="今日" author="你的名字" category="tasks" preview="assets/preview.png"/>
+```
+
+`category` 取以下单词之一：
+
+| `category` | 分类 |
+|---|---|
+| `time` | 时间与日期 |
+| `weather` | 天气 |
+| `media` | 媒体与音乐 |
+| `tasks` | 日程与待办 |
+| `system` | 系统状态 |
+| `text` | 文字与问候 |
+| `picture` | 图片与装饰 |
+| `control` | 控制 |
+
+`<meta description>` 的说明显示在组件的卡片上（前两行）和详情面板中，并按设置程序的界面语言从组件的翻译表中获取译文，见[多语言](./translation.mdx#meta)。
+
+未指定分类，或指定了本版本不支持的单词时，组件归入「其他」。组件的来源（内置、单独安装、随主题或插件安装）和权限由 AnimeLogon 自动判断，无需声明。
+
+`preview` 指定 `assets/` 中的一张图片，用于代替组件的渲染效果。建议使用组件在锁屏上的截图，宽高比为 16:10 或更宽。未指定时，AnimeLogon 在当前壁纸上单独绘制该组件，电池和播放内容使用虚构的数据，Feed 使用模块的示例值；组件库不启动后台脚本。
+
+## 示例值 [#samples]
+
+Feed 模块使用 `sample` 指定示例值，列表使用 `<item>` 指定示例项，其属性为各字段的示例值：
+
+```svelte
+<feed>
+  <text id="city" label="城市" sample="上海"/>
+  <list id="tasks" label="待办事项">
+    <text id="title" label="事项" required="true"/>
+    <toggle id="done" label="已完成"/>
+    <item title="提交报告" done="true"/>
+    <item title="给家里打电话"/>
+  </list>
+</feed>
+```
+
+- 示例值按其表示的值书写：开关写作 `true` 或 `false`，数字写作数字，地点写作 `"纬度,经度"` 或 `"纬度,经度,名称"`，其他模块写作文字。
+- 示例值必须为该模块接受的值。列表最多 20 个示例项。
+- 示例值仅用于组件库和主题编辑器的预览，从不写入 Feed，也从不显示在锁屏上。
+
+## 打包为 .alcomp [#alcomp]
+
+```powershell
+parser pack my-component my-component.alcomp
+```
+
+`parser` 先按导入的规则检查文件夹，然后生成 `.alcomp` 文件。也可直接分享组件文件夹，由接收者导入其中的 `component.alc`。
+
+组件和主题包中的文件名，以及路径中的每一段，均不能使用 Windows 为设备保留的名称：`con`、`prn`、`aux`、`nul`、`com1` 至 `com9`、`lpt1` 至 `lpt9`，不区分大小写，且无论是否包含扩展名（如 `nul.png`、`components/con.alcomp`）。Windows 10 无法创建此类文件，因此导入被拒绝，并说明原因。
+
+安装组件的方式：
+
+- 双击 `.alcomp` 文件；
+- 在「组件库」中选择「导入…」，然后选择 `.alcomp` 文件或组件文件夹中的 `component.alc`；
+- 在主题编辑器中选择「添加组件」。
+
+导入前显示[安装确认](./permissions.mdx#confirmation)。由于锁屏在用户登录之前即显示组件，组件保存在仅管理员可写入的位置，因此正式安装时，Windows 请求一次管理员批准。在沙盒窗口中导入无需批准，见[开发与调试](./tools.mdx#sandbox)。
+
+## 清单 manifest.json [#manifest]
+
+`parser pack` 打包时，根据 `component.alc` 生成 `manifest.json` 并添加到 `.alcomp` 中，供商店、网页等不读取组件的场合显示名称、说明和权限。设置程序导出主题包时，包中的每个 `.alcomp` 也包含同样的清单。
+
+```json title="manifest.json"
+{
+  "manifest": 1,
+  "format": 2,
+  "lang": "zh-CN",
+  "text": [
+    {"lang": "zh-CN", "name": "问候", "description": "按一天中的时段问候。"},
+    {"lang": "en", "name": "Greeting", "description": "Greets you for the time of day."},
+    {"lang": "ja", "name": "あいさつ", "description": "Greets you for the time of day."}
+  ],
+  "author": "你的名字",
+  "category": "text",
+  "preview": "",
+  "permissions": [
+    {"id": "network", "of": ["https://api.met.no/*"]},
+    {"id": "backend", "of": []}
+  ],
+  "sha256": "…"
+}
+```
+
+| 字段 | 内容 |
+|---|---|
+| `manifest` | 清单格式的版本，当前为 `1`。 |
+| `format` | 组件格式，`2`。 |
+| `lang` | `<meta lang>`；未指定时为空字符串。 |
+| `text` | 每种语言的名称和说明：首先为原文语言，然后按书写顺序为各 `<strings>` 表的语言。每种语言的文字与该语言的读者所见的文字相同：表中缺少的条目按[语言表的选择顺序](./translation.mdx#choosing)选取，上例中日语表没有说明，因此使用英语的说明。 |
+| `author`、`category`、`preview` | `<meta>` 的同名属性；未指定时为空字符串。 |
+| `permissions` | [安装确认](./permissions.mdx#confirmation)列出的各项，顺序相同：`id` 为项目，`of` 为该项涉及的地址、按键或命名空间的调用；不包含作者对用途的说明。 |
+| `sha256` | `component.alc` 的 SHA-256，64 位小写十六进制。 |
+
+- 清单由打包过程生成，请勿手动编写：组件文件夹中包含 `manifest.json` 时，`parser check` 和 `parser pack` 均报告错误。
+- 导入时，设置程序仍完整读取组件，并核对清单：缺少清单，或清单与组件的内容（包括权限）不一致时，均拒绝导入。因此，清单无法虚报组件的功能和权限。
+- 读取清单时无需解析组件。后续版本可能增加字段，读取时请忽略无法识别的字段；`manifest` 版本更高的清单需要更新版本的 AnimeLogon。
+
+## 修改已发布的组件 [#updating]
+
+修改已有用户使用的组件时，请注意以下几点，以免用户的调整失效：
+
+- **保持设置的 `id` 不变。** 用户和主题对设置的修改按 `id` 保存。
+- **将新面板添加在已有面板之后。** 用户对面板位置和大小的调整按面板的顺序保存。
+- **Store 的声明变化会影响已保存的数据。** 从声明中删除的键，其数据随之删除；类型更改的键恢复为默认值。
+- **命名空间由组件独占。** 另一个组件使用相同的命名空间时，导入被拒绝。
+
+## 随主题包分发 [#theme-package]
+
+主题包（`.altheme`）可携带组件，与壁纸一起分享。在主题包的 `theme.xml` 中，使用 `<component>` 放置组件，使用 `<set>` 指定该放置的设置：
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="2" name="傍晚" author="你的名字">
+  <wallpaper ref="wallpaper.mp4" fit="fill"/>
+  <component id="clock" ref="clock">
+    <set key="p1.anchor" value="bottom-left"/>
+    <set key="time.weight" value="300"/>
+  </component>
+  <component id="today" ref="components/today.alcomp">
+    <set key="ink" value="#FFE0B0"/>
+  </component>
+</theme>
+```
+
+- `<component id ref visible?>`：每个主题最多 64 个。
+  - `id` 为此放置的名称：以小写字母开头，最多 16 个字符，由小写字母、数字和 `-` 组成，在主题中唯一，不能为 `wallpaper` 或 `fit`。同一个组件可使用不同的 `id` 放置多次。
+  - `ref` 为内置组件的 id（`parser builtin` 列出全部内置组件），或包中的文件 `components/<名称>.alcomp`。`<名称>` 为 1 至 32 个字符，由小写字母、数字、`_` 和 `-` 组成，以字母或数字开头。主题中放置了格式 2 组件，或放置了 AnimeLogon 1.0 的五个内置组件（`clock`、`battery`、`media`、`countdown`、`spectrum`）以外的内置组件时，请写 `format="2"`。
+  - `visible`：`true`（默认）或 `false`。
+- `<set key value>`：每个组件最多 128 个。`key` 可为以下之一：
+  - 设置的键：顶层设置为 `<id>`，组中的设置为 `<组>.<id>`；
+  - 面板的位置、大小、旋转、倾斜和入场延迟：`p1.anchor`、`p1.offset-x`、`p1.offset-y`、`p1.margin`、`p1.size`、`p1.rotate`、`p1.rotate-y`、`p1.rotate-x`、`p1.perspective`、`p1.plane`、`p1.reflection-plane`、`p1.delay`（`p1` 为第一个面板，依此类推；`resize="none"` 的面板没有 `size`），以及 `resize="free"` 的面板的 `p1.width`、`p1.height`。
+
+  显示主题时，组件不接受的值被忽略。要查看内置组件的设置键，请使用 `parser builtin clock` 输出其 `component.alc`。主题使用 `<set>` 指定格式 2 特有的键（组中的设置 `<组>.<id>`，或包含 `_` 的 id）时，也请写 `format="2"`：AnimeLogon 1.0 无法识别这些键。
+- 在包中，每个格式 2 组件以独立的 `.alcomp` 文件保存在 `components/` 中，按原样存储，每个最大 256 MB。
+
+将主题文件夹打包为主题包：
+
+```text
+evening\
+  theme.xml
+  wallpaper.mp4
+  components\
+    today.alcomp
+```
+
+```powershell
+parser pack evening Evening.altheme
+```
+
+`.altheme` 为不压缩（存储）的 zip 文件。壁纸、背景音乐、图层和字体的写法见[主题包格式](../themes/package.mdx)。`parser check Evening.altheme` 按导入的规则检查生成的主题包，并报告组件不接受的 `<set>` 值。

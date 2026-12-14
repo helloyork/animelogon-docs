@@ -1,0 +1,126 @@
+---
+title: 与其他程序通信
+description: 使用 <namespace> 允许电脑上的其他程序调用组件的操作，并接收组件发出的事件。
+---
+
+同步脚本、其他应用的插件或计划任务可通过 `animelogon.exe` 的命令行与组件通信：调用组件声明的操作并获取返回值，或接收组件发出的事件。例如，同步工具将待办事项传递给锁屏上的组件，用户在锁屏上勾选某项后，同步工具收到通知。
+
+## 通信方向 [#directions]
+
+| 方向 | 写法 | 返回值 |
+|---|---|---|
+| 锁屏上的界面 → 后台脚本 | 后台脚本定义 `function Service.x(…)`，标记或界面脚本调用 `Service.x(…)` | 有 |
+| 后台脚本 → 锁屏上的界面 | 声明 `<signal name="x" handler={fn}/>`，后台脚本调用 `Signals.x(value)` | 无，仅作为通知 |
+| 其他程序 → 后台脚本 | `<namespace>` 中的 `<action>`，命令行 `animelogon.exe call` | 有，为字符串 |
+| 后台脚本 → 其他程序 | `<namespace>` 中的 `<event>`，后台脚本调用 `Events.x(text)` | 无 |
+
+前两个方向在组件内部，见[后台脚本](./backend.mdx#calls)和[界面脚本](./frontend.mdx#signal)。本页介绍后两个方向。
+
+## namespace [#namespace]
+
+```svelte
+<namespace name="you.today">
+  <action name="set-tasks" handler={Service.setTasks} description="同步工具替换待办事项列表"/>
+  <event name="ticked" description="在锁屏上勾选了某项待办事项"/>
+</namespace>
+```
+
+- `name`：由若干段组成，以 `.` 连接；每段以小写字母开头，由小写字母、数字和 `-` 组成；最多 64 个字符。建议以作者名开头，例如 `you.today`。
+- 每个组件最多一个命名空间，由该组件独占：导入时，如果已安装的其他组件使用了同名的命名空间，则拒绝导入，并指明该组件。
+- 至少包含一个 `<action>` 或 `<event>`，各最多 16 个。每项均需包含 `description`；在安装确认中，说明收起在该项后的「⋯」中。
+- 组件必须包含后台脚本。
+
+### action [#actions]
+
+`<action>` 为其他程序调用的入口：
+
+- `name`：以小写字母开头，由小写字母、数字和 `-` 组成，例如 `set-tasks`。
+- `handler`：后台脚本的函数，写作 `handler={Service.<名字>}`。
+- 处理函数接收一个字符串（最长 64 KB），返回一个字符串作为返回值，或返回 `nil, "原因"` 表示失败。
+
+```lua
+-- 同步工具运行：animelogon.exe call you.today set-tasks "[{\"title\":\"买牛奶\"}]"
+function Service.setTasks(text)
+  local tasks, why = json.decode(text)
+  if not tasks then return nil, why end
+  Feed.tasks = tasks              -- 按列表的字段检查，不符合时在这一行报错
+  return "ok"
+end
+```
+
+### event [#events]
+
+`<event>` 为组件发送给其他程序的事件：
+
+- `name`：以字母开头，由字母、数字和 `_` 组成。后台脚本以 `Events.<名字>` 调用事件，因此按驼峰命名（如 `taskDone`）。
+- 后台脚本调用 `Events.ticked(text)` 发出事件，`text` 必须是字符串，最大 16 KB。
+- 每个组件可连续发出 10 个事件，之后限制为每秒一个。
+
+```lua
+onChange(function(object, keys, from)
+  if object == "Feed" and from == "screen" then
+    Events.ticked(json.encode(Feed.tasks))
+  end
+end)
+```
+
+## 命令行 [#cli]
+
+已登录用户会话中的任何程序均可运行以下命令。传入和返回的内容均为字符串。
+
+### call [#call]
+
+```text
+animelogon.exe call <命名空间> <操作> <文字>
+animelogon.exe call <命名空间> <操作> -        （从标准输入读取文字）
+```
+
+将文字传递给该操作的处理函数，并在标准输出中打印返回值。
+
+- 仅在该组件的后台脚本运行时有效，即用户已锁屏且屏幕上显示该组件时。
+- 后台脚本未运行时，命令立即以退出代码 `6` 退出，不排队。是否重试由调用方决定。
+- 每位用户对同一个命名空间可连续调用 10 次，之后限制为每秒一次。
+
+| 退出代码 | 含义 |
+|---|---|
+| `0` | 处理函数已返回，返回值已打印。 |
+| `1` | 无法连接 AnimeLogon 服务（未安装或未运行），或连接中断。 |
+| `2` | 命令行参数无法识别。 |
+| `3` | 无法读取文字，或文字超过 64 KB。 |
+| `4` | 没有已安装的组件使用该命名空间，或命名空间中没有该操作。 |
+| `5` | 处理函数失败，原因已打印。 |
+| `6` | 该组件的后台脚本当前未运行，请稍后重试。 |
+| `7` | 调用过于频繁，请稍后重试。 |
+| `8` | 后台脚本未及时响应。 |
+
+### listen [#listen]
+
+```text
+animelogon.exe listen <命名空间> <事件> [--once]
+```
+
+在标准输出中逐行打印组件发出的事件，每行一个 JSON 字符串，ASCII 以外的字符写作 `\u` 转义。
+
+- 事件等待接收方接收：没有程序监听期间发出的事件，在下次运行 `listen` 时按从旧到新的顺序打印。
+- 每个事件仅打印给一个接收方，且仅限于发生该事件的锁屏所属的用户；在开机登录界面上发出的事件可由任何用户接收。
+- 每位用户最多保留 256 个事件，超出时首先丢弃最旧的事件。事件打印后即被移除；无法写出的事件保留给下一个接收方。
+- 指定 `--once` 时，打印第一个事件后以 `0` 退出；否则持续运行，直至被结束。服务中断（例如更新）时，在一分钟内尝试重新连接，之后以 `1` 退出。无法连接服务时以 `1` 退出，参数无法识别时以 `2` 退出。
+
+### 在 PowerShell 中使用 [#powershell]
+
+`animelogon.exe` 是 Windows 程序，而非控制台程序。在 PowerShell 中，仅当程序的输出通过管道传出时，PowerShell 才等待程序结束并设置 `$LASTEXITCODE`：
+
+```powershell
+$animelogon = "$env:ProgramFiles\AnimeLogon\animelogon.exe"
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)   # 以 UTF-8 写入标准输入
+Get-Content tasks.json -Raw -Encoding UTF8 | & $animelogon call you.today set-tasks - | Out-Host
+& $animelogon listen you.today ticked | ForEach-Object { $_ | ConvertFrom-Json }
+```
+
+包含引号的文字（如 JSON）请通过标准输入（`-`）传递：Windows PowerShell 5.1 将参数传递给其他程序时，不转义其中的双引号。
+
+在批处理文件中，`cmd` 等待程序结束；在 `cmd` 命令提示符中，请使用 `start /wait`。Node.js 的 `child_process`、Python 的 `subprocess` 等通过自身的管道启动程序，无需额外处理。
+
+## 安全性 [#security]
+
+已登录用户会话中的任何程序均可调用任何命名空间，并接收任何事件。AnimeLogon 根据组件的声明检查每一次写入；外部调用仅能到达组件声明的处理函数，无法直接读写组件的数据。安装确认列出组件的每个操作和事件及其说明。

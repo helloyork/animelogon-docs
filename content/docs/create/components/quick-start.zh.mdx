@@ -1,0 +1,97 @@
+---
+title: 快速上手
+description: 编写一个显示时间和日期的组件，在沙盒中导入，并添加到主题。
+---
+
+本页介绍如何编写一个位于屏幕左下角的时钟。该组件显示时间和日期，用户可设置颜色以及是否显示秒。
+
+## 编写 component.alc [#write]
+
+新建文件夹 `corner-clock`，在其中新建 UTF-8 编码的文本文件 `component.alc`：
+
+```svelte title="corner-clock/component.alc"
+<meta format="2" name="角落时钟" author="你的名字" category="time"/>
+
+<settings>
+  <toggle id="seconds" label="显示秒" default="false"/>
+  <color id="ink" label="颜色" default="#FFFFFF"/>
+</settings>
+
+<div anchor="bottom-left" size="9" style:color={Settings.ink}>
+  <p class="row">
+    <span class="time">{Time.text}</span>
+    {#if Settings.seconds}
+      <span class="seconds">{string.format("%02d", Time.second)}</span>
+    {/if}
+  </p>
+  <p class="date">{Time.date}</p>
+</div>
+
+<style>
+  .row { display: flex; align-items: baseline; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .seconds { margin-left: 0.15rem; font-size: 0.4em; opacity: 0.7; }
+  .date { margin-top: 0.15rem; font-size: 0.32em; }
+</style>
+```
+
+![角落时钟](/static/img/docs/components/corner-clock.zh.png)
+
+各部分的说明如下：
+
+- `<meta>` 必须位于第一行。`format="2"` 指定格式版本，`name` 指定组件在组件库中显示的名称，`category="time"` 将组件归入「时间与日期」分类。
+- `<settings>` 声明两项设置：一个开关和一种颜色。两项设置显示在主题编辑器中该组件的页面上，在标记中通过 `Settings.seconds` 和 `Settings.ink` 读取。
+- 最外层的 `<div>` 是一个面板。`anchor="bottom-left"` 将面板置于屏幕左下角，`size="9"` 将面板的字号设置为屏幕高度的 9%。`style:color={Settings.ink}` 将设置的颜色用作文字颜色，面板中的元素均继承该颜色。
+- `<p>` 表示段落，`<span>` 表示段落中单独设置样式的文字。`{…}` 中为表达式：`Time.text` 是按 AnimeLogon 时钟设置格式化的时间，`Time.date` 是日期。
+- `{#if Settings.seconds}` … `{/if}` 仅在开关开启时显示秒。
+- `<style>` 是样式表，语法与网页的 CSS 相同。`rem` 是面板的字号，`em` 是元素自身的字号，因此组件随屏幕和用户设置的大小缩放。
+
+## 在沙盒中测试 [#sandbox]
+
+沙盒是使用独立数据的 AnimeLogon 窗口。在沙盒中导入内容无需管理员批准，也不影响正在使用的主题和锁屏。
+
+1. 打开 PowerShell，然后运行：
+
+   ```powershell
+   & "$env:ProgramFiles\AnimeLogon\animelogon.exe" --sandbox D:\component-test
+   ```
+
+   AnimeLogon 1.2.1 及更早的版本安装在其他磁盘时，请将路径替换为实际的安装位置。
+2. 在「组件库」中选择「导入…」，然后选择 `corner-clock` 文件夹中的 `component.alc`。
+3. 在「主题库」中选择任一主题的「自定义」，然后在「组件」下选择「添加组件」，添加「角落时钟」。
+4. 预览中显示该组件。选择该组件后，可在右侧调整「显示秒」和「颜色」，也可拖动面板以更改位置和大小。
+
+导入时，AnimeLogon 对文件进行完整检查。文件包含错误时，导入对话框显示错误原因和所在的行号。
+
+## 检查与预览 [#check]
+
+安装 [alc](./tools.mdx#alc) 后，可直接检查和预览组件，无需使用设置程序：
+
+```powershell
+cd corner-clock
+alc check
+alc shot -o out.png
+```
+
+`alc check` 按导入时的规则检查文件；`alc shot` 以与锁屏相同的方式运行组件数秒，然后将画面保存为 `out.png`；`alc dev` 打开持续预览的窗口，保存文件后自动刷新。如果已从源码构建 AnimeLogon，也可使用 `skin_preview` 在图片上绘制组件：
+
+```powershell
+skin_preview wallpaper.jpg out.png --skin corner-clock\component.alc --time 21:05:30 seconds=true
+```
+
+详见[开发与调试](./tools.mdx)。
+
+## 打包与分享 [#pack]
+
+```powershell
+alc pack
+```
+
+生成的 `.alc\build\corner-clock.alcomp` 文件可直接分享。接收者双击该文件，或在「组件库」中选择「导入…」，即可安装。正式安装组件时，Windows 请求一次管理员批准：锁屏在任何用户登录之前即显示组件，因此组件保存在仅管理员可以写入的位置。
+
+## 后续步骤 [#next]
+
+- 允许用户在「数据」页中填写待办事项：[数据](./data.mdx)
+- 添加可点按的按钮：[按钮、滑块与按键](./interaction.mdx)
+- 从网络获取天气：[联网与取数](./network.mdx)
+- 更多完整的组件：[示例](./examples.mdx)

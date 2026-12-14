@@ -1,0 +1,87 @@
+---
+title: CSS reference
+description: The CSS properties, values and selectors a component may use, and what is not supported.
+---
+
+A component's styles follow CSS's rules: selectors, specificity, inheritance, computed values and the box model are as in a browser. This page lists what AnimeLogon supports. A property or value it does not support is refused on its line when the component is imported, with what to write instead.
+
+## Values [#values]
+
+| Kind | Supported |
+|---|---|
+| Lengths | `rem` (the panel's font size), `em`, `px` (a sixteenth of a `rem`), `%`, `vw` `vh` `vmin` `vmax`; see [Units](./markup.mdx#units). |
+| Functions | `calc()` `min()` `max()` `clamp()`, `var()` with custom properties (`--name`). |
+| Colours | `#RGB` `#RGBA` `#RRGGBB` `#RRGGBBAA`, the CSS colour names, `transparent`, `currentColor`, `rgb()` `hsl()`, `color-mix(in srgb, …)`. |
+| Gradients | `linear-gradient()` `radial-gradient()` `conic-gradient()`. |
+| Easing | `linear` `ease` `ease-in` `ease-out` `ease-in-out`, `cubic-bezier()`, `steps()`. |
+
+A `style` attribute and a `style:` directive may hold expressions; the `<style>` sheet is static and holds none.
+
+## Selectors and rules [#selectors]
+
+- Element names, `.class`, `#id`, `*`; descendant, `>`, `+` and `~` combinators. A selector chains at most 16 compound selectors (`.a > p span` is three); a longer one is refused at import.
+- `:first-child` `:last-child` `:only-child` `:nth-child()` `:nth-last-child()` `:not()`.
+- `:hover` `:active` `:focus` `:focus-visible` `:focus-within`, on buttons, sliders and elements with [pointer events](./interaction.mdx#pointer); `:state(pending)`, on a button waiting for its backend to answer; see [Buttons, sliders and keys](./interaction.mdx#button).
+- `::before` and `::after`.
+- `@keyframes`; see [Motion](./motion.mdx#keyframes).
+
+Attribute selectors, nesting (`&`) and `!important` are not supported. Nor are `@media`, `@font-face` and `@import`: for fonts, use a font setting or a font file the theme carries; to bring in another file, use `<import>`.
+
+## Limits [#limits]
+
+These limits keep a component from running away; a normal component comes nowhere near them:
+
+- A value with its `var()` filled in holds at most 16,384 characters, and filling one value in replaces at most 1024 `var()`, those in the custom properties it reads included. A value past either limit is invalid when computed, as one whose `var()` names a property that does not exist: a property then takes its inherited or initial value, and a custom property has no value.
+- Styling all the elements of one evaluation has a bound on its work: each selector of the sheet tried at each element, each other element a combinator looks at, each declaration applied (those of `style` attributes and keyframes too), an element's own custom properties and the length of values with `var()` filled in all count. Once it is reached, the sheet and the elements' own styles no longer apply, and the elements left have only what they inherit and the browser's default styles. The built-in components use less than a fiftieth of it.
+
+## Properties [#properties]
+
+| Kind | Properties |
+|---|---|
+| Boxes | `display` `box-sizing` `width` `height` `min-width` `min-height` `max-width` `max-height` `aspect-ratio` `margin` `padding` (each side, and the logical ones) `overflow` `overflow-x` `overflow-y` `overflow-clip-margin` `visibility` |
+| Placing | `position` `top` `right` `bottom` `left` `inset` (and the logical ones) `z-index` |
+| Flex layout | `flex` `flex-direction` `flex-wrap` `flex-flow` `flex-grow` `flex-shrink` `flex-basis` `order` `justify-content` `align-items` `align-self` `align-content` `place-content` `place-items` `place-self` `gap` `row-gap` `column-gap` |
+| Borders and corners | `border` and each side's width, style and colour, `border-radius` and each corner |
+| Words | `color` `font` `font-family` `font-size` `font-weight` `font-style` `font-variant-numeric` `font-feature-settings` `letter-spacing` `word-spacing` `line-height` `text-align` `text-transform` `text-decoration` (and its parts) `text-shadow` `text-overflow` `text-box` `white-space` `word-break` `overflow-wrap` `vertical-align` `line-clamp` `-webkit-text-stroke` `paint-order` `-al-marquee-speed` |
+| Backgrounds | `background` `background-color` `background-image` `background-size` `background-position` `background-repeat` `background-clip` (also written `-webkit-background-clip`) `background-origin` |
+| Effects | `opacity` `box-shadow` `filter` `backdrop-filter` `mix-blend-mode` `isolation` |
+| Transforms | `transform` `translate` `rotate` `scale` `transform-origin` |
+| Motion | `transition` `animation` and all their parts |
+| Images and SVG | `object-fit` `object-position` `fill` `stroke` `fill-opacity` `stroke-opacity` `stroke-width` `stroke-dasharray` `stroke-dashoffset` `stroke-linecap` `stroke-linejoin` |
+| Other | `pointer-events` `accent-color` `appearance` `content` |
+
+## Differences from a browser [#differences]
+
+| Property | Note |
+|---|---|
+| `display` | `block` `inline` `inline-block` `flex` `inline-flex` `none` `contents`. A panel and the children of a flex container are blocks. |
+| `position` | `static` `relative` `absolute`. A panel is only `static` or `relative`, and takes no offsets or `margin`: its anchor, margin and offsets place it. |
+| `font-family` | Only fonts installed for all users, or font files the theme carries. |
+| `text-overflow` | Also `-al-marquee`: words wider than their box scroll round in it, `-al-marquee-speed` saying how fast (a length a second). |
+| `text-box` | `trim-both cap alphabetic` sets the words' box from the top of their capitals to their baseline. |
+| `background-image` | `url()` names a picture of the component's `assets/`, such as `url(assets/stripes.png)`, or holds one expression that gives a [picture from data](./graphics.mdx#image), such as `url({Media.cover})`. It never names a web address or a file on the computer. |
+| `background-clip` | `border-box` `padding-box` `content-box` `text`. With `text` the background is not painted on the box but fills the letters of the element's words and of the elements it holds (not those placed with `position: absolute`), within its border box. The words' colour is painted over it, as in a browser; to show the background alone, write `color: transparent`. It is painted as part of the letters' fill, so a `text-shadow` shadow or glow stays beneath it and an outline with `paint-order: stroke` outside the letters; a browser paints the shadow over it. Words that scroll round (`-al-marquee`) move through the background of the element they scroll in, and carry that of an inline element with them. |
+| `filter` | `blur()` `brightness()` `contrast()` `grayscale()` `hue-rotate()` `invert()` `opacity()` `saturate()` `sepia()` `drop-shadow()`. |
+| `backdrop-filter` | `blur()` and the other functions of `filter`, on what is under the element, the wallpaper included; frosted glass and acrylic are under "Glass and blending". |
+| `mix-blend-mode` | On a panel, blends it with the wallpaper; in a panel, with what the panel drew before, at most 8 a panel. |
+| `transform` | `translate()` `rotate()` `scale()` `skew()` `matrix()` with their one-axis forms, and `perspective()`; not the properties of 3D transforms. |
+| `accent-color` | The colour of a slider's dragged part and knob. |
+| `appearance` | `none`: a slider draws nothing, keeping only where it is dragged, for other elements to show it. |
+| `pointer-events` | `none`: buttons, sliders and elements with pointer events do not respond to the pointer. |
+| `content` | On `::before` and `::after` only: words in quotes, or `none`. |
+
+## Not supported [#unsupported]
+
+| Written | Instead |
+|---|---|
+| `display: grid` and `grid-*` | Flex layout (`display: flex`). |
+| `float` `clear` | Flex layout. |
+| Tables, multi-column layout | Flex layout. |
+| `position: fixed` `position: sticky` | A panel is placed by its anchor; in a panel, use `absolute`. |
+| `clip-path` `mask` | `border-radius` with `overflow: hidden`. |
+| `outline` | `border` or `box-shadow`. |
+| `-webkit-text-fill-color` | `color`; with `background-clip: text`, `color: transparent` shows the background alone. |
+| `cursor` `user-select` `resize` | Not needed: the lock screen's pointer does not change with what it is over, nothing can be selected, and a panel's `resize` attribute says how the person may resize it. |
+| `writing-mode` `direction` `text-indent` `hyphens` | Not supported. |
+| `perspective` `transform-style` `backface-visibility` | 3D transforms are not supported. |
+| `zoom` | `scale`. |

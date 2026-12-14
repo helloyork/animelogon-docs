@@ -1,0 +1,245 @@
+---
+title: Markup and styles
+description: Write, style and lay out what a panel shows in ALC (HTML/CSS-like syntax), and where a component sits on the screen and how large.
+---
+
+The markup follows the declarations and describes what the component shows on the lock screen. It is written in ALC (HTML/CSS-like syntax). Styles go in an element's `style` attribute, or in the `<style>` sheet at the end of the file.
+
+```svelte
+<div anchor="bottom-left" size="9" class="clock">
+  <p class="row"><span class="time">{Time.text}</span><span class="ampm">{Time.ampm}</span></p>
+  <p class="date">{Time.date}</p>
+</div>
+
+<style>
+  .clock { filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35)); }
+  .row { display: flex; align-items: baseline; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ampm { margin-left: 0.2rem; font-size: 0.32em; }
+  .date { margin-top: 0.15rem; font-size: 0.32em; }
+</style>
+```
+
+## Panels [#panel]
+
+Each `<div>` at the top of the markup is a panel. A panel is what the person drags and resizes in the theme editor, and nothing but `<div>` is written at the top of the markup. Only a panel takes these placing attributes:
+
+| Attribute | Value | Default | Description |
+|---|---|---|---|
+| `anchor` | `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right` | `top` | Where on the screen the panel is placed. |
+| `size` | 1 to 200 | `10` | The panel's font size, in percent of the screen's height; see [Units](#units). The person can make a panel as large as four screens each way; see [Where the person puts it](#placement). |
+| `margin` | 0 to 40 | `7` | Distance from the screen edges the anchor is next to, in percent of the screen's shorter side. |
+| `offset-x` | -500 to 500 | `0` | Moves the panel right, or left when negative, in percent of the screen's width. |
+| `offset-y` | -500 to 500 | `0` | Moves the panel down, or up when negative, in percent of the screen's height. |
+| `rotate` | -180 to 180 | `0` | Degrees the panel is turned clockwise about the point of its box its anchor holds, or counterclockwise when negative. |
+| `rotate-y` | -75 to 75 | `0` | Degrees the panel is tilted about a vertical axis, seen in perspective: its right side goes away from the viewer, or its left side when negative. See [Tilt](#tilt). |
+| `rotate-x` | -75 to 75 | `0` | Degrees the panel is tilted about a horizontal axis, seen in perspective: its top goes away from the viewer, or its bottom when negative. |
+| `perspective` | 0 to 3 | `1` | How much larger the nearer parts of a tilted panel look. At `0` its far side is as large as its near side. |
+| `plane` | `none` or 6 numbers | `none` | The plane the panel lies on, in place of `rotate-y`, `rotate-x` and `perspective`. See [Fitting the corners](#plane). |
+| `reflection-plane` | `none` or 3 numbers | `none` | The plane its reflection lies on, in place of the reflection's `angle`, `perspective` and `skew`. See [Fitting the corners](#plane). |
+| `delay` | 0 to 60 | `0` | Seconds after the wallpaper appears before anything of the panel's entrance begins: its `enter-delay` counts from then, and its CSS animations start then. See [Where the person puts it](#placement). |
+| `enter` | `fade` `rise` `zoom` `none` | `fade` | How the panel comes in when the lock screen appears: fades in, rises while fading in, grows while fading in, or appears at once. |
+| `enter-delay` | 0 to 10 | `0` | Seconds after the wallpaper appears before the panel comes in. |
+| `enter-duration` | 0 to 5 | `0.4` | Seconds the panel takes to come in. |
+| `resize` | `scale` `none` `free` | `scale` | How the person may resize the panel in the theme editor; see [Where the person puts it](#placement). |
+| `width`, `height` | em | — | With `resize="free"`, the box the person resizes. |
+| `label` | 1 to 40 characters | — | The panel's name in the theme editor. Words, never an expression. |
+| `extend` | ids of ready-made groups | — | Draws the panel with the values of ready-made groups (text style, text effects, background plate, shadow, glow, reflection, entrance); see [Settings](./settings.mdx#extend). |
+
+A panel is placed by its anchor, margin and offsets, which the person can change. So a panel takes no CSS that would move it: `position: absolute`, the offsets such as `top` and `left`, and `margin`. `position: relative` does not move it and may be written: it makes the panel the box its absolutely positioned elements are placed in.
+
+A panel is as wide as what it holds, by default. A panel wider than the room between its margins is drawn smaller as a whole.
+
+## Elements [#elements]
+
+| Element | Description |
+|---|---|
+| `<div>` | A block. A `<div>` at the top of the markup is a panel. |
+| `<p>` | A paragraph. Unlike in a browser, it has no margins above or below. |
+| `<span>` | Words within a line, to style them on their own. |
+| `<b>` `<strong>` `<i>` `<em>` `<s>` `<small>` `<br>` | Bold, italic, struck through, smaller words and a line break, styled as in a browser. |
+| `<img>` | An image or an animation; see [Images, graphics and charts](./graphics.mdx#image). |
+| `<svg>` | Vector graphics; see [Images, graphics and charts](./graphics.mdx#svg). |
+| `<chart>` | A line, area or bar chart; see [Images, graphics and charts](./graphics.mdx#chart). |
+| `<spectrum>` | An audio spectrum; see [Images, graphics and charts](./graphics.mdx#spectrum). |
+| `<button>` | Something to press, with no system button look; see [Buttons, sliders and keys](./interaction.mdx#button). |
+| `<input type="range">` | A slider to drag; see [Buttons, sliders and keys](./interaction.mdx#slider). |
+| `<sound>` | A sound, showing nothing; see [Buttons, sliders and keys](./interaction.mdx#sound). |
+
+Words may be written in any element, such as `<p>{Battery.percent or "--"}%</p>`. A literal `<` or `&` is written `&lt;` or `&amp;`. White space is treated as CSS's `white-space` says: by default, a run of white space is one space.
+
+## Units [#units]
+
+A panel's `size` is its font size, in percent of the screen's height: `size="10"` is a font size of 10% of the screen's height.
+
+| Unit | What it is |
+|---|---|
+| `rem` | The panel's font size. `font-size: 0.5rem` is 5% of the screen's height (with `size="10"`). |
+| `em` | The element's own font size. |
+| `px` | A sixteenth of a `rem`, as in a browser whose root font size is 16 pixels. |
+| `%` | Of the containing block, as in CSS. |
+| `vw` `vh` `vmin` `vmax` | 1% of the screen's width, height, shorter side and longer side. |
+
+A component written in `rem` and `em` grows and shrinks with the screen's resolution and the size the person gives it. A large clock's `size` is usually 8 to 14; a small component in a corner, 2 to 4.
+
+## Styles [#styles]
+
+Styles are written four ways, which may be mixed:
+
+| Written | What it does |
+|---|---|
+| `style="..."` | The element's own style. It may hold expressions, each with its unit after it: `style="font-size: {Settings.size}em; color: {Settings.ink}"`. See [expressions](./expressions.mdx#expressions) for one without a value. |
+| `style:property={expression}` | Sets one property. Where the expression is `nil`, the property is not set: `style:width={Battery.percent .. "%"}`. |
+| `class:name={condition}` | Gives the element the class while the condition holds: `class:low={Battery.percent < 20}`. |
+| `<style>` | The sheet, at the end of the file, one for the component. The sheet is static: it holds no expressions. |
+
+The sheet takes element, class and id selectors and `*`; descendant, `>`, `+` and `~` combinators; structural pseudo-classes such as `:first-child`, `:nth-child()` and `:not()`; `::before` and `::after`; and `@keyframes`. Specificity, inheritance and the cascade are as in CSS.
+
+Settings reach styles through expressions. A value used in more than one place is easier written as a CSS variable:
+
+```svelte
+<div anchor="top" style="--ink: {Settings.ink}; --shade: {Settings.shade}">
+  ...
+</div>
+
+<style>
+  p { color: var(--ink); }
+  .plate { background: rgba(0, 0, 0, var(--shade)); }
+</style>
+```
+
+The properties and values AnimeLogon takes, and what it does not, are in the [CSS reference](./css.mdx).
+
+## Words [#text]
+
+The font, size, weight, colour, letter spacing and the rest of the words are CSS. For the person to adjust a text, declare the ready-made `<textstyle>` and name it in the element's `extend`, with none of that CSS to write; see [Settings](./settings.mdx#textstyle).
+
+```css
+.time { font-family: "Segoe UI Variable Display"; font-size: 2em; font-weight: 600; letter-spacing: -0.02em; }
+```
+
+- **Fonts.** The lock screen can use only fonts installed for all users. A font file imported into AnimeLogon is named by the SHA-256 of its contents (lowercase hexadecimal) instead of a family name. Such a name may begin with a digit, which CSS takes only in quotes: write the value of a `<font>` setting in quotes, `font-family: '{Settings.font}'`. Without a font, or with one the computer does not have, Segoe UI Variable Display or Segoe UI is used.
+- **Icons.** `font-family: "Segoe Fluent Icons"` (Segoe MDL2 Assets on Windows 10), written as a character reference such as `&#xE95F;`, or as `"\u{E95F}"` in an expression.
+- **Line height.** A line's box is as tall as in a browser. For words whose box runs from the top of their capitals to their baseline, close to the letters, write `text-box: trim-both cap alphabetic`.
+- **Cutting short.** With `overflow: hidden`, `white-space: nowrap` and `text-overflow: ellipsis`, words wider than their box end in an ellipsis; `line-clamp: 3` shows three lines at most. `text-overflow: -al-marquee` scrolls them round in their box; see [Motion](./motion.mdx#marquee).
+- **Outline and glow.** `-webkit-text-stroke` draws an outline round the letters, and with `paint-order: stroke` only its outer half shows; `text-shadow` draws a glow or a shadow. For the person to set both, declare the ready-made `<texteffects/>`; see [Settings](./settings.mdx#texteffects).
+- **Gradient letters.** `background-clip: text` has the background fill the letters rather than the element's box; with `color: transparent` as well, only the background shows, as in `background: linear-gradient(90deg, #FFD6A5, #FF8FAB); background-clip: text; color: transparent`. A glow or a shadow stays beneath the background, and an outline with `paint-order: stroke` outside the letters; see [CSS reference](./css.mdx#differences). `<texteffects/>` offers a gradient too, for the person to turn on and adjust.
+
+## Shadows and backdrops [#shadow-backdrop]
+
+Shadows and backdrops are CSS:
+
+| Effect | Written |
+|---|---|
+| A shadow of what a panel holds | `filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35))` on the panel, following the outlines of words and graphics. |
+| A box's shadow | `box-shadow`. |
+| A plate with round corners | `background`, `border-radius` and `padding`. |
+| A soft glow | A `::before` placed behind what the panel holds, its background a `radial-gradient()`. |
+
+For the person to adjust a shadow or a backdrop under Properties, declare the ready-made `<shadow/>` or `<backdrop/>` group in `<settings>` and name it in the panel's `extend`; see [Settings](./settings.mdx#backdrop). Acrylic, a gradient, a picture as the plate and an edge that glows are all in `<backdrop/>`, with nothing to write yourself.
+
+## Layout [#layout]
+
+Elements stand one under another by default. `display: flex` sets an element's children in a row or a column, with `gap`, `justify-content`, `align-items` and the rest as in CSS.
+
+An element with `position: absolute` is placed by `left`, `top` and the like from its nearest positioned ancestor, and may overlap others. `rotate`, `scale`, `translate` and `transform` move, scale and turn an element without moving anything else, about the point `transform-origin` says. In this dial, the marks and hands stand at the middle and turn about it:
+
+```svelte
+<div anchor="top-right" size="5" class="dial">
+  {#each {0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330} as a}
+    <span class="mark" style:transform={"rotate(" .. a .. "deg) translateY(-1.4em)"}></span>
+  {/each}
+  <span class="hand hour" style:rotate={Time.hour % 12 * 30 + Time.minute / 2 .. "deg"}></span>
+  <span class="hand minute" style:rotate={Time.minute * 6 .. "deg"}></span>
+</div>
+
+<style>
+  .dial { position: relative; width: 4em; height: 4em; }
+  .mark, .hand { position: absolute; left: 2em; bottom: 2em; background: #FFFFFF; transform-origin: 50% 100%; }
+  .mark { width: 0.08em; height: 0.3em; margin-left: -0.04em; }
+  .hand.hour { width: 0.12em; height: 1.1em; margin-left: -0.06em; }
+  .hand.minute { width: 0.07em; height: 1.6em; margin-left: -0.035em; }
+</style>
+```
+
+The functions of `transform` apply right to left: `rotate(30deg) translateY(-1.4em)` moves the mark 1.4 em up, then turns it 30 degrees about the middle.
+
+## Where the person puts it [#placement]
+
+Whatever settings a component offers, the person can drag each of its panels in the theme editor and set its position, offsets, margin, size, rotation and entrance delay. What they set wins over what the markup writes, an expression included.
+
+- The theme editor lists the panels in the order they are written, those in blocks too (a panel an `{#each}` repeats moves as one). Where there is more than one, each is named by its `label`.
+- What the person sets is kept by the panels' order. When changing a component people already use, add new panels after the ones there are.
+- Any panel can be rotated; a component cannot prevent it. A panel turns about the point of its box its anchor holds: the middle of its top edge for `anchor="top"`, its middle for `center`, a corner for a corner. Its anchor and offsets put that point where they put it on a panel that is not turned, so when what the panel holds grows or shrinks, the panel grows or shrinks away from that point and does not move. The theme page turns a panel about its middle and moves its offsets to keep it there. Everything in the panel turns with it, its shadows, glass, backdrop and spectra included; its reflection is mirrored straight down, beyond the lowest point of the turned panel, unless its `turn` is on ([Reflection](./settings.mdx#reflection)). `Pointer` is measured on the panel's box as if it were not turned.
+- Any panel can be tilted (`rotate-y`, `rotate-x`, `perspective`), as it can be rotated; see [Tilt](#tilt). The person can also lay it on a flat surface in the wallpaper by its corners; see [Fitting the corners](#plane).
+- At the size your component gives it, a panel wider than the space between its margins (one with a spectrum: wider than the screen) is drawn smaller to fit, such as one with a long title, or a frame on a narrower screen. The person can make it larger than that and larger than the screen, up to four times the screen each way, and place it partly past the screen's edges, which cut it off: a quarter of it stays on the screen in each direction, or a quarter of the screen where the panel is longer than the screen. Larger than that, it is drawn smaller to fit. A panel as long as the screen (`width: 100vw`) is centred on it. On a screen taller than wide, a panel stays within its margins across it (one with a spectrum within the screen's width), and is drawn smaller to fit.
+- Any panel's entrance can be delayed (`delay`); a component cannot prevent it. During the delay nothing of the panel shows; then it comes in by its `enter-delay`, `enter` and `enter-duration`, and its CSS animations (`animation`) start, as if the panel were drawn for the first time then. The theme page's previews and stills show the panel as it is once it has come in.
+
+`resize` says how the person may resize a panel:
+
+| `resize` | In the theme editor |
+|---|---|
+| `scale` (the default) | Dragging a corner scales the whole panel. |
+| `none` | It can only be moved; its size stays as the markup writes it. |
+| `free` | As `scale`, and dragging an edge changes the box's width or height. The panel's `width` and `height` attributes are the box's size to begin with (em). |
+
+A panel whose box may change should place what it holds by the box rather than stretch it. What a panel holds can read its box in em as `Panel.width` and `Panel.height`, 0 for a panel without a box to resize.
+
+```svelte
+<div anchor="bottom" size="4" resize="free" width="8" height="1" class="bar">
+  <span class="fill" style:width={Panel.width - 0.4 .. "em"}></span>
+</div>
+
+<style>
+  .bar { display: flex; align-items: center; justify-content: center; border-radius: 0.2em; background: rgba(0, 0, 0, 0.3); }
+  .fill { height: 0.12em; border-radius: 0.06em; background: #FFFFFF; }
+</style>
+```
+
+### Tilt [#tilt]
+
+`rotate-y` and `rotate-x` tilt the whole panel, which is then seen in perspective. The person can tilt any panel on the theme page, under **Properties › 3D transform**; what the markup writes is where it starts:
+
+```html
+<div anchor="left" size="8" rotate-y="25">
+  <p>{Time.format("H:mm")}</p>
+</div>
+```
+
+- The panel is turned by `rotate` first, in its own plane, and then tilted, as CSS's `perspective() rotateX() rotateY()` would about the middle of its box. The point its anchor holds stays where it is.
+- Each panel is seen from straight in front of its own middle, so it looks the same wherever it is placed. At a `perspective` of `1` the eye is 12 em away, at `2` half as far; it never comes so near that a part of the panel is enlarged more than three times.
+- Panels are drawn in their order, each whole: however two of them are tilted, one never cuts into the other.
+- Everything in the panel is tilted with it: shadows, glass, backdrop, spectra and its reflection, which lies in the panel's own plane. Buttons and sliders are pressed and dragged where they are seen.
+- Only a whole panel is tilted. `rotateX()`, `rotateY()` and `perspective` in the CSS of an element inside it are not supported.
+
+#### Fitting the corners [#plane]
+
+Under **Properties › 3D transform** the person can choose **Corners** for **Set by** and then drag each of the panel's four corners in the preview, or those of its plate where it has the ready-made one, so that the panel lies on a wall, a screen or another flat surface in the wallpaper. The theme page writes the result to `plane`, and to `reflection-plane` when **Fit reflection** is on and the two far corners of the reflection are dragged. The two are rarely written by hand.
+
+- `plane` is `a b d e g h`. From the point the panel's anchor holds, in em, what lies at (x, y) on the panel is seen at ((a·x + b·y) / w, (d·x + e·y) / w), where w = 1 + g·x + h·y.
+- What is kept is the plane, not where the four corners are: when what the panel holds gets wider or taller, it goes on along the same plane and is not stretched. The size, position and rotation can still be set on their own; the panel turns within that plane.
+- `reflection-plane` is `s b c`. From the middle of the edge the reflection appears beyond, in em, what is at u along the edge and d beyond it is seen at (u + s·d) / w along it and b·d / w beyond it, where w = 1 + c·d. The edge itself always stays against the panel.
+- No part of the panel is enlarged without limit: where what it holds would come too near the viewer, the perspective is made weaker.
+
+## Glass and blending [#glass]
+
+`backdrop-filter` shows what is under an element -- the wallpaper and the panels drawn before -- through its filters, and draws the element's own background and content over that. Besides `blur()`, the other functions of `filter` work too, such as `saturate()` and `brightness()`. A translucent white background lightens it and a black one darkens it, as frosted glass; blurred, made more vivid, with a translucent colour and a thin light edge over it, it is acrylic:
+
+```svelte
+<div anchor="bottom-left" size="2.2" class="card">
+  <p>Acrylic</p>
+</div>
+
+<style>
+  .card { padding: 0.75em 1em; border-radius: 1.2em; border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(20, 22, 28, 0.38); backdrop-filter: blur(0.7em) saturate(1.6); }
+</style>
+```
+
+The glass is cut to the element's border box, every corner rounded as its top left one is; it fades in and out with its panel, not with the element's own `opacity`. The built-in cover card is an acrylic card by default, a place to start from.
+
+`mix-blend-mode` says how an element is laid over what is under it, with CSS's values. On a panel, the panel is blended with the wallpaper, its reflection too; on an element in a panel, the element is blended with what the panel drew before it, at most 8 a panel. For the person to choose how a panel is blended, declare the ready-made `<blend/>` and name it in the panel's `extend`; see [Settings](./settings.mdx#ready-made).
+
+A panel's glass is drawn first, as without blending, and the rest of the panel is blended over it.
+
+Both act on the wallpaper and on panels drawn before, and previews in the settings app show them as the lock screen does. Over a video, a scene or a web page, which the preview plays itself, a panel that is blended is drawn over those that are not, whatever their order; where a theme spans several displays, it is shown there without blending.

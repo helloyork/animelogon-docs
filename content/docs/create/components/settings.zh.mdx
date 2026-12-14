@@ -1,0 +1,454 @@
+---
+title: 设置
+description: 使用 <settings> 声明主题编辑器中每个放置可调整的内容，以及预设的文字样式、文字效果、背景底板、阴影、光晕、倒影、混合、日期与语言和入场动画。
+---
+
+`<settings>` 声明用户可在主题编辑器中为组件的每个放置调整的内容。其结构与组件页面的结构一致：文件中的嵌套关系即页面上的显示层次。
+
+面板的位置和大小无需声明，始终由主题编辑器提供，见[标记与样式](./markup.mdx#placement)。
+
+## 结构 [#structure]
+
+| 位置 | 在组件页面上的显示 |
+|---|---|
+| `<settings>` 中 | 第一张卡片「外观」 |
+| `<toggle>` 中 | 该开关下方，开关开启时显示（指定 `while="off"` 时，在开关关闭时显示） |
+| `<choice>` 的 `<option>` 中 | 该选择项下方，选择相应选项时显示 |
+| `<settings>` 中的 `<group>` | 单独一张卡片，标题为组的 `label` |
+| `<settings>` 中的预设组 | 单独一张卡片；`<animation/>` 是「入场动画」卡片 |
+| `<properties>` 中 | 「属性」卡片：每个组和预设组占一行，单击后进入单独的页面 |
+
+```svelte
+<settings>
+  <font id="font" label="字体"/>
+  <color id="color" label="颜色" default="#FFFFFF"/>
+  <toggle id="shade" label="背景遮罩" default="true">
+    <number id="strength" label="不透明度" default="0.22" min="0" max="1" step="0.01" unit="percent"/>
+  </toggle>
+
+  <group id="content" label="显示内容">
+    <toggle id="date" label="日期" default="true"/>
+  </group>
+
+  <animation/>
+
+  <properties>
+    <group id="date" label="日期" toggle={Settings.content.date}>
+      <color id="color" label="颜色" default={Settings.color}/>
+      <number id="size" label="相对大小" default="0.36" min="0.05" max="2" step="0.01" unit="times"/>
+    </group>
+    <shadow blur="0.08" opacity="0.3" y="0.02"/>
+  </properties>
+</settings>
+
+<div anchor="top" size="10" extend="animation shadow" class="clock"
+     style="--shade: {Settings.shade and Settings.strength or 0}">
+  <p style:font-family={Settings.font ~= "" and ('"' .. Settings.font .. '"') or nil} style:color={Settings.color}>{Time.text}</p>
+  {#if Settings.content.date}
+    <p style:color={Settings.date.color} style:font-size={Settings.date.size .. "em"}>{Time.date}</p>
+  {/if}
+</div>
+
+<style>
+  .clock { padding: 0.3em 0.5em; border-radius: 0.35em; background: rgba(0, 0, 0, var(--shade)); }
+</style>
+```
+
+设置的值通过表达式应用于样式：`style:属性={…}` 设置一个属性，`style="--名称: {…}"` 定义一个供样式表使用的 CSS 变量，见[标记与样式](./markup.mdx#styles)。
+
+## 设置的类型 [#kinds]
+
+| 元素 | 表达式中的值 | 属性 |
+|---|---|---|
+| `<number>` | 数字 | `min`、`max`、`step`：省略时，滑块的范围为 0 至 100，步长为 1，因此应指定全部三项，如 `min="0" max="1" step="0.01"`；`unit`、`zero`（见下文） |
+| `<toggle>` | `true` 或 `false` | 子元素：开关下方显示的设置 |
+| `<choice>` | 所选 `<option>` 的 `value`；使用 `from` 且未选择时为 `nil` | 子元素 `<option value="…" label="…"/>`，选项中可包含选择该选项时显示的设置；`from`（见[从数据页获取选项](#options-from-feed)） |
+| `<color>` | `"#RRGGBB"` 或 `"#RRGGBBAA"` | |
+| `<colors>` | 色标，如 `"#8FD3FF 0%, #F3A6FF 100%"`（1 至 8 个）；两个色标位于同一位置时（如 `"#FF4D8D 50%, #35C4FF 50%"`）形成清晰的分界，全部如此时形成色带。页面上显示渐变和色带的编辑器 | 必须指定 `default` |
+| `<date>` | `"YYYY-MM-DD"`；页面上显示日期选择器 | 必须指定 `default` |
+| `<text>` | 字符串，最多 `max` 个字符（1 至 128） | `max` |
+| `<font>` | 字体名称，`""` 表示默认字体；导入的字体文件以其 SHA-256 表示，因此在 CSS 中使用时需要加引号：`style:font-family={Settings.font ~= "" and ('"' .. Settings.font .. '"') or nil}` | |
+| `<place>` | 表 `{lat, lon, id, name, names, tz}`，见[地点](#places)；页面上显示城市搜索框 | 必须指定 `default`，如 `"31.23,121.47"` |
+| `<picture>` | 用户从电脑上选择的一张图片，作为[来自数据的图片](./graphics.mdx#image)用于 `<img>` 的 `src` 或 CSS 背景图的 `url()`：已选择图片时为 `"file#<64 位十六进制数>"`，未选择时为 `nil`；页面上显示缩略图，以及选择和移除图片的按钮 | 不支持 `default`：使用 `src={Settings.photo or "assets/frame.png"}`，可在未选择图片时显示组件中的文件 |
+
+`<picture>` 的值是 AnimeLogon 所保存的图片副本的 id：设置程序解码用户选择的文件（使用第一帧，按 EXIF 方向校正，保留透明部分，长边最大 2048 像素），锁屏仅绘制解码后的像素。标记和脚本无法访问图片本身，仅能读取该字符串；`<fetch>` 不能引用 `<picture>`。未选择图片时，该值在锁屏、开机登录界面、锁屏预览和主题库的预览图中均为 `nil`；组件库和主题页的预览使用一张示例图片代替（由 AnimeLogon 绘制的山丘与天空），以便在选择图片之前查看和放置组件。需要图片的部分应位于 `{#if Settings.photo}` 中。
+
+```svelte
+<settings>
+  <picture id="photo" label="照片"/>
+</settings>
+
+{#if Settings.photo}
+  <div anchor="center" size="12">
+    <img src={Settings.photo} style="width: 4em; height: 3em; object-fit: cover; border-radius: 0.3em"/>
+  </div>
+{/if}
+```
+
+`<number>` 可指定页面上的显示方式，不影响标记读取的值：
+
+| `unit` | 页面上显示为 |
+|---|---|
+| `percent` | 0 至 1 的比例显示为整数百分比（0.35 显示为 35%） |
+| `em`、`seconds`、`hz`（整数赫兹）、`degrees`、`times` | 数字后显示相应单位 |
+| `weight` | 字体的字重名称（常规、半粗……），值为 100 至 900 |
+| 省略 | 普通数字 |
+
+`zero="none"` 使页面在值为 0 时显示「无」，适用于以 0 表示关闭某项效果的设置，例如 `<number id="flow" unit="seconds" zero="none"/>`。
+
+## 共同的属性 [#common]
+
+每项设置包含以下属性：
+
+- `id`：小写字母开头，由小写字母、数字和 `_` 组成，最多 32 个字符。
+- `label`：显示在页面上的名称。
+- `detail`：可选的说明文字。
+- `default`：默认值（`<picture>` 除外，该类型没有默认值）。
+
+`label` 和 `detail` 使用原文语言书写，其他语言的译文取自翻译表，见[多语言](./translation.mdx)。
+
+**跟随另一项设置的默认值。** `default={Settings.color}`（或 `{Settings.组.id}`）使本项设置跟随同类型的另一项设置：用户更改之前，使用所跟随设置的值；恢复默认值后，重新跟随。例如，日期的颜色可跟随组件的颜色，也可单独设置。支持多级跟随，但不能形成循环。
+
+## 设置的键与读取 [#keys]
+
+- 顶层设置通过 `Settings.<id>` 读取，保存在该放置的 `<id>` 键下。
+- 组中的设置通过 `Settings.<组>.<id>` 读取，保存在 `<组>.<id>` 键下。因此，每个组可以有各自的 `color` 或 `size`。
+- 顶层设置和组共用同一套名称；组中只能包含设置，不能包含其他组。组的 `id` 不能是 `p` 加数字（此类名称表示面板）。
+
+**开关下的设置。** `<toggle>` 中的设置在开关开启时显示；指定 `while="off"` 时，在开关关闭时显示。此类设置的读取方式与所在层级的其他设置相同。嵌套在开关中的开关不能再包含设置。
+
+**选项下的设置。** `<choice>` 的 `<option>` 中的设置在选择该选项时显示在该选择项下方。其写法与开关下的设置相同（不使用 `while`），读取方式与所在层级的其他设置相同；无论选择哪个选项，标记均可读取此类设置。一项设置只能位于一个选项中，多个选项共用的设置应位于 `<choice>` 之后。选项中的设置不能再包含设置；`<choice>` 位于开关或选项中时，其选项也不能包含设置。
+
+```svelte
+<choice id="look" label="样式" default="solid">
+  <option value="solid" label="常规"/>
+  <option value="outline" label="空心描边">
+    <number id="stroke" label="描边宽度" default="0.025" min="0.005" max="0.1" step="0.005" unit="em"/>
+  </option>
+  <option value="gradient" label="渐变">
+    <colors id="gradient" label="渐变" default="#FFD6A5 0%, #C6B9FF 100%"/>
+  </option>
+</choice>
+```
+
+**组。** `<group id="…" label="…">` 包含若干设置。`toggle={Settings…}` 指定该组所在行（或卡片）上显示的开关，该开关通常也在标记中决定相应部分是否显示。
+
+**属性。** `<properties>` 在 `<settings>` 中最多出现一次，对应「属性」卡片。该元素不是必需的，但按照约定，除 `<animation/>` 以外的预设组均位于其中，使所有组件在同一位置提供此类设置。对于位于 `<properties>` 之外的预设组，`parser` 给出提示。
+
+最多 320 项设置（包括组和预设组中的设置；AnimeLogon 1.2 及更早的版本为 256 项），32 个组。
+
+**设置与数据的区别。** 设置属于某个主题中的某个放置。在所有主题和屏幕中均应保持一致的内容（例如待办事项、所在城市）应使用「数据」页，见[数据](./data.mdx)。同一个 `id` 不能同时用于设置和数据页模块。
+
+## 从数据页获取选项 [#options-from-feed]
+
+`<choice>` 可使用 `from` 从数据页的内容中获取更多选项：
+
+- `from={Feed.<id>}`：由文字组成的列表，每项对应一个选项；
+- `from={Feed.<id>.<字段>}`：由记录组成的列表，每项的该字段对应一个选项。
+
+主题编辑器打开时，根据当时的数据列出选项，最多 64 个。未选择时，该设置为 `nil`。例如，用户可在数据页中维护多个列表，每个放置显示其中一个：
+
+```svelte
+<settings>
+  <choice id="list" label="显示的列表" from={Feed.lists.name}/>
+</settings>
+<feed>
+  <list id="lists" label="列表">
+    <text id="name" label="名称" required="true"/>
+  </list>
+</feed>
+```
+
+## 地点 [#places]
+
+`<place>` 表示一个地点，可以是设置，也可以是[数据页](./data.mdx)的模块。用户在设置程序中输入城市名称，然后从随输入更新的结果中选择；也可直接输入纬度和经度，如 `31.23, 121.47`。搜索范围为人口 1.5 万以上的城市和各级行政中心，约 4 万个；搜索按简体中文、繁体中文、日文或英文名称的开头匹配，无需联网。地点数据来自 [GeoNames](https://www.geonames.org/)，依据 CC BY 4.0 许可使用。
+
+```svelte
+<settings>
+  <place id="city" label="城市" default="35.68,139.69"/>
+</settings>
+
+<div anchor="top-right" size="4">
+  <p>{Settings.city.name}</p>
+  <p>{Settings.city.tz}</p>
+</div>
+```
+
+地点的值是一个表：
+
+| 字段 | 值 |
+|---|---|
+| `lat`、`lon` | 纬度和经度 |
+| `name` | 地点在锁屏语言中的名称，如 `"東京"` |
+| `names` | 地点的四种名称：`names["zh-Hans"]`、`names["zh-Hant"]`、`names.ja`、`names.en`。缺少某种语言的名称时，该项为英文名称 |
+| `tz` | 地点的 IANA 时区，如 `"Asia/Tokyo"` |
+| `id` | 仅设置包含此字段：`"纬度,经度"` |
+
+- 以坐标指定的地点（用户输入的坐标，`default` 或 `sample` 中的坐标）使用最近城市的 `name`、`names` 和 `tz`。最近城市 5 公里以内有人口更多的城市时，使用其中人口最多的城市。
+- 锁屏语言是简体中文、繁体中文或日文以外的语言时，`name` 为英文名称。
+- 用户在数据页中为地点自定义的名称（如「家」）保持原样，不随锁屏语言变化。
+- 设置在主题中仅保存 `"纬度,经度"`。数据页的地点保存为 `{lat, lon, name, tz, names}`，其中 `name` 是选择时界面语言中的名称；后台脚本读取保存的值，标记和界面脚本读取的 `name` 是锁屏语言中的名称。
+- 在 `<fetch>` 的地址中，设置的地点可使用 `.lat`、`.lon` 或 `.id`，数据页的地点可使用 `.lat`、`.lon` 或 `.name`，见[联网与取数](./network.mdx)。
+
+## 预设组 [#ready-made]
+
+预设组是由 AnimeLogon 规定各项设置的组。在元素的 `extend` 中引用预设组后，AnimeLogon 根据该组的值绘制元素，无需编写 CSS。页面上各项设置的名称由 AnimeLogon 提供，并以用户的界面语言显示。
+
+以下是一个完整的组件。时间和日期各有一页文字设置，日期可以关闭，背景、阴影和渐变均可在「属性」中调整：
+
+```svelte
+<meta format="2" name="时间与日期" category="time"/>
+
+<settings>
+  <font id="font" label="字体"/>
+  <color id="color" label="颜色" default="#FFFFFF"/>
+  <properties>
+    <textstyle id="time" label="时间" font={Settings.font} color={Settings.color} weight="600" figures="tabular"/>
+    <textstyle id="date" label="日期" show="true" font={Settings.font} color={Settings.color} size="0.36" opacity="0.8"/>
+    <texteffects/>
+    <backdrop/>
+    <shadow blur="0.08" opacity="0.3" y="0.02"/>
+  </properties>
+</settings>
+
+<div anchor="top" size="10" extend="texteffects backdrop shadow">
+  <p extend="time">{Time.text}</p>
+  <p extend="date">{Time.date}</p>
+</div>
+```
+
+预设组的属性是其中各项设置的默认值，可以是具体的值，也可以跟随其他设置（`color={Settings.color}`）。`id` 默认为标签名，`label` 默认为页面的内置名称，均可另行指定；仅 `<textstyle>` 必须指定这两项。读取方式与普通组相同，属性名中的 `-` 在表达式中写作 `_`：`Settings.shadow.opacity`、`Settings.backdrop.padding_x`。
+
+| 元素 | 包含的设置及默认值 | 对引用元素的作用 |
+|---|---|---|
+| `<textstyle>` | 见[文字样式](#textstyle) | 一段文字的字体、字号、颜色等。 |
+| `<animation/>` | `effect`（`fade`、`rise`、`zoom` 或 `none`；`fade`）、`delay`（0 至 5 秒；0）、`duration`（0 至 3 秒；0.4） | 面板的入场动画：`enter`、`enter-delay` 和 `enter-duration`。在主题编辑器的「入场动画」卡片中，「延迟」是面板的 `delay`（见[面板的放置与调整](./markup.mdx#placement)）；该组的 `delay` 是组件自身的等待时间，不单独列出，除非用户曾更改该值。 |
+| `<shadow/>` | `opacity`（0.3）、`blur`（0.1 em）、`x`（0）、`y`（0）、`color`（`#000000`） | 面板全部内容的阴影，沿文字和图形的轮廓投影。 |
+| `<glow/>` | `strength`（1）、`radius`（0.3 em）、`softness`（0.5）、`spread`（0 em）、`whiten`（0）、`tint`（`own` 或 `color`；`own`）、`color`（`#FFFFFF`） | 面板或元素全部内容周围的光，见[光晕](#glow)。 |
+| `<reflection/>` | `edge`（`none`、`bottom`、`top`、`left` 或 `right`；`none`）、`turn`（`false`）、`opacity`（0.4）、`length`（0.6）、`gap`（0.05 em）、`angle`（0）、`perspective`（1）、`skew`（0）、`blur`（0 em） | 面板在一条边之外的倒影，见[倒影](#reflection)。 |
+| `<backdrop/>` | 见[背景底板](#backdrop) | 内容背后的柔光，或围绕内容的底板。 |
+| `<texteffects/>` | 见[文字效果](#texteffects) | 其中全部文字的描边、外发光和渐变。 |
+| `<blend/>` | `mode`（`normal`、`overlay`、`soft-light`、`screen`、`multiply` 或 `difference`；`normal`） | 面板与壁纸的混合方式，即面板的 `mix-blend-mode`。 |
+| `<datetime/>` | 见[日期与语言](#datetime) | 作用于整个组件，无需引用。 |
+
+**组件的 CSS 优先。** 预设组样式的优先级低于样式表和元素的 `style`。要使某个元素不同于其引用的文字样式，请单独指定不同的项，例如 `<p extend="date" style="font-weight: 700">`。
+
+**版本要求。** AnimeLogon 1.2 及更早的版本不能导入使用以下任何一项的组件，包括主题包中的组件：`<textstyle>`；`<backdrop>` 的 `fill`、`outline`、`drop`、`toggle`、`without` 等新增属性，或其中包含的设置；`<texteffects>` 的 `gradient` 及相关属性；`<glow/>`；`<blend/>`；`<datetime/>`；`Time.format()`；面板以外的元素上的 `extend`；`extend:<id>`；超过 256 项设置。仅使用 `<backdrop/>`、`<texteffects/>` 和原有属性的组件在上述版本中可正常使用，但不包含新增的设置。
+
+**不使用预设组。** 组件也可自行定义组，并将其值用于面板的属性或样式。例如，不使用 `<animation/>`，而是自行声明入场动画的设置，并用于面板的 `enter`、`enter-delay` 和 `enter-duration`。
+
+## 文字样式 [#textstyle]
+
+`<textstyle id="…" label="…">` 包含一段文字的全部外观设置。组件中有多段文字需要分别调整时，应分别声明，并指定各自的 `id` 和 `label`；多个元素也可引用同一个文字样式。
+
+| 属性 | 取值 | 默认值 | 说明 |
+|---|---|---|---|
+| `font` | 字体名称 | 组件的默认字体 | 字体。 |
+| `weight` | 100 至 900 | `400` | 字重。 |
+| `size` | 0.05 至 2 | `1` | 字号，相对于面板的字号。 |
+| `color` | 颜色 | `#FFFFFF` | 颜色。 |
+| `opacity` | 0 至 1 | `1` | 不透明度。 |
+| `tracking` | -0.2 至 0.5 | `0` | 字距，相对于这段文字的字号。 |
+| `rise` | -0.5 至 0.5 | `0` | 在行内上移的距离，负值表示下移，相对于面板的字号。 |
+| `max` | 0 至 30 | `0` | 最大宽度，相对于面板的字号。超出的文字不换行，以省略号截断；0 表示不限制。 |
+| `figures` | `proportional` `tabular` | `proportional` | 数字的宽度；`tabular` 使数值变化时宽度不变。 |
+| `style` | `normal` `italic` | `normal` | 常规或斜体。 |
+| `case` | `none` `upper` `lower` | `none` | 拉丁字母的大小写。 |
+
+以下属性决定页面上显示的内容：
+
+| 属性 | 说明 |
+|---|---|
+| `show="true"` 或 `show="false"` | 为该段文字提供「显示」开关，并指定其默认状态。关闭时，引用该文字样式的元素不存在，与位于 `{#if}` 中相同。可通过 `Settings.<id>.show` 读取。 |
+| `toggle={Settings…}` | 在该段文字所在的行上显示已有的开关。是否显示文字仍由标记决定。不能与 `show` 同时使用。 |
+| `without="max case"` | 不提供的设置，以空格分隔。此类设置不显示在页面上，也没有对应的键。已指定相应属性时，固定使用该属性的值（也可跟随其他设置）；未指定时，使用元素自身 CSS 的值。 |
+
+**重新声明设置。** 在 `<textstyle>` 中声明与某个属性同名的设置时，该设置代替预设的相应设置，用于更改其范围、名称或选项。类型必须相同。
+
+**添加自定义设置。** `<textstyle>` 中的其他设置排列在预设的各项之后，由组件自行使用。
+
+```svelte
+<settings>
+  <properties>
+    <textstyle id="quote" label="引文" weight="300" without="rise case">
+      <number id="size" label="相对大小" default="3" min="0.2" max="8" step="0.1" unit="times"/>
+      <number id="gap" label="上方间距" default="0.2" min="0" max="2" step="0.01" unit="em"/>
+    </textstyle>
+  </properties>
+</settings>
+
+<div anchor="center" size="4">
+  <p extend="quote" style="margin-top: {Settings.quote.gap}rem">……</p>
+</div>
+```
+
+## 文字效果 [#texteffects]
+
+`<texteffects/>` 作用于引用元素中的全部文字。通常在面板上引用，所有包含文字的组件均可提供。
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `outline`、`outline-color`、`outline-opacity` | `0`、`#000000`、`1` | 描边的宽度（0 至 0.5 em）、颜色和不透明度。 |
+| `glow`、`glow-color`、`glow-opacity` | `0`、`#FFFFFF`、`0.8` | 外发光的范围（0 至 1 em）、颜色和不透明度。 |
+| `gradient` | `false` | 是否以渐变代替文字的颜色。 |
+| `gradient-colors`、`gradient-angle` | `#8FD3FF 0%, #C6B9FF 50%, #F3A6FF 100%`、`90` | 渐变的色标和角度；0 度自下而上，90 度自左向右。 |
+| `gradient-span` | `text` | `text`：每段文字各使用一条渐变；`panel`：引用 `<texteffects/>` 的元素中的文字共用一条渐变。 |
+
+- 一段文字是指引用 `<textstyle>` 的元素；没有此类元素时，是指直接包含文字的块。
+- 自身 CSS 已设置 `-webkit-text-stroke` 或 `text-shadow` 的文字保留其描边或外发光。
+- 渐变代替文字的颜色。引用 `<textstyle>` 的元素如果在自身 CSS 中设置了 `color`，则保留该颜色，例如以强调色显示的「已逾期」；一段文字中单独设置 `color` 的部分同样保留其颜色。图形和边框使用的 `currentColor` 不受影响。
+
+## 背景底板 [#backdrop]
+
+`<backdrop/>` 在引用元素的背后绘制柔光或底板。默认的不透明度为 0，因此使用 `<backdrop/>` 的组件默认不显示背景，用户可自行启用。
+
+| 属性 | 取值 | 默认值 | 说明 |
+|---|---|---|---|
+| `opacity` | 0 至 1 | `0` | 整个背景的不透明度。 |
+| `shape` | `glow` `plate` | `glow` | 向四周渐隐的柔光，或圆角矩形底板。以下各项除 `color` 外均仅用于底板。 |
+| `fill` | 见下表 | `color` | 底板的填充。 |
+| `color` | 颜色 | `#000000` | 底色，也是柔光的颜色。 |
+| `radius` | 0 至 2 | `0.35` | 圆角（em）。 |
+| `padding-x`、`padding-y` | 0 至 3 | `0.6`、`0.4` | 内容到底板边缘的距离（em）。底板不占用布局空间，不影响内容的位置。 |
+| `blur` | 0 至 2 | `0` | 模糊底板下方的画面（em）。 |
+| `saturation` | 1 至 3 | `1.6` | 三种玻璃填充下，模糊画面的色彩饱和程度。 |
+| `outline` | 0 至 1 | `0` | 底板边缘描边的强度。 |
+| `outline-color`、`outline-width` | 颜色、0.005 至 0.3 | `#FFFFFF`、`0.0625` | 描边的颜色和粗细（em）。 |
+| `outline-glow` | 0 至 2 | `0` | 描边向外发光的范围（em）。 |
+| `drop` | 0 至 1 | `0` | 底板下方阴影的深度。 |
+
+| `fill` | 底板 | 选择后显示的设置 |
+|---|---|---|
+| `acrylic` | 模糊的画面，叠加底色 | `tint`：底色的强度，默认 `0.4` |
+| `clear` | 几乎透明的玻璃 | |
+| `light` | 乳白色的玻璃 | `ink`：深色文字的颜色，默认 `#16181D`，见下文的 `recolors` |
+| `color` | 底色 | |
+| `gradient` | 渐变 | `colors`、`angle`：色标和角度，默认 `135` 度 |
+| `picture` | 用户选择的图片 | `picture`：图片；`picture-blur`、`picture-dim`：模糊（em）和亮度，默认 `0` 和 `1`。未选择图片时显示底色 |
+
+`acrylic`、`clear` 和 `light` 需要与 `blur` 配合使用，例如 `<backdrop opacity="1" shape="plate" fill="acrylic" color="#101218" blur="1" outline="0.14" drop="0.3"/>` 是内置组件的卡片样式。
+
+`toggle`、`without`、重新声明设置和添加自定义设置的写法与[文字样式](#textstyle)相同，区别在于：`toggle` 指定的开关关闭时，不显示背景。重新声明的 `fill` 可移除不需要的填充，也可添加自定义选项；AnimeLogon 无法识别的选项按 `color` 绘制，组件可将自身的内容置于底板上（`position: absolute; z-index: -1`）。
+
+以下属性仅由作者指定，不显示在页面上：
+
+| 属性 | 说明 |
+|---|---|
+| `recolors={Settings.color}` | 显示浅色底板时，将文字颜色替换为 `ink`，见下文。 |
+| `glow-reach="0.4 0.3 1.5"` | 柔光超出内容的距离，依次为内容高度的比例、内容宽度的比例和附加的 em 值。 |
+| `sheen="0.07"` | 底板上方光泽的强度，0 至 1。默认值取决于填充，`color`、`gradient` 和 `picture` 没有光泽。 |
+| `around="content"` | 元素中的内容超出元素范围时，底板向该侧加宽以包含该内容，例如使用 `position: absolute` 置于时间右侧的上午/下午。其他内容的位置不变。默认为 `box`，底板仅围绕元素自身的外框。 |
+
+**浅色底板上的文字。** 白色文字在浅色底板上难以辨认。指定 `recolors={Settings.color}` 后，如果底板已启用且填充为 `light`，`Settings.color` 的值为 `ink` 的颜色，标记、样式和引用该设置的文字样式均无需另行处理。
+
+**值与 `Settings.color` 相同的其他颜色设置同时改变**，无论该设置是跟随 `Settings.color`，还是恰好设置为同一颜色。因此，跟随组件颜色的日期和进度条同时变深，设置为其他颜色的内容保持不变。预设的阴影、倒影、文字效果和背景底板的颜色不受影响。要使某段文字始终保持自身的颜色，请勿使用设置的值，而应在其样式中直接指定颜色：`<p extend="title" style="color: #FFFFFF">`。
+
+## 日期与语言 [#datetime]
+
+`<datetime/>` 允许用户为单个组件选择日期格式和语言，不受时钟设置影响，例如显示 12.07，或在中文锁屏上显示 Monday。该元素在 `<settings>` 中声明一次，无需在 `extend` 中引用。
+
+```svelte
+<settings>
+  <datetime/>
+</settings>
+
+<div anchor="top" size="4">{Time.date}</div>
+```
+
+| 属性 | 取值 | 默认 | 说明 |
+|---|---|---|---|
+| `format` | `auto` `MM.dd` `M/d` `yyyy.MM.dd` `EEEE` `MMMM` `custom` | `auto` | `Time.date` 的格式。`auto` 为时钟设置的日期样式。 |
+| `pattern` | [格式](./runtime-data.mdx#time-format) | `MM.dd EEE` | 选择 `custom` 时使用的格式。留空时与 `auto` 相同。 |
+| `language` | `auto` `en` `zh-Hans` `zh-Hant` `ja` | `auto` | 组件的语言。`auto` 为锁屏语言。 |
+
+- `Time.date` 和未指定格式的 `Time.format()` 使用所选的格式。
+- 组件的全部文字使用所选的语言：`Time.date`、`Time.long`、`Time.dayname`、`Time.monthname`、`Time.ampm`、`Time.language`、`Locale`、[`t()`](./translation.mdx#t) 和地点名称。12 或 24 小时制仍由时钟设置决定。
+- 使用 `Time.month` 和 `Time.day` 自行组合日期的组件不跟随所选的格式。请在 `Settings.datetime.format ~= "auto"` 时改用 `Time.date`，或移除格式：`<datetime without="format pattern"/>` 仅提供语言。
+
+## extend [#extend]
+
+`extend` 列出元素所引用预设组的 `id`，以空格分隔，每个只能出现一次，最多 8 个。
+
+| 位置 | 可引用的预设组 |
+|---|---|
+| 面板（最外层的 `<div>`） | 除 `<datetime/>` 以外的全部预设组 |
+| 面板中的 `<div>`、`<p>`、`<span>`、`<b>`、`<strong>`、`<i>`、`<em>`、`<s>`、`<small>`、`<button>` | `<textstyle>`、`<texteffects/>`、`<backdrop/>`、`<glow/>` |
+| 面板中的 `<spectrum>`、`<img>`、`<svg>`、`<chart>` | `<glow/>` |
+
+```svelte
+<settings>
+  <properties>
+    <shadow id="near" label="近处阴影" blur="0.04" opacity="0.5"/>
+    <shadow id="far" label="远处阴影" blur="0.2" opacity="0.25" y="0.06"/>
+  </properties>
+</settings>
+
+<div anchor="bottom" size="8" extend="near far">…</div>
+```
+
+`extend:<id>={条件}` 仅在条件成立时引用，例如 `<p extend="task" extend:late={task.overdue}>`。
+
+- 引用的依据是 `id`，而非种类：声明两个阴影时，两者使用各自的 `id`，面板可引用其中一个或两个。
+- `extend="…"` 中最多包含一个 `<textstyle>`。使用 `extend:<id>={条件}` 可引用其他文字样式，条件成立时覆盖前者；其未提供的设置（通过 `without` 移除，且未指定相应属性）仍使用前者的值。
+- 行内元素（如 `<span>`）引用背景底板、光晕，或设置了最大宽度的文字样式时，按 `inline-block` 排列。
+- 阴影按引用的顺序叠加，最多 4 个；光晕的规则相同。阴影与样式表中的 `filter`、`box-shadow` 互不影响。
+- 每个面板只有一种入场方式和一种混合方式，最多引用一个 `<animation/>` 和一个 `<blend/>`。
+- 引用其他内容（组件自定义的组，或不存在的 `id`）时，在所在位置报告错误。未被任何元素引用的预设组不用于绘制，`parser` 给出提示。
+
+## 光晕 [#glow]
+
+`<glow/>` 使引用该组的整个面板或其中一个元素发光。光沿文字、图片和图形的轮廓向外扩散，可使用内容自身的颜色，也可使用指定的颜色，绘制在内容的下层。在 `<settings>` 中（通常是 `<properties>` 中）声明该组并添加到 `extend` 后，用户可在「属性」中调整。内置组件使用 `<glow strength="0"/>`，在用户提高强度之前不发光。
+
+```svelte
+<settings>
+  <properties>
+    <glow strength="2" radius="0.5"/>
+  </properties>
+</settings>
+
+<div anchor="center" size="12">
+  <spectrum shape="ring" mode="line" extend="glow" style="width: 3rem; height: 3rem"/>
+</div>
+```
+
+| 设置 | 值 | 默认 | 说明 |
+|---|---|---|---|
+| `strength` | 0 至 10 | `1` | 光的强度。1 为柔和的光晕；约从 3 起，靠近内容的光接近实色，并保持颜色。为 0 时不发光。 |
+| `radius` | 0.02 至 2 | `0.3` | 光扩散的距离（em）。 |
+| `softness` | 0 至 1 | `0.5` | 光的柔和程度。为 0 时，光集中在内容附近；为 1 时，光均匀分布在整个范围内。 |
+| `spread` | 0 至 0.5 | `0` | 模糊之前发光形状向外扩大的距离（em），用于增强细线和小号文字的光晕。 |
+| `whiten` | 0 至 1 | `0` | 发光的内容和紧邻内容的光趋于白色的程度，效果类似霓虹灯管：颜色越亮，越接近白色，黑色不变。包含图片的内容保持原色，仅光变白。为 0 时保持原色。 |
+| `tint` | `own` `color` | `own` | 使用内容自身的颜色，或全部使用 `color`。 |
+| `color` | 颜色 | `#FFFFFF` | 指定的颜色。 |
+
+- 在面板上引用时，其中全部文字和图形发光，下方的背景底板不发光；在元素上引用时，该元素及其包含的内容发光。如需仅使频谱发光，请在 `<spectrum>` 上引用。
+- 光不占用布局空间，也不响应点按；面板和频谱的光均不产生阴影。内容的不透明度降低时，光的不透明度同样降低，包括内容的 `opacity` 和频谱的 `idle-opacity`。
+- 内容每次重新绘制时，光也重新计算。频谱和持续变化的元素每帧均重新绘制，请仅在确实需要发光时在此类元素上引用。
+
+## 倒影 [#reflection]
+
+面板可在外框的一条边之外显示倒影，倒影向远处渐隐，效果类似立于玻璃表面的物体。在 `<settings>` 中（通常是 `<properties>` 中）声明预设的 `<reflection/>` 并指定默认值，然后在面板的 `extend` 中引用该组；用户可在主题编辑器的「属性」中为每个放置启用、关闭或调整倒影。
+
+```svelte
+<settings>
+  <properties>
+    <reflection edge="bottom" opacity="0.45" length="0.7" gap="0.05" angle="-20"/>
+  </properties>
+</settings>
+
+<div anchor="bottom" size="6" extend="reflection">…</div>
+```
+
+| 设置 | 默认值 | 说明 |
+|---|---|---|
+| `edge` | `none` | 显示倒影的外框边：`bottom`、`top`、`left` 或 `right`（有底板时以底板的外框为准）。`none` 表示不显示倒影。 |
+| `turn` | `false` | 用于旋转后的面板：为 `true` 时，以面板自身的边镜像，倒影随面板一起旋转；为 `false` 时，以旋转后面板的外接框的对应边镜像，始终沿屏幕的水平或垂直方向，倒影向相反方向倾斜，类似平静水面中的倒影。 |
+| `opacity` | `0.4` | 0 至 1：紧邻边缘处的不透明度。 |
+| `length` | `0.6` | 0.1 至 1：渐隐至完全透明的距离，相对于面板在该方向上的大小。倒影的长度不超过面板本身。 |
+| `gap` | `0.05` | 0 至 1 em：倒影与边缘之间的距离。 |
+| `angle` | `0` | -75 至 75 度：以边缘为轴进行透视折转的角度。为正值时，倒影折向观看者，类似面板前方的地面或墙角的另一面墙；为负值时，倒影向后折叠。 |
+| `perspective` | `1` | 0 至 3：折起的倒影近大远小的程度，越接近观看者的部分越大。为 `0` 时没有透视：远端与近端同宽，倒影仅缩短。无论取值多大，远端的宽度不超过近端的 5 倍。 |
+| `skew` | `0` | -60 至 60 度：倒影向一侧倾斜的角度，类似光线从侧面照射的效果；倒影始终与边缘相接。边缘为上边或下边时，正值向右；为左边或右边时，正值向下。`turn` 为 `true` 时，以面板自身的方向为准。 |
+| `blur` | `0` | 0 至 0.5 em：倒影的柔化程度。 |
+
+倒影包含面板绘制的全部内容，包括背景和阴影，但不包括毛玻璃的模糊。倒影不属于面板的外框，不影响面板的位置，也不响应点按。仅引用该组的面板显示倒影：如需仅为频谱显示倒影，请将频谱上方的文字置于另一个不使用 `extend` 的面板中。高度小而宽度大的面板（如频谱）倒影效果最佳。

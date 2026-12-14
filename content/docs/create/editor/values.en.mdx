@@ -1,0 +1,126 @@
+---
+title: How values change
+description: Make values follow sound, data or time, or expose them to the users of a theme.
+---
+
+The values of layers, effects, bones and particles can be bound to sound, data or time, or exposed to the users of a theme. The icon at the end of a value row shows the current binding, and clicking the icon changes the binding.
+
+| Binding | Description |
+|---|---|
+| Keyframes | Changes according to the keyframes on the timeline. See [Timeline and keyframes](./timeline.mdx). |
+| Follow the sound | Follows the sound that the computer plays. |
+| Follow data | Follows data such as the time of day, the battery level and the playback position. |
+| Vary over time | Varies in a loop, or at random, around the value that is set. |
+| Expose to users | Adjusted by the user on the theme page. |
+
+Each value uses one binding, and changing the binding replaces the existing one. **Unbind** returns the value to a fixed value. **Add additive track** adds animation on top of the existing binding. See [Curves and additive tracks](./curves.mdx).
+
+## Supported values [#support]
+
+| Value | Supported bindings |
+|---|---|
+| A value with a diamond before its name | All. |
+| A color with a diamond before its name | Keyframes, Expose to users. |
+| A value or color with no diamond before its name | Expose to users. |
+
+Settings with no icon at the end of the row do not support bindings, for example choices, position coordinates, the range parameters of particles and the parameters of the camera.
+
+## Follow the sound [#sound]
+
+1. Click the icon at the end of the value row, then select **Follow the sound**.
+2. Under **Sound**, select **Overall volume**, **Bass**, **Mids** or **Treble**.
+3. Edit the [response curve](#curve) to set the value for each volume.
+
+<img src="/static/img/docs/editor/values-curve.en.webp" alt="The binding of Strength: Follow the sound, and the response curve" width="400" height="663" />
+
+**Smoothing** sets how fast the value follows the sound. When **Smoothing** is raised, the change is gentler and the lag is more noticeable.
+
+When the computer is not playing sound, the value stays at the start of the curve. While the stage is playing in the Editor and the binding panel is shown, the value changes at a simulated rhythm, so that it can be previewed.
+
+## Follow data [#data]
+
+| Data | Range | Description |
+|---|---|---|
+| Time of day | 0:00–24:00 | The local time of the computer. |
+| Wake | 0%–100% | 0% while the lock screen is shown; after waking, rises to 100% as the lock screen fades out. |
+| Battery level | 0%–100% | The remaining charge of the battery. |
+| Playback position | 0%–100% | How far the current track has played. |
+| Month | 1–12 | The current month. |
+
+When the computer has no battery or no media is playing, the corresponding value stays at the start of the curve.
+
+When using **Time of day**, set the same value at both ends of the curve to avoid a jump in the value at midnight.
+
+## Vary over time [#time]
+
+The value varies around its current setting, and no keyframes are needed.
+
+| Parameter | Description |
+|---|---|
+| Pattern | **Smooth** loops at a fixed period; **Random** varies irregularly. |
+| Range | The largest amount by which the value departs from its current setting. |
+| Period | The time of one back-and-forth. With **Random**, the average interval between changes of direction. |
+
+**Convert to keyframes** converts this variation into keyframes on the timeline, so that they can be edited one by one.
+
+## Response curve [#curve]
+
+**Follow the sound** and **Follow data** use a response curve to determine the value. The horizontal axis is the input, such as volume or time; the vertical axis is the value. The default curve is a straight line, starting at the current setting of the value.
+
+| Action | How |
+|---|---|
+| Add a keyframe | Double-click the curve, or click **+**. |
+| Move a keyframe | Drag the keyframe, or enter exact values under **Input** and **Value**. |
+| Change the interpolation | Select the keyframe, then choose from the drop-down list, or right-click the keyframe. |
+| Preview | Drag **Preview value** or the vertical line in the curve, and the stage is shown for that input. |
+
+**Preview value** is not saved to the project. After **Use the actual value** is clicked or the panel is closed, the stage returns to using the actual sound or data.
+
+When **Sound** or **Data** is changed, the shape of the curve stays the same. The keyframes of a response curve are not shown on the timeline.
+
+## Exposed properties [#exposed]
+
+An exposed property is a setting that a theme offers to its users. Users adjust it under **Wallpaper properties** on the [theme page](../../guide/themes/editing.mdx), without opening the Editor. Each project can have at most 64 exposed properties.
+
+![The Exposed properties list, the settings of the selected property and the Theme page preview](/static/img/docs/editor/values-exposed.en.webp)
+
+### Expose a value [#expose-value]
+
+1. Click the icon at the end of the value row, then select **Expose to users**.
+2. Enter a **Name**, and set the **Minimum**, **Maximum** and **Default**.
+
+When there are several properties of the same kind, another property can be selected under **Exposed properties**, so that several values are controlled by the same setting.
+
+**Convert to a response curve** makes the value follow a response curve as the user's setting changes. For example, the first half of the slider changes the value little, and the second half changes it a lot.
+
+### Show or hide layers [#show-layers]
+
+1. Click **Exposed properties** at the bottom of the layer list, then click **+** and select **Switch** or **Choice**.
+2. Under **Applies to** in the properties panel, select a layer under **Show or hide a layer**, and select the condition for showing it in the list below, for example **while on**.
+3. Click **Add**.
+
+### Settings of a property [#exposed-settings]
+
+Select an item in the **Exposed properties** list to change its settings in the properties panel:
+
+| Setting | Description |
+|---|---|
+| Name | The name the user sees. A name can be entered for each of the four interface languages; when none is entered, **Name** is shown. |
+| Range, Default | The range of values available and the initial value. |
+| Group | Shows several properties under the same heading. |
+| Shown | Shows the property only when a specified switch or choice meets the condition. |
+| Applies to | The values and layers that use the property. |
+
+Drag an item in the list to change the order. **Theme page preview** shows the settings that the user sees, and adjustments made in it are for previewing only and do not change the project.
+
+A property marked **Unused** applies to no value or layer, and is removed automatically when the theme is built.
+
+## Troubleshooting [#troubleshooting]
+
+### “… is bound and can’t take keyframes on the timeline.” is shown [#bound]
+
+The value is bound to sound, data or an exposed property. To use keyframes as well, select **Add additive track** in the binding panel; to use keyframes only, select **Keyframes**.
+
+### The keyframes in the response curve are too crowded [#fit]
+
+The value of one keyframe is too large or too small, and widens the range of the vertical axis. After correcting the value, right-click the curve and select **Fit all**.

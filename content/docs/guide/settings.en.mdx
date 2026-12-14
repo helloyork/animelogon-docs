@@ -1,0 +1,113 @@
+---
+title: Settings
+description: What each option on the Settings page does. These settings apply to all themes.
+---
+
+Select the gear button at the top right of the window to open **Settings**. These settings apply to all themes, are saved on this PC, and apply to all users. The settings of each theme are on its theme page. See [Edit a theme](./themes/editing.mdx).
+
+![The Settings page](/static/img/docs/settings/settings.en.webp)
+
+## Enable AnimeLogon [#enable]
+
+When it is off, the lock screen goes back to Windows' own, and your themes and settings are kept. The changes AnimeLogon made to Windows are undone. See [Turn off and uninstall](./uninstall.mdx#turn-off). The shield next to the switch means it needs administrator rights.
+
+When another program that replaces the sign-in screen is turned on at the same time on this PC, a notice here says the two compete for the sign-in screen, and a button turns the other one off.
+
+## General [#general]
+
+| Setting | What it does |
+|---|---|
+| **Display language** | The language of the AnimeLogon window: Same as Windows, 简体中文, 繁體中文, English or 日本語. |
+| **Show the sign-in screen after a restart** | After a restart, for example for a Windows update, the sign-in screen shows first, instead of signing in automatically and then locking. When it is off, the Windows sign-in options decide. On by default. |
+
+## Lock screen [#lock-screen]
+
+| Setting | What it does |
+|---|---|
+| **Keep the display on while locked** | Windows turns the display off about 1 minute after locking. Choose **Off** (default), **Always** or **Only when plugged in**. After you wake the lock screen, Windows still decides when the display turns off. |
+| **Return to the lock screen from the password screen** | After you wake the lock screen, it shows again if there is no keyboard, mouse, pen or touch input within the time you set. Choose **Never** (default), 15 seconds, 30 seconds, 1 minute, 2 minutes or 5 minutes. |
+
+## Clock [#clock]
+
+These settings decide how time and dates are shown in the clock and other components. **Shown now** shows the current time with the current settings.
+
+| Setting | What it does |
+|---|---|
+| **Time format** | Regional format (the same as the taskbar), 12-hour or 24-hour. |
+| **Show AM/PM** | For the 12-hour format only. |
+| **Date** | **Weekday, month and day**, **Full date**, or **Don't show**. |
+| **Lock screen language** | The language used for time, dates and the text of components: Regional format, 简体中文, 繁體中文, 日本語, 한국어 or English. When a component has no translation in this language, it is shown in the component's own language. |
+
+## Components [#components]
+
+| Setting | What it does |
+|---|---|
+| **Show components** | When it is off, all themes show only the wallpaper. |
+| **Show what's playing** | The title and artist that are playing show only when you lock your own account. They do not show for other accounts or on the sign-in screen at startup. |
+| **Interactive lock screen content** | When you click or tap interactive content on the lock screen (for example a button of a component), the action runs and the lock screen does not wake. When it is off, clicking anywhere wakes it. See [How the lock screen behaves](./lock-screen/index.mdx#interact). |
+| **Allow components to use the network** | While the PC is locked, components can connect to the addresses they declare. When it is off, no component uses the network. Components on the sign-in screen at startup never use the network. |
+
+## Fonts [#fonts]
+
+Lists the imported font files, including fonts that came with theme packages, and the themes that use each font.
+
+- **Import font file…** imports TTF, OTF or TTC files, up to 32 MB each. You can also import from the font list of a component.
+- When you delete a font that themes use, the dialog lists those themes first. After you delete it, the places in them that used the font use the default font.
+
+## Displays [#displays]
+
+Available when several displays are connected. See [Multiple displays](./lock-screen/displays.mdx).
+
+| Setting | What it does |
+|---|---|
+| **Multiple displays** | **Same on every display**, **Span across displays**, or **Different on each display**. After you choose **Different on each display**, each display is listed below, and you choose a theme for each one. |
+| **Other displays on the lock screen** | **Wallpaper only**, or **Clone** (other displays show the components too). |
+| **Other displays while signing in** | What other displays show while you enter your password: **Blurred wallpaper**, **Wallpaper** or **Black**. |
+
+## Sound [#sound]
+
+AnimeLogon plays no sound by default. The settings below appear after you turn on **Play sound**.
+
+| Setting | What it does |
+|---|---|
+| **Play sound** | The main switch for all sound. Off by default. |
+| **Output device** | **Same as Windows**, or a specific device. |
+| **Volume** | The volume of all AnimeLogon sound. |
+| **Background music** | Plays the background music of the theme on the lock screen. The background music of each theme is set on its theme page. |
+| **Music volume** | The volume of the background music of all themes. |
+| **Mute while other audio plays** | While other apps play sound, the background music stays muted, and it resumes after the other apps stop. On by default. |
+| **Greeting** | After each sign-in or unlock, once the desktop appears, plays the greeting of the theme. It does not play when Windows is muted. |
+| **Greeting volume** | The volume of the greetings of all themes. |
+| **Component sounds** | Lets components play sounds on the lock screen and the screen before sign-in, such as a button click or an hourly chime. They do not play while the screen is off. Off by default. |
+| **Component sound volume** | The volume of component sounds. |
+
+The final volume is **Volume**, the volume of each kind of sound, and the theme's own volume multiplied together, and then passed through the Windows volume.
+
+## Performance [#performance]
+
+**Graphics card** chooses the card the lock screen, the sign-in screen at startup and the previews are drawn on, following Windows' graphics settings by default. **Frame rate** sets the most frames per second that the wallpaper and components are drawn at, separately for being on mains power, on battery and in energy saver. **Quality**, **Video memory limit** and **Particle density** apply only to animated pictures. See [Performance and power use](./lock-screen/performance.mdx).
+
+## System tray [#tray]
+
+| Setting | What it does |
+|---|---|
+| **Show the icon** | Shows the AnimeLogon icon in the system tray. Click the icon to open the window, or right-click it to switch between recently used themes. |
+| **Themes in the menu** | The number of themes in the right-click menu, 1–10. |
+
+## Plug-ins [#plugins]
+
+Manage installed plug-ins, or install a new one. See [Plug-ins](./plugins.mdx).
+
+## System [#system]
+
+| Item | What it does |
+|---|---|
+| **Theme library location** | The folder that holds themes, wallpapers and components. |
+| **Logs** | **Open** shows the log folder. Attach the log files when you report a problem. |
+| **Uninstall AnimeLogon** | Removes AnimeLogon and undoes all changes it made to Windows. See [Turn off and uninstall](./uninstall.mdx). |
+
+## About [#about]
+
+- Shows the version number. **Get updates** opens the page where you download a new version.
+- **Diagnostic information**: **Export…** saves the version, Windows, displays, settings, theme list and recent logs as a .zip file to attach when you report a problem. It contains no pictures or videos, the user name in paths is removed, and the file is not sent anywhere.
+- Links to the project page, to report a problem, to the license and to the third-party notices.

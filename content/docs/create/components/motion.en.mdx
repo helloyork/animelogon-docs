@@ -1,0 +1,105 @@
+---
+title: Motion
+description: Entrance animations, CSS transitions and keyframe animations, transitions as things appear and disappear, counting numbers and scrolling words, what motion costs, and what happens in energy saver.
+---
+
+Format 2 elements can move on their own. The lock screen draws them as they move, no faster than the components' frame rate; the app's previews show one moment, still.
+
+## Entrance [#enter]
+
+When the lock screen appears, each panel comes in as its `enter`, `enter-delay` and `enter-duration` say; see [Markup and styles](./markup.mdx#panel). Declare the ready-made `<animation/>` group in `<settings>` and name it in the panel's `extend`, and the person can change all three under Entrance in the theme editor; see [Settings](./settings.mdx#ready-made).
+
+The person can also delay any panel's entrance (the panel's `delay`): until the delay is over nothing of the panel shows, and then it comes in as those three say, and its CSS animations start then. See [Where the person puts it](./markup.mdx#placement).
+
+## Transitions [#transition]
+
+CSS's `transition` eases a property to its new value when it changes, instead of jumping there. The value may change by an expression, or by a state such as `:hover` or `:active`:
+
+```svelte
+<span class="track"><span class="fill" style:width={(Battery.level or 0) * 100 .. "%"}></span></span>
+
+<style>
+  .fill { display: block; height: 100%; background: #FFFFFF; transition: width 0.8s ease-out; }
+</style>
+```
+
+- What can ease is in the [CSS reference](./css.mdx): lengths, colours, opacity, transforms, shadows and more.
+- When the component first shows, it shows its values as they are, without easing to them.
+- A transition's duration, delay and timing function are as in CSS.
+
+## Keyframes [#keyframes]
+
+Write keyframes with `@keyframes` in `<style>`, and play them with `animation`:
+
+```svelte
+<span class="dot"></span>
+
+<style>
+  .dot { display: inline-block; width: 0.2em; height: 0.2em; border-radius: 50%; background: #FF6060;
+         animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0% { opacity: 1 } 50% { opacity: 0.25 } 100% { opacity: 1 } }
+</style>
+```
+
+An animation's name, duration, timing function, delay, count, direction, fill mode and play state are as in CSS. It starts when the element is first drawn; `animation-play-state: paused` holds it at the frame it is on.
+
+## Appearing and disappearing [#transitions]
+
+An element a block shows or hides can play a transition as it does:
+
+- `transition:fade`: the same effect both ways.
+- `in:rise`, `out:zoom`: one effect coming in, another going out.
+- The effects are `fade`, `rise` (rising as it fades in, sinking as it fades out) and `zoom` (growing or shrinking as it fades).
+- Their duration and delay are written `transition:fade={{ duration = 0.5, delay = 0.1 }}`, 0.3 and 0 seconds by default.
+
+```svelte
+{#if Media.state == "playing"}
+  <p transition:rise>{Media.title}</p>
+{/if}
+```
+
+Transitions play only for changes after the component first shows; when the lock screen appears, panels come in by their entrance. An element going out keeps its place until it is gone.
+
+To play a transition again each time a value changes (a flip clock's digit, say), put the element in `{#key value}`: when the value changes, the element that was there goes out and a new one comes in; see [Blocks](./expressions.mdx#key). The two are there together while they do, so lay them over each other with `position: absolute`.
+
+## Counting [#counting]
+
+When an element's words are a single number written as `tween(value, seconds)` or `spring(value, stiffness, damping)`, the number counts its way to each new value, with as many decimals as the value has:
+
+```svelte
+<p>{tween(Battery.percent, 1)}%</p>
+```
+
+`tween` takes 0.3 seconds by default, fast at first and slower at the end; `spring`'s stiffness and damping are 0.15 and 0.8 by default. The first value shows at once.
+
+## Scrolling words [#marquee]
+
+`text-overflow: -al-marquee` scrolls words wider than their box round in it, pausing where they begin; words that fit do not scroll. `-al-marquee-speed` says how fast, as a length a second.
+
+```css
+.title { max-width: 9rem; white-space: nowrap; overflow: hidden; text-overflow: -al-marquee; -al-marquee-speed: 2em; }
+```
+
+## What motion costs [#cost]
+
+Motion that changes only `transform`, `translate`, `rotate`, `scale`, `transform-origin` and `opacity` costs least: the lock screen draws an element moving that way once, apart, and then only moves and fades it as it puts each frame together, without laying out and drawing the whole panel again. Transitions, keyframes and the effects for appearing and disappearing all work this way.
+
+In these cases the whole panel is laid out and drawn again for every frame of the motion:
+
+- The motion changes another property, such as a width, a colour or the words.
+- What moves is the panel's top-level `<div>`, an element in a line of words (an inline block, say), or an element in another element that moves.
+- The element that moves has a `filter` or `mix-blend-mode` of its own, or an element around it has an `opacity`, `filter`, `mix-blend-mode`, `overflow` clipping or `background-clip: text`.
+- The element that moves holds scrolling words, a spectrum, an animated image or a `backdrop-filter`.
+- What fades is an `<svg>`, a `<chart>`, a slider, or an `<img>` with a background, border or shadow.
+
+A flip clock's digits, for example: write them as block elements laid over each other with `position: absolute`, and flip them with `in:` and `out:`, or with keyframes that change only transforms and opacity.
+
+## Energy saver [#paused]
+
+Under Settings › Performance, the person may set the components' Frame rate in Energy saver to Pause animation. `<meta paused>` says what the component does then:
+
+| `paused` | When the components' frame rate in energy saver is Pause animation |
+|---|---|
+| `none` (the default) | It does not pause, and keeps the components' frame rate for the power source. For a clock and anything else that should keep up. |
+| `pause` | The whole component holds still. For a spectrum, a decoration, anything that can stop. |
+| `use-battery-fps` | It takes the components' frame rate On battery instead. |

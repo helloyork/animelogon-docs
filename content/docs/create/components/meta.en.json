@@ -1,0 +1,31 @@
+{
+  "title": "Component development",
+  "icon": "Puzzle",
+  "pages": [
+    "---Basics---",
+    "index",
+    "quick-start",
+    "tools",
+    "examples",
+    "---Writing a component---",
+    "file",
+    "markup",
+    "css",
+    "graphics",
+    "expressions",
+    "motion",
+    "interaction",
+    "settings",
+    "translation",
+    "---Data and scripts---",
+    "data",
+    "runtime-data",
+    "frontend",
+    "backend",
+    "network",
+    "namespace",
+    "permissions",
+    "---Publishing---",
+    "packaging"
+  ]
+}

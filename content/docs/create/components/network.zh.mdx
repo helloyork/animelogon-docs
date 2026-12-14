@@ -1,0 +1,269 @@
+---
+title: 联网与取数
+description: 声明可访问的地址，使用 <fetch> 定时获取数据，在后台脚本中发出请求、使用令牌、解码订阅源和图片。
+---
+
+## 联网的条件 [#conditions]
+
+组件仅在同时满足以下条件时可联网：
+
+- 用户已登录并锁定了电脑。在开机登录界面上始终不联网：`fetch` 和 `ws.connect` 返回 `nil, "offline"`，`<fetch>` 不获取数据，组件显示上次获取的数据。
+- 仅访问 `<permissions>` 中声明的地址。
+- 「设置 › 组件 › 允许组件联网」已启用（默认启用）。
+
+请求由 AnimeLogon 在该用户会话中的一个独立进程发出，使用该用户的代理和 VPN；组件的脚本自身无法访问网络。发往[本机程序](#this-computer)的请求由另一个进程发出，不经过代理。
+
+## 声明地址 [#addresses]
+
+```svelte
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="获取所选地点的天气"/>
+  <http url="https://*.example.com/feeds/*" description="读取 example.com 的新闻订阅源"/>
+  <http url="http://192.168.1.20:8080/*" description="读取打印机的状态页"/>
+  <http url="http://127.0.0.1:8085/data.json" description="读取硬件监控程序的读数"/>
+  <http host={Feed.ha} description="你的 Home Assistant"/>
+  <websocket url="wss://stream.example.com/*" description="实时比分"/>
+</permissions>
+```
+
+- `<http>` 用于 `fetch` 和 `<fetch>`（`https`、`http`），`<websocket>` 用于 `ws.connect`（`wss`、`ws`）。
+- 每项均需包含 `description`（最多 200 个字符），用于说明用途。安装确认列出每个地址，说明收起在地址后的「⋯」中；局域网地址和本机程序的地址各自单独列出。最多 32 项。
+- `url="scheme://host[:port][/path]"`：协议必须写出。未指定端口时，使用协议的默认端口（443 或 80）；未指定路径时，允许访问所有路径。路径中的 `*` 表示任意字符，包括 `/`。请求的协议、主机和端口与条目相同且路径匹配时，允许访问；查询参数不参与匹配。
+- 主机可以 `*.` 开头：`*.example.com` 包括 `example.com` 任意层级的子域名，但不包括 `example.com` 本身，后者需要单独声明。`*.` 之后不能为公共后缀（任何人均可在其下注册域名的后缀，见 [Public Suffix List](https://publicsuffix.org)）：`*.com`、`*.co.uk`、`*.github.io` 和 `*.local` 均被拒绝。`*` 仅可表示最左侧的一整段：`a*.example.com` 和 `api.*.example.com` 均被拒绝。
+- IP 地址必须完整写出（`192.168.1.20`、`[fe80::1]`），不支持通配符。机器名（`nas`、`homeassistant.local`）也必须完整写出。
+- 私有地址、环回地址、链路本地地址、仅包含一段的名称，以及 `.local`、`.lan`、`.home.arpa`、`.internal`、`.localhost` 下的名称，均属于局域网地址。对于互联网条目的请求，如果其域名解析到此类地址，则请求被拒绝。
+- `localhost`、`127.0.0.1` 和 `[::1]` 为本机地址，见下文[本机程序](#this-computer)。
+- `host={Feed.<id>}` 引用 Feed 中的一个 `<host>` 模块：允许访问用户在「数据」页中填写的地址（如 `http://192.168.1.10:8123`）及其所有路径。用户填写之前，不允许任何访问。该地址仅可由用户填写。
+
+导入过程和 `parser` 均检查以上全部规则。
+
+### 本机程序 [#this-computer]
+
+许多程序在本机上提供本地接口，例如硬件监控、音乐播放器和直播软件。组件声明 `localhost`、`127.0.0.1` 或 `[::1]` 的地址后，即可访问此类程序，`fetch`、`<fetch>` 和 `ws.connect` 的写法不变：
+
+```svelte
+<permissions>
+  <http url="http://127.0.0.1:8085/data.json" description="读取硬件监控程序的读数"/>
+  <websocket url="ws://localhost:4455/*" description="读取直播软件当前的场景"/>
+</permissions>
+```
+
+- 安装确认将此类地址单独列为「访问本机程序」。
+- 仅可访问声明的端口和路径。重定向仅限于同一个端口，重定向到其他端口或其他主机时返回 `blocked`。
+- 仅识别以上三种写法。其他名称即使解析到本机，也不视为本机地址；其他 `127.x.x.x` 地址无法访问。
+- 此类请求由 AnimeLogon 的另一个进程发出，不经过代理。该进程仅在锁屏期间、组件首次访问本机地址时启动，同样需要启用「允许组件联网」。
+- 用户在「数据」页中填写的地址（`host={Feed.<id>}`）也可为本机地址，如 `http://127.0.0.1:8123`。
+
+## fetch：无需脚本获取数据 [#fetch]
+
+大多数网络数据不需要后台脚本：使用 `<fetch>` 声明数据的来源，AnimeLogon 在锁屏期间定时获取并保存数据。将 `<fetch>` 写在 `<var>` 中时，该元素即为保存获取结果的变量，组件完全不需要脚本：
+
+```svelte
+<meta format="2" name="天气" author="你的名字" category="weather"/>
+
+<settings>
+  <place id="where" label="地点" default="31.23,121.47"/>
+</settings>
+
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="获取所选地点的天气"/>
+</permissions>
+
+<var>
+  <fetch id="wx" type="json" every="30m"
+         url="https://api.open-meteo.com/v1/forecast?latitude={Settings.where.lat}&amp;longitude={Settings.where.lon}&amp;current=temperature_2m"/>
+</var>
+
+<div anchor="top-right" size="4">
+  <p>{wx and wx.current and round(wx.current.temperature_2m) .. "°" or "--°"}</p>
+</div>
+```
+
+`<fetch>` 的获取结果传递到组件指定的位置：
+
+- **写在 `<var>` 中：** `<fetch>` 本身即为变量，在标记和界面脚本中按 `id` 读取，例如 `wx.current.temperature_2m`。该变量保存完整的结果，不能赋值。
+- **`handler={fn}`：** 界面脚本中的函数，每个放置使用自身的结果调用该函数。界面脚本首次运行结束后调用一次，传入之前保存的结果（如果有）；之后每次获取到新结果时再次调用。该函数将需要的部分按声明的类型存入 `<var>` 或 Store。获取失败时不调用。写在 `<var>` 中的 `<fetch>` 也可包含处理函数。
+- **两者均未使用：** 仅后台脚本可使用 `Fetch.<id>.of(instance)` 读取结果。没有后台脚本时，结果未被读取的 `<fetch>` 在导入时被拒绝。
+
+写在 `<var>` 外时，`<fetch>` 的 `id` 不是变量名：在下例中，标记无法读取 `news`，脚本中的 `news` 仅为普通变量。
+
+```svelte
+<fetch id="news" type="rss" url="https://feeds.bbci.co.uk/news/rss.xml" every="1h" max="10" handler={onNews}/>
+
+<var>
+  <text id="source"/>
+  <list id="headlines" max="10">
+    <text/>
+  </list>
+</var>
+
+<script lang="lua">
+  function onNews(feed)        -- rss 的结果：{title, link, items}
+    source = feed.title or ""
+    local titles = {}
+    for i, item in ipairs(feed.items or {}) do
+      titles[i] = item.title or ""
+    end
+    headlines = titles         -- 按 <var> 的声明检查，并跨锁屏保留
+  end
+</script>
+```
+
+| 属性 | 说明 |
+|---|---|
+| `id` | 必填。以小写字母开头，由小写字母、数字和 `_` 组成，最多 32 个字符，不能为保留字，也不能与 `<var>` 变量、数据页模块或 Store 的键重名。写在 `<var>` 中时，为保存结果的变量名。 |
+| `handler` | 界面脚本中的函数，用于接收每个放置自身的结果，写作 `handler={onNews}`。 |
+| `type` | 必填。`json`、`text`、`xml`、`rss`、`ics` 或 `image`，见下表。 |
+| `url` | 必填。最多 512 个字符，必须为 `<permissions>` 中声明的地址，见[地址中的引用](#fetch-url)。 |
+| `every` | 获取间隔：整数加 `s`、`m`、`h` 或 `d`，5 分钟至 7 天，默认 `30m`。 |
+| `max` | `text`：最多保留的字符数（1 至 65536，默认 65536）；`rss`：最多条目数（1 至 100，默认 20）；`ics`：最多日程数（1 至 200，默认 50）。 |
+| `days` | `ics`：从今天零点起包含的日程天数（1 至 62，默认 7）。 |
+| `size` | `image`：图片长边的最大像素数（16 至 1024，默认 512）。 |
+
+| `type` | 结果 |
+|---|---|
+| `json` | 解析得到的值。 |
+| `text` | 字符串。 |
+| `xml` | 与 `xml.decode` 的结果相同，见[解码文字](#decode)。 |
+| `rss` | `{title, link, items}`，每个条目为 `{title, link, date, summary, image}`，摘要截断为 300 个字符。 |
+| `ics` | `{name, events}`，每个日程为 `{summary, location, start, finish, allDay}`，重复日程已展开。 |
+| `image` | `{picture, width, height}`，`picture` 用于 `<img>` 的 `src` 或 CSS 背景图的 `url()`。 |
+
+- 子元素 `<header name="…" value="…"/>` 用于发送请求头，最多 8 个。`Host`、`Content-Length`、`Connection` 等由 AnimeLogon 发送的请求头不能指定。
+- 每个组件最多 16 个 `<fetch>`，写在 `<var>` 中的也计算在内。
+- 对于按设置分别获取数据的 `<fetch>`（见下文），每个放置的处理函数接收该放置自身的结果。请将结果存入 `<var>`，每个放置各有一份；Store 在整台电脑上仅有一份，两个放置写入同一个键时互相覆盖。
+- 结果不能超过 Store 的上限（1 MB，嵌套 16 层，单个字符串 64 KB），否则本次获取视为失败。
+- 对于仅包含 `<fetch>` 而不包含脚本的组件，安装确认中不显示「后台脚本」；处理函数需要界面脚本，安装确认列出界面脚本。包含后台脚本时，两者在同一个后台进程中运行，`<fetch>` 先执行。
+
+**状态。** `Fetch.<id>.updated` 为上次成功的时间，`Fetch.<id>.checked` 为上次尝试的时间（均为 `os.time()` 秒数）；上次失败时，`Fetch.<id>.error` 为失败原因。获取失败时不清除已有的结果，锁屏继续显示上次的数据。
+
+**间隔跨锁屏计算。** 如果数据在十分钟前已获取，锁屏再次出现时不会立即重新获取；获取失败时，两分钟后重试。
+
+### 地址中的引用 [#fetch-url]
+
+`url` 在主机之后可包含引用，获取数据时代入相应的值：
+
+- `{Settings.<id>}`、`{Settings.<id>.<字段>}`：放置的设置；地点写作 `.lat`、`.lon` 或 `.id`。引用了设置的 `<fetch>` 为屏幕上各放置的每个不同取值分别获取数据，每个放置读取对应的结果（两个放置显示两座城市时，分别读取两个温度）。最多保留 16 份结果。后台脚本使用 `Fetch.<id>.of(instance)` 读取某个放置对应的结果。
+- `{Feed.<id>}`、`{Feed.<id>.<字段>}`：数据页模块的值（文字、数字、开关、选项、日期或时间；地点写作 `.lat`、`.lon` 或 `.name`）。用户修改后，立即重新获取数据。
+- `{Secret.<id>}`：用户填写的令牌，由后台代入原文。私人日历链接本身即为令牌，写作 `url="{Secret.<id>}"`。
+
+代入地址的值进行百分号编码，代入请求头的值保持原样。`<host>` 模块的地址可作为 `url` 的开头：`url="{Feed.ha}/api/states/sun.sun"`，同时需要声明 `<http host={Feed.ha} …/>`。
+
+## fetch()：在后台脚本中发出请求 [#fetch-function]
+
+`fetch(url, options)` 发出 HTTP 请求并等待响应，等待期间不阻塞后台脚本的其他工作。
+
+```lua
+local res, why = fetch("https://api.open-meteo.com/v1/forecast?latitude=31.2&longitude=121.5&current=temperature_2m")
+if res and res.ok then
+  Store.temp = json.decode(res.body).current.temperature_2m
+else
+  print("本次未取到天气：" .. tostring(why or res.status))  -- Store 保留上一次的值
+end
+```
+
+| `options` | 说明 |
+|---|---|
+| `method` | `GET`（默认）、`HEAD`、`POST`、`PUT`、`PATCH`、`DELETE` 或 `OPTIONS`。 |
+| `headers` | 请求头的表。由 AnimeLogon 发送的请求头不能指定。 |
+| `body` | 请求正文，为字符串；`GET` 和 `HEAD` 不支持。 |
+| `timeout` | 1 至 8 秒，默认 8 秒，以确保等待该请求的调用能在 10 秒内返回。 |
+| `binary` | `true`：按原样返回字节，供 `picture` 使用。 |
+
+响应 `res` 包含：`res.ok`（状态码为 200 至 299 时为 `true`）、`res.status`、`res.headers`（按小写名称）、`res.body`（文字，非 UTF-8 的字节读取为 U+FFFD；指定 `binary` 时为原始字节；最大 4 MB）和 `res.url`（最终地址）。最多跟随 5 次重定向，每次都按声明的地址检查。
+
+请求未得到响应时返回 `nil, why, detail`：
+
+| `why` | 情况 |
+|---|---|
+| `offline` | 位于开机登录界面、「允许组件联网」已关闭，或网络进程不存在（包括访问本机程序的进程无法启动） |
+| `invalid` | 地址或选项无效 |
+| `blocked` | 地址或重定向的目标未声明，互联网条目的请求指向局域网，或本机程序的重定向指向原端口以外的位置 |
+| `busy` | 组件同时发出的请求超过 4 个，或一分钟内超过 60 个 |
+| `timeout` | 超时 |
+| `too large` | 响应超过 4 MB |
+| `failed` | 域名、连接、服务器证书或服务器出错 |
+
+## WebSocket [#websocket]
+
+`ws.connect(url, options)` 打开 WebSocket（`wss://`、`ws://`；`options` 可包含 `headers` 和 `timeout`），并等待连接建立。成功时返回连接对象，失败时返回 `nil, why, detail`：
+
+| 方法 | 说明 |
+|---|---|
+| `c:send(text)` | 发送文字消息。 |
+| `c:onMessage(fn)` | 每收到一条文字消息，调用 `fn(text)`。不传递二进制消息；每条消息最大 1 MB，平均每秒最多 20 条。 |
+| `c:onClose(fn)` | 服务器或网络关闭连接时调用 `fn(why)`。 |
+| `c:close()` | 关闭连接。 |
+
+每个后台脚本最多同时打开 8 个连接，后台脚本结束时全部关闭。
+
+## 令牌 [#secret]
+
+个人令牌或私人链接使用 Feed 中的 `<secret>` 模块保存。用户在「数据」页中填写令牌，填写后页面不再显示其内容；令牌单独加密保存，不在 Store 中。
+
+```svelte
+<feed>
+  <host id="ha" label="Home Assistant 地址" schemes="http https"/>
+  <secret id="token" label="访问令牌"/>
+</feed>
+
+<permissions>
+  <http host={Feed.ha} description="读取和控制你的 Home Assistant 中的灯"/>
+</permissions>
+
+<script lang="lua" context="service">
+  if Secret.token then
+    local res = fetch(Feed.ha .. "/api/states", {
+      headers = { Authorization = "Bearer " .. Secret.token:read() },
+    })
+  end
+</script>
+```
+
+- `Secret.<id>`：用户填写后为令牌对象，未填写时为 `nil`。界面脚本和标记也可用于判断令牌是否已填写：`{Secret.token and "已连接" or "请填写访问令牌"}`。
+- **`:read()` 返回令牌的内容。** 在后台脚本中返回原文；在界面脚本中返回空字符串 `""`。
+- **`tostring` 隐藏令牌的内容。** 使用 `tostring(Secret.token)` 或 `print` 输出令牌、将令牌写入日志或在标记中显示时，结果均为 `<secret token>`。仅显式调用 `:read()` 时可获取原文。
+- 令牌对象不是字符串。需要作为字符串使用时，请先调用 `:read()`；返回的原文为普通字符串，可传递给 `fetch` 和 `ws.connect`。
+- `<fetch>` 的 `url` 和 `<header value>` 中也可使用 `{Secret.<id>}`，由后台代入原文。
+- 后台脚本可将令牌发送到 `<permissions>` 中声明的任何地址，因此包含令牌的组件必须声明地址。安装确认列出组件使用的令牌。
+- 令牌不会导出，并随组件一起删除。
+
+## 解码文字 [#decode]
+
+除 `json.decode` 外，后台脚本和界面脚本还可使用以下函数解码文字。无法解码时返回 `nil` 和原因，不返回推测的结果；每次最多读取 8 MB；不读取 DTD，不展开自定义实体，也不获取任何外部内容。
+
+| 函数 | 结果 |
+|---|---|
+| `xml.decode(text)` | 根元素：`{name, attr = {名称 = 值}, text, children = {元素…}}`。`text` 为元素自身的文字（包括 CDATA），仅包含空白时为 `""`。名称保留前缀（`media:thumbnail`）。支持 UTF-8，以及文档声明的 ISO 8859-1 和 Windows-1252。最多 100000 个元素、嵌套 64 层。 |
+| `rss.decode(text, {max})` | RSS 0.9x、1.0、2.0 或 Atom 订阅源：`{title, link, description, updated, items}`，每个条目为 `{title, link, id, date, summary, image}`，按订阅源中的顺序，最多 `max` 条（默认 100，最大 1000）。日期为 `os.time()` 秒数；标题和摘要为纯文字，已去除 HTML；`image` 为附件、缩略图等图片的地址。 |
+| `ics.decode(text, {from, to, max})` | iCalendar 文件：`{name, events}`，每个日程为 `{summary, location, description, uid, start, finish, allDay, recurring}`，按 `start` 排序。指定 `from` 和 `to`（`os.time()` 秒数，相隔不超过一年）时，返回该时段内的每次日程：展开重复日程（`FREQ` 从 `DAILY` 到 `YEARLY`，支持 `INTERVAL`、`COUNT`、`UNTIL`、`BYDAY`、`BYMONTHDAY`、`BYMONTH`、`WKST`），处理 `RDATE`、`EXDATE` 以及修改和取消的单次日程，最多 `max` 个（默认 200，最大 2000）。未指定时，每个日程按原样返回一次。文件中定义了时区时，按该时区读取；全天日程从本机当天零点开始。 |
+
+```lua
+local res = fetch("https://example.com/news.xml")
+if res and res.ok then
+  local feed, why = rss.decode(res.body, { max = 5 })
+  if feed then Store.headlines = feed.items else print("无法读取订阅源：" .. why) end
+end
+```
+
+## 来自网络的图片 [#picture]
+
+后台脚本可将获取的图片转换为标记可显示的图片。`picture(bytes, side)` 在后台脚本所在的隔离进程中解码图片数据（PNG、JPEG、WebP、BMP，以及 GIF 的第一帧；超过 2400 万像素时先缩小），返回一个可保存在 Store 中的值，以及宽度和高度；失败时返回 `nil` 和原因。`side` 为长边的最大像素数，16 至 1024，默认 512。请求图片时，请指定 `binary = true`：
+
+```lua
+local res = fetch("https://example.com/cover.jpg", { binary = true })
+if res and res.ok then
+  Store.cover = picture(res.body, 256)   -- 失败时 Store 保留上一张
+end
+```
+
+```svelte
+{#if Store.cover}
+  <img src={Store.cover} style="width: 2em; height: 2em; object-fit: cover; border-radius: 0.2em"/>
+{/if}
+```
+
+- 图片的值为一段文字。请在 `<store>` 中将保存图片的键声明为 `<text>`，例如 `<text id="cover"/>`（不指定默认值，获取到图片之前为 `nil`）。
+- 仅图片的像素离开后台进程。AnimeLogon 将像素与组件的数据保存在一起，供每位用户的锁屏和开机登录界面使用，因此上一张图片也显示在开机登录界面上。
+- 每个组件最多保留 64 张图片，合计 1600 万像素；Store 不再引用的图片在两分钟后删除。每次运行最多生成 24 张。
+- `<fetch type="image">` 无需脚本即可完成以上全部工作。

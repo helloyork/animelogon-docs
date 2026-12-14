@@ -1,0 +1,136 @@
+---
+title: 后台脚本
+description: 后台脚本在隔离的进程中运行，负责联网、读取令牌、为所有放置计算数据，以及响应其他程序的调用。
+---
+
+后台脚本是 `<script lang="lua" context="service">` 中的 Lua 5.4 代码。后台脚本不绘制任何内容，用于完成标记和界面脚本无法完成的工作：
+
+- 联网获取数据，或控制局域网中的设备，见[联网与取数](./network.mdx)；
+- 读取用户在「数据」页中填写的令牌；
+- 响应其他程序的调用，或向其他程序发送事件，见[与其他程序通信](./namespace.mdx)；
+- 为所有放置统一计算或整理数据。
+
+仅显示用户填写的数据，或在锁屏上勾选和计数时，不需要后台脚本：标记可直接读取 Feed，界面脚本可直接写入 Feed 和 Store。定时从固定地址获取数据时，请优先使用无需脚本的 [`<fetch>`](./network.mdx#fetch)。
+
+```svelte
+<meta format="2" name="每日一句" author="你的名字" category="text"/>
+
+<permissions>
+  <http url="https://api.example.com/quotes/*" description="获取随机的一句话"/>
+</permissions>
+
+<store>
+  <text id="quote" default="" max="500"/>
+  <text id="by" default="" max="100"/>
+</store>
+
+<script lang="lua" context="service">
+  local function load()
+    local res, why = fetch("https://api.example.com/quotes/random")
+    if not (res and res.ok) then
+      print("本次未取到：" .. tostring(why or res.status))  -- Store 保留上一句
+      return nil, why or "failed"
+    end
+    local q = json.decode(res.body) or {}
+    Store.quote = q.text or ""
+    Store.by = q.author or ""
+    return true
+  end
+
+  function Service.next()          -- on:click={Service.next()} 调用此函数
+    return load()
+  end
+
+  load()
+  every(3600, load)
+</script>
+
+<div anchor="bottom" size="3">
+  <button on:click={Service.next()}>{Store.quote ~= "" and Store.quote or "……"}</button>
+  <p class="by">{Store.by}</p>
+</div>
+
+<style>
+  button { max-width: 20em; line-clamp: 3; transition: opacity 0.2s; }
+  button:state(pending) { opacity: 0.5; }
+  .by { margin-top: 0.3em; font-size: 0.6em; opacity: 0.7; }
+</style>
+```
+
+## 运行环境 [#where]
+
+- 无论屏幕上有多少个放置，每个组件仅运行一个后台脚本。
+- 在显示该组件的屏幕出现时启动：在锁屏上，于锁定本机的用户的会话中以该用户的身份运行；在开机登录界面上，无人登录，以系统身份运行。
+- 两种情况下均在隔离的进程中运行，无法访问文件、其他程序和注册表，自身也无法访问网络（请求由 AnimeLogon 代为发出）。
+- 仅在锁屏或开机登录界面显示期间运行，从不在桌面上运行。屏幕消失一分钟后结束，除非屏幕在此之前再次出现。
+- 为一种屏幕启动的后台脚本不用于另一种屏幕：从开机登录界面切换到某位用户的锁屏（或相反）时，原后台脚本结束，并启动新的后台脚本。
+- 开机登录界面上的后台脚本始终不能联网。
+
+## 可用的 Lua [#lua]
+
+与界面脚本相同：Lua 5.4 的 `string`（不含 `string.dump`）、`table`、`math`、`utf8`、`coroutine`、`os.time`、`os.date`、`os.clock`、仅接受文本的 `load`，以及加载 `lib/name.lua` 的 `require "name"`。不提供 `io`、其他 `os` 函数、`debug` 和 `package`。
+
+整个脚本在启动时运行一次，用于初始化；之后等待调用、定时器和数据变化。每次调用、定时器和变化通知均在各自的协程中运行，因此一个处理函数等待网络时，不会阻塞其他处理函数。
+
+## 接口 [#api]
+
+| 名称 | 说明 |
+|---|---|
+| `Store`、`Feed` | 组件的数据，可读写已声明的键，见[数据](./data.mdx#writes)。 |
+| `Private` | 仅后台脚本可读写的数据，无需声明。 |
+| `function Service.name(…, caller)` | 供标记、界面脚本、按键和其他程序调用的函数，见[调用](#calls)。 |
+| `Instances` | 屏幕上的各个放置，每个为 `{id, theme, display, settings}`，`settings` 与标记读取的相同。 |
+| `onInstances(fn)` | 放置变化时（切换了主题、连接或断开了显示器）调用 `fn(Instances)`。 |
+| `onChange(fn)` | 后台脚本运行期间 Feed 或 Store 被其他方修改时调用 `fn(object, keys, from)`：`object` 为 `"Feed"` 或 `"Store"`，`keys` 为变化的键，`from` 为 `"page"`（「数据」页）或 `"screen"`（界面脚本）。 |
+| `every(seconds, fn)`、`after(seconds, fn)` | 每隔若干秒调用一次 `fn`，或在若干秒后调用一次，至少 1 秒。 |
+| `onStop(fn)` | 后台脚本结束时调用 `fn()`，运行时间不超过 5 秒。 |
+| `Signals.<name>(value[, instance])` | 通知界面脚本，见[界面脚本](./frontend.mdx#signal)。 |
+| `Events.<name>(text)` | 向其他程序发送事件，见[与其他程序通信](./namespace.mdx#events)。 |
+| `Session` | `state`：`"locked"` 或 `"startup"`；`user`：锁定本机的用户的帐户名。 |
+| `Time.at(zone)`、`Time.offset` | 指定时区的当前时间、本机与 UTC 的时差（分钟），与标记读取的相同，见[其他时区](./runtime-data.mdx#time-zones)。本地时间请使用 `os.date`。 |
+| `Secret.<id>` | 用户填写的令牌，`:read()` 返回原文，见[令牌](./network.mdx#secret)。 |
+| `fetch(url, options)`、`ws.connect(url, options)` | 发出 HTTP 请求、打开 WebSocket，见[联网与取数](./network.mdx#fetch-function)。开机登录界面上始终返回 `nil, "offline"`。 |
+| `Fetch.<id>`、`Fetch.<id>.of(instance)` | `<fetch>` 的获取状态，以及某个放置的获取结果；在后台脚本中，`<fetch>` 的 `id` 不是变量名。见[联网与取数](./network.mdx#fetch)。 |
+| `json.decode(text)`、`json.encode(value)` | JSON 与 Lua 值互相转换，失败时返回 `nil` 和原因。`null` 读取为 `nil`。 |
+| `xml.decode`、`rss.decode`、`ics.decode` | 解码 XML、RSS 或 Atom 订阅源、iCalendar 文件，见[解码文字](./network.mdx#decode)。 |
+| `picture(bytes, side)` | 将图片数据转换为标记可显示的图片，见[来自网络的图片](./network.mdx#picture)。 |
+| `print(…)` | 写入日志，见[日志](#logs)。 |
+
+## 调用 [#calls]
+
+后台脚本中的 `function Service.name(…)` 可从以下位置调用：
+
+- 标记中按钮的事件：`on:click={Service.name(…)}`，以及 `on:longpress`、`on:wheel-up`、`on:wheel-down`；
+- 界面脚本：`Service.name(…)`，见[界面脚本](./frontend.mdx#service)；
+- `<keys action={Service.name(…)}>`；
+- `<namespace>` 中的 `<action handler={Service.name}>`，见[与其他程序通信](./namespace.mdx)。
+
+规则：
+
+- 参数为调用时组件显示的值。最后一个参数 `caller` 为发起调用的放置：`{id, theme, display, settings}`。
+- 函数的返回值为调用的结果；`return nil, "原因"` 表示失败。
+- 调用期间，样式表中的 `:state(pending)` 对按钮生效（`button:state(pending) { opacity: 0.5; }`）。调用的结果在本次调用对 Feed 和 Store 的修改之后到达，因此按钮恢复原有样式时，组件已显示新数据。
+- 后台脚本正在启动时，调用最多等待 3 秒，使后台脚本就绪；之后最多等待 10 秒，以获取结果。
+- 失败原因：`unavailable`（后台脚本未运行、已停止，或用户的会话不存在）、`timeout`（超时）、`undefined`（没有该函数）、`error`（函数出错）。
+- 后台脚本正在运行时，标记读取的 `Service.ready` 为 `true`。
+- 标记调用了后台脚本可能未定义的函数时，`parser` 给出提示。
+
+## 限制与故障 [#limits]
+
+- 后台脚本可使用 64 MB 内存和一部分处理器时间。
+- 每次运行（启动时的整个脚本、一次调用、一次定时器）可执行数千万条 Lua 指令，约零点几秒；超出时被中止，正在处理的调用以 `timeout` 失败。
+- 错误仅中止发生错误的函数，并记录在日志中；正在处理的调用以 `error` 失败。
+- 连续 3 次崩溃、无法启动或运行超时后，在组件更新之前不再启动；组件仍显示已有的数据。
+
+请先在桌面上使用 `parser dev` 运行和调试，见[开发与调试](./tools.mdx#dev)。
+
+## 日志 [#logs]
+
+`print` 的输出、错误及其在脚本中的位置，以及每一次网络请求（地址、结果和耗时），均写入后台脚本的日志：
+
+| 屏幕 | 日志文件 |
+|---|---|
+| 锁屏 | `%LOCALAPPDATA%\AnimeLogon\backends\<组件 id>.log`，位于锁定本机的用户的配置文件中 |
+| 开机登录界面 | `%ProgramData%\AnimeLogon\logs\backends\<组件 id>.log` |
+
+每个日志最大 256 KB，超出后较旧的一半保留为 `.old` 文件。设置程序的「组件库」在组件详细信息的「疑难解答」中显示以上日志和最近一次崩溃，见[开发与调试](./tools.mdx#troubleshooting)。

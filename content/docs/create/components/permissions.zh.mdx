@@ -1,0 +1,86 @@
+---
+title: 权限与安装确认
+description: 使用 <permissions> 声明组件在显示内容以外的能力，以及安装前向用户显示的确认内容。
+---
+
+组件在显示内容以外的所有能力均须事先声明。未声明的能力不可用：在标记中使用时，导入被拒绝；在脚本中使用时，在该行报告错误。安装组件之前，设置程序向用户显示声明的汇总。
+
+## permissions [#permissions]
+
+```svelte
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="获取所选地点的天气"/>
+  <http host={Feed.ha} description="你的 Home Assistant"/>
+  <websocket url="wss://stream.example.com/*" description="实时比分"/>
+  <keys key="space" action={turn(1)} description="按空格键翻到下一页"/>
+  <system allow="volume brightness" description="铃铛按钮调低音量"/>
+  <media allow="read cover pause" description="显示正在播放的内容，并可以暂停"/>
+  <notifications allow="read" description="显示未读通知的数量"/>
+  <calendar allow="read" description="显示下一个日程"/>
+  <focus allow="read" description="专注时段中隐藏自身"/>
+  <user allow="picture" description="显示你的帐户图片"/>
+</permissions>
+```
+
+- 每个条目必须包含 `description`（最多 200 个字符），用于说明用途。在安装确认中，单击该项后的「⋯」时，该说明以气泡显示，并标明为组件作者的说明。
+- `<permissions>` 可出现多次，各条目合并。同一种 `allow` 声明（如 `<media>`）只能出现一次。
+- 其中的属性只能使用字面量或引用，不能使用表达式。
+
+| 元素 | 允许的内容 |
+|---|---|
+| `<http url>`、`<http host>` | `fetch` 和 `<fetch>` 访问的地址，见[声明地址](./network.mdx#addresses)。 |
+| `<websocket url>`、`<websocket host>` | `ws.connect` 连接的地址。 |
+| `<keys key action>` | 接管一个键，见[按键](./interaction.mdx#keys)。 |
+| `<system allow>` | `volume`：`System.setVolume`、`stepVolume`、`toggleMute` 和绑定 `System.volume` 的滑块；`brightness`：`System.setBrightness`、`stepBrightness` 和绑定 `System.brightness` 的滑块。 |
+| `<media allow>` | `read`：除封面外的 `Media` 数据；`cover`：`Media.cover`；控制：`play`、`pause`、`toggle`、`next`、`previous`、`seek`、`progress`（`setProgress`、`stepProgress` 和绑定 `Media.progress` 的滑块）。 |
+| `<notifications allow="read">` | `Notifications` 数据。 |
+| `<calendar allow="read">` | `Calendar` 数据。 |
+| `<focus allow="read">` | `Focus` 数据。 |
+| `<user allow="picture">` | `User.picture`。 |
+
+`allow` 的各个值以空格分隔，每个值只能出现一次。
+
+**私人数据。** `Media`、`User.picture`、`Notifications`、`Calendar` 和 `Focus` 来自锁定本机的用户的会话。即使仅在标记中读取，也必须声明；未声明时，此类对象为空。
+
+**无需声明的方法。** `Screen`、`Component` 和 `Wallpaper` 的方法无需声明，也不显示在安装确认中，见[内置方法](./interaction.mdx#methods)。
+
+## 其他扩展能力的声明 [#other]
+
+以下声明同样扩展组件的能力，并显示在安装确认中：
+
+- `<namespace>`：其他程序可调用的操作和可接收的事件，见[与其他程序通信](./namespace.mdx)。
+- `<feed>`：所有用户共享的数据、令牌和用户的服务器，见[数据](./data.mdx#feed)。
+- `<sound>` 和按钮的 `sound`：播放音效，见[音效](./interaction.mdx#sound)。
+- 两种 `<script>`：后台脚本和界面脚本。
+
+## 安装确认 [#confirmation]
+
+导入组件或包含组件的主题之前，设置程序显示「确认组件权限」对话框，根据组件的声明列出其在锁屏上可执行的操作。用户选择「安装」后，组件才会安装。未声明任何此类内容的组件不显示该对话框。组件库的详细信息中同样列出这些「权限」。
+
+每一项下方显示 AnimeLogon 对该权限的说明，以及地址、按键、操作等具体内容。组件作者在 `description` 中提供的说明默认收起，单击「⋯」后以气泡显示，气泡中标明「组件作者的说明」。组件库详细信息中的「权限」采用相同的显示方式。
+
+| 显示为 | 来源 |
+|---|---|
+| 正在播放 | `<media allow="read">` |
+| 专辑封面 | `<media allow="cover">` |
+| 帐户图片 | `<user allow="picture">` |
+| 通知 | `<notifications allow="read">` |
+| 日历 | `<calendar allow="read">` |
+| 专注与免打扰 | `<focus allow="read">` |
+| 控制媒体播放 | `<media allow>` 中的控制词 |
+| 更改系统音量 | `<system allow="volume">` |
+| 更改屏幕亮度 | `<system allow="brightness">` |
+| 接管按键 | `<keys>`，列出每个键 |
+| 播放音效 | `<sound>` 或按钮的 `sound` |
+| 后台脚本 | `<script lang="lua" context="service">` |
+| 界面脚本 | `<script lang="lua">` |
+| 访问互联网 | 互联网地址，逐个列出 |
+| 访问本地网络 | 局域网地址，逐个列出 |
+| 访问本机程序 | 本机地址（`localhost`、`127.0.0.1`、`[::1]`），逐个列出 |
+| 访问你的服务器 | `host={Feed.<id>}` |
+| 共享的组件数据 | `<feed>` |
+| 访问令牌 | `<secret>`，列出使用的令牌 |
+| 供其他程序调用 | `<namespace>` 中的 `<action>`，列出每个操作 |
+| 发送事件 | `<namespace>` 中的 `<event>`，列出每个事件 |
+
+每次导入均显示确认，包括导入同一组件的新版本。`parser` 输出相同的清单。

@@ -1,0 +1,86 @@
+---
+title: Lock screen preview and building a theme
+description: Check how a project looks on the lock screen, and build it into a theme or export it as a theme package.
+---
+
+Before building a theme, use **Preview lock screen** to check the waking process and the result at other aspect ratios. The theme built from a project is added to the theme library, and is used in the same way as other themes.
+
+## Lock screen preview [#preview]
+
+Select **Preview lock screen** at the top of the window, and the Editor shows the lock screen in the whole window.
+
+| Action | How |
+|---|---|
+| Simulate waking | Press any key or click. The picture switches to a sketch of the sign-in screen with the wake transition. |
+| Operate a component | Click a component that supports operation, such as media controls. |
+| Play background music | Select **Turn sound on**. Shown only when the theme has background music. |
+| Close | Press <kbd>Esc</kbd>, or select **Close preview (Esc)**. |
+
+Content that follows sound, such as a spectrum, is shown according to the sound the computer is currently playing.
+
+### Other aspect ratios [#ratios]
+
+Select the arrow next to **Preview lock screen**, then select an aspect ratio: 16:9, 16:10, 21:9, 32:9, 4:3 or 9:16.
+
+![Preview at 9:16](/static/img/docs/editor/building-preview.en.webp)
+
+When the aspect ratio differs from that of the picture:
+
+- **Background and layers**: Cropped or scaled according to the **Fit** and **Focal point** of the background. A portrait screen shows only part of the picture, so set the focal point on the subject.
+- **Components**: The size is calculated from the screen height, and the position as a percentage of the screen. When the screen is not wide enough, the component moves inward; if it still cannot be shown in full, it shrinks.
+
+When a layer must be shown in full at every ratio, set **Placed on** to **Screen** under **Advanced**.
+
+## Theme settings [#settings]
+
+After **Theme settings** at the bottom of the **Layers** list is selected, the properties panel shows the following settings:
+
+| Setting | Description |
+|---|---|
+| Wake transition | The **Effect** and **Duration** of the switch from the lock screen to the sign-in screen. |
+| Background music | The music played while the lock screen is shown. |
+| Greeting | The sound played after signing in or unlocking and arriving at the desktop. |
+
+Each setting is the same as on the theme page. See [Edit a theme](../../guide/themes/editing.mdx#wake) and [Background music and greeting](../../guide/themes/sound.mdx).
+
+## Build a theme [#build]
+
+1. Select **Build theme** at the top of the window.
+2. Select **Yes** at the User Account Control prompt. The prompt usually appears only once in the same window.
+3. After “Built the theme” is shown, select **Show theme library**.
+
+While the theme is being built, the title bar shows the progress, and **Cancel** can be selected. The newly built theme is not applied automatically, and must be selected in the theme library.
+
+The built theme contains the layers, effects, animation, components and theme settings. Hidden layers and effects are not included. The thumbnail of the theme uses the picture at the moment marked by [Still](./timeline.mdx#still).
+
+### Update a theme [#rebuild]
+
+After a project is changed, select **Build theme** again to update the same theme. After the update:
+
+- The applied state of the theme, its favorite status, its rotation lists and its display assignments are unchanged.
+- Settings changed on the theme page continue to apply, and take precedence over the values in the project. To return to the values in the project, select **Edit › Reset** in the menu of the theme.
+- Changes made on the theme page are not synchronized to the project.
+
+If the theme has been deleted from the theme library, a new theme is built.
+
+## Export a theme package [#export]
+
+Select **Export theme package…** in the **More** menu (⋯) to export the project directly as an `.altheme` file. Exporting does not change the theme library and does not need administrator rights.
+
+A theme package contains the layers, components, audio and the font files used. When a component contains photos, you choose before exporting whether to include the photos in the theme package.
+
+A theme package can be [imported](../../guide/themes/import.mdx#package) on another computer, and keeps all layers and moving content. A theme package that contains effects, animation, particles, exposed properties or layers placed by screen requires AnimeLogon 1.3 or later.
+
+A theme package does not contain the project. To continue editing on another computer, [copy the project folder](./projects.mdx#backup), then open the project on that computer.
+
+## Troubleshooting [#troubleshooting]
+
+### The lock screen shows a still picture [#still-only]
+
+After the moving picture fails three times in a row to show on the lock screen, the lock screen shows only a still picture. Select **Try again** under **Picture** on the theme page, and it is tried again the next time the screen is locked.
+
+If the problem appears again, reduce the number of layers and effects, or use a picture of a smaller size.
+
+### The theme package cannot be imported on another computer [#scene]
+
+When a theme package that contains moving content is imported, AnimeLogon 1.2 and earlier show “This theme needs a newer version of AnimeLogon.”, or say that they cannot import scene wallpapers yet. Update AnimeLogon on that computer to 1.3 or later, then import the package again.

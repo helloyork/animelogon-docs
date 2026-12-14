@@ -1,0 +1,46 @@
+---
+title: Changes to the system
+description: The changes AnimeLogon makes to Windows while it is installed and turned on, and when they are undone.
+---
+
+On a first installation, the installer explains the first two changes before it starts, and installs only after you confirm. It doesn't when the Windows lock screen is already off, as when AnimeLogon is updated. When you turn off **Enable AnimeLogon** in **Settings** or uninstall AnimeLogon, these settings are restored.
+
+## The Windows lock screen is turned off [#lock-screen]
+
+This is required to show video. While AnimeLogon is turned on, Windows Spotlight and lock screen widgets are unavailable. If another program turns the Windows lock screen back on while AnimeLogon is enabled, AnimeLogon turns it off again within a few seconds. To use the Windows lock screen, turn off **Enable AnimeLogon**.
+
+## AnimeLogon sets the sign-in screen background [#sign-in-background]
+
+The lock screen picture of the signed-in account is set to the current theme's picture, and Windows Spotlight is turned off for that account. A lock screen picture that you change in Windows Settings is replaced. When you turn off **Enable AnimeLogon** or uninstall, every account's lock screen picture and Windows Spotlight are restored: signed-in accounts immediately, other accounts at their next sign-in. See [Sign-in screen background](../lock-screen/sign-in-background.mdx).
+
+## The policy that hides the sign-in screen background is removed [#background-policy]
+
+If the Windows policy `DisableLogonBackgroundImage` is turned on, which shows a plain color on the sign-in screen instead of its background, AnimeLogon records its value and removes it. Turning off **Enable AnimeLogon** or uninstalling restores it.
+
+## Show the sign-in screen after a restart [#restart-sign-in]
+
+When **Settings** › **General** › **Show the sign-in screen after a restart** is on (the default), Windows doesn't sign in automatically and lock after a restart caused by, for example, a Windows update. It shows the sign-in screen first. This setting is written to the Windows policy `DisableAutomaticRestartSignOn`. Turning off this setting, turning off **Enable AnimeLogon** or uninstalling restores the original value.
+
+## The theme library is kept on the disk chosen during installation [#library]
+
+Imported videos, pictures and themes are kept on the disk chosen during installation: `%ProgramData%\AnimeLogon` on the disk that Windows is on, and `<drive>:\AnimeLogon\Library` on other disks. The program is always in `C:\Program Files\AnimeLogon`. To move to another disk, uninstall AnimeLogon first and then install it again, choosing that disk. Themes kept during uninstall stay on the original disk. When another disk is chosen, web wallpapers and theme packages being imported are prepared on that disk too, in each account's own folder in `<drive>:\AnimeLogon\Import\`.
+
+## Web pages run on the lock screen and the sign-in screen [#web-wallpapers]
+
+A theme with a web wallpaper runs a web page on the lock screen and the sign-in screen, and the page may come from the internet (as Wallpaper Engine's web wallpapers do). The page runs in a sandbox: it has no network, can't read or write files other than its own, has a desktop of its own, and uses at most 3 GB of memory and half of the processor. The installer puts the web wallpaper runtime (about 355 MB) in `web\` in the installation folder (in `<drive>:\AnimeLogon\web\` when another disk is chosen), and lets the sandbox read it; uninstalling deletes it. See [Web wallpapers](../themes/web-wallpapers.mdx#sandbox).
+
+## The system tray icon runs at sign-in [#startup]
+
+The installer adds a startup entry that applies to every account, and removes it on uninstall. You can also turn it off in Task Manager's **Startup apps**.
+
+## File associations [#file-types]
+
+The installer registers `.altheme` (theme package), `.alcomp` (component package) and `.alplugin` (plug-in) for every account, to open with AnimeLogon. They are removed on uninstall.
+
+## The AnimeLogon service [#service]
+
+The installer adds a Windows service named AnimeLogon. It runs as the local system account, starts with Windows and is responsible for showing the lock screen. When you turn off **Enable AnimeLogon**, the service stops and its startup type becomes manual. Uninstalling deletes it.
+
+## Turning off similar programs [#others]
+
+When another program that replaces the sign-in screen is in use on this computer, installing or turning on AnimeLogon turns it off, because the two compete for the sign-in screen. It isn't uninstalled and its settings are kept, so you can turn it on again later in its own settings program. After you uninstall AnimeLogon, it stays turned off.

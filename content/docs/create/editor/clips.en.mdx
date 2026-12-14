@@ -1,0 +1,90 @@
+---
+title: Clips
+description: Give animation its own length, repeat mode and random interval, or make it follow the time of day and the waking process.
+---
+
+A clip is a group of tracks with a time of their own. Keyframes on the main timeline loop at the same length; once moved into a clip, keyframes play at the length, repeat mode and interval of the clip itself. Clips suit movements that appear intermittently, such as blinking, gusts and flickering lights.
+
+![Clips on the main timeline, each block representing one playback](/static/img/docs/editor/clips-blocks.en.webp)
+
+## Create a clip [#create]
+
+1. [Add keyframes](./timeline.mdx#add) on the main timeline.
+2. Click a track name to select the track. Hold <kbd>Ctrl</kbd> and click to select several tracks.
+3. Right-click the name of the selected track, then select **New clip** under **Move to clip**.
+4. Set the name, length and interval under **Clip properties**.
+
+The new clip keeps the moments at which the original animation plays. Tracks in the same clip always play in sync. A track can belong to only one clip.
+
+The **Clips** button at the right of the **Tracks** heading lists all clips in the project, and can also create an empty clip. While a clip is open, keyframes added to a property for the first time are written to that clip.
+
+To move a track out of a clip, right-click the track name, then select **Move to main timeline**.
+
+## Edit a clip [#edit]
+
+Double-click a block on the main timeline to open the clip. The ruler then shows the time of the clip itself, and the track list contains only the tracks in that clip. Keyframes are edited in the same way as on the main timeline.
+
+To return to the main timeline, click the arrow at the left of the clip name, or press <kbd>Esc</kbd>.
+
+While a clip is open, the length button of the timeline changes the length of the clip. When confirmed with <kbd>Enter</kbd>, the keyframes scale with the length; when confirmed with <kbd>Alt</kbd>+<kbd>Enter</kbd>, the keyframes stay where they are.
+
+## Clip properties [#properties]
+
+After opening a clip, click the **Clip properties** button at the right of the clip name. Alternatively, right-click a track name, then select **Clip properties…**.
+
+<img src="/static/img/docs/editor/clips-properties.en.webp" alt="Clip properties" width="320" height="374" />
+
+| Property | Description |
+|---|---|
+| Name | The name of the clip. |
+| Time source | What the clip plays by. The default is **Scene time**. See [Time source](#source). |
+| Length | The duration of one playback, 3600 seconds at most. |
+| Repeat | **Loop**: Plays from the start each time. **Ping-pong**: Plays forward, then backward. **Once**: After playback ends, keeps the value at the end. |
+| Smooth loop | Keeps the end keyframe the same as the first keyframe. See [Smooth loop](./timeline.mdx#loop). |
+| Delay | The wait before the first playback. When a random interval is set, the moment of the first playback is postponed at random from this. |
+| Random interval | The shortest and the longest interval between two playbacks. |
+
+### Random interval [#gap]
+
+After each playback ends, the clip waits for a time before the next playback begins, and the wait varies at random between the shortest and the longest interval. During the wait, the property keeps the value of the first keyframe.
+
+- When the two values are the same, the interval is fixed.
+- When both values are 0, the clip plays continuously.
+- When **Repeat** is **Once**, a random interval is not supported.
+
+To avoid a jump at the start and end of playback, the first and last keyframes should have the same value.
+
+## Time source [#source]
+
+After **Time source** is changed to **Time of day** or **Wake**, the clip no longer plays in seconds, and the length, repeat mode, delay and random interval are hidden. While the clip is open, dragging the playhead previews the picture at the corresponding moment on the stage.
+
+### Time of day [#time-of-day]
+
+The ruler shows 0:00 to 24:00, and the lock screen shows the value for the current time. This option suits brightness, color and opacity that change between day and night.
+
+Both the start and the end represent midnight. When the values at the two are different, the picture jumps at midnight.
+
+### Wake [#wake]
+
+The ruler shows 0% to 100%: 0% means not yet awake, and 100% means the wake transition is complete. This option suits changes of the picture when waking, such as lowering the brightness of the background or moving a layer. In the [lock screen preview](./index.mdx#preview), press any key to see the result.
+
+A clip does not support sound as a time source. To make a property follow sound or other data, use a binding. See [How values change](./values.mdx).
+
+## Delete a clip [#delete]
+
+Click **Delete clip** under **Clip properties**. The tracks in the clip are moved back to the main timeline, and no keyframes are lost.
+
+## Limits [#limits]
+
+- Each project has at most 64 clips.
+- Clips with a random interval, and clips whose time source is **Time of day** or **Wake**, are not included in [physics](./physics.mdx#left-out).
+
+## Troubleshooting [#troubleshooting]
+
+### The moments of the keyframes change after the length is changed [#scaled]
+
+When confirmed with <kbd>Enter</kbd>, the keyframes scale with the length. Undo the change, enter the length again, then confirm with <kbd>Alt</kbd>+<kbd>Enter</kbd>.
+
+### Esc does not return to the main timeline [#escape]
+
+<kbd>Esc</kbd> acts on the area that was clicked last. Click an empty area of the timeline, then press <kbd>Esc</kbd> again.

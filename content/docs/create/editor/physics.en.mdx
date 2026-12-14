@@ -1,0 +1,73 @@
+---
+title: Physics
+description: Simulate the swinging of hair, scarves and clothing as the body moves.
+---
+
+**Physics** calculates the swinging of hair and clothing automatically from the animation of the body, without keyframes for each bone. Movement passes from the root to the tip, and the tip lags behind; after the body stops moving, the swinging fades until it is still.
+
+Before using physics, [create bones](./bones.mdx) for the hair or clothing, and add animation to the body, for example with [keyframes](./timeline.mdx).
+
+<img src="/static/img/docs/editor/physics.en.webp" alt="The parameters of Physics" width="289" height="406" />
+
+## Enable physics [#enable]
+
+1. Select a chain of bones, for example the bones of a lock of hair.
+2. Enable **Physics** in the properties panel.
+3. Select a preset: **Long hair**, **Short hair**, **Scarf** or **Spring**.
+
+The Editor calculates the keyframes automatically and adds a **Physics** track to the timeline. When the animation of the body changes, the keyframes are recalculated automatically.
+
+**Apply physics to sibling bones** applies the same settings to the other chains.
+
+## Physics and sway [#sway]
+
+Physics and sway can be used together, and their rotation angles are added.
+
+| | Sway | Physics |
+|---|---|---|
+| Driven by | A steady wind | The animation of the body |
+| When the body is still | Keeps swinging | Stays still; drifts slightly when **Wind** is above 0 |
+
+## Parameters [#adjust]
+
+| Parameter | Change as the value increases |
+|---|---|
+| Stiffness | The chain stays closer to its original shape, swings less and comes to rest sooner. |
+| Air resistance | The swing slows down. |
+| Gravity | The chain returns to hanging down sooner. |
+| Inertia | The lag and the amount of swing increase. |
+| Wind | The drift while the body is still increases. |
+| Weight | The overall strength of the physics increases. At 0%, physics has no effect. |
+
+The **Spring** preset has a rebound effect and suits elastic objects such as earrings and bows.
+
+## Edit physics keyframes [#edit]
+
+After the **Physics** track is expanded, the keyframes of each bone can be selected and edited. Keyframes that have been edited are no longer updated automatically; when the animation of the body changes, “The animation has changed. The keyframes have not been updated.” is shown.
+
+- **Bake again**: Recalculates the keyframes from the current animation. Anything edited by hand is lost.
+- **Convert to additive tracks**: Keeps the existing keyframes and disables physics.
+
+Edit the physics keyframes after the animation of the body is finished.
+
+## Troubleshooting [#troubleshooting]
+
+### The hair does not sway [#not-moving]
+
+The body has no animation, or the animation is too slow. Camera movement is not included in physics.
+
+### The hair overlaps the body [#through-body]
+
+Physics does not detect collisions between hair and body. Try the following in order:
+
+1. Lower **Inertia**, or raise **Stiffness**.
+2. Lower **Weight**.
+3. If the overlap occurs only at individual moments, add an additive track to **Rotation** of the root bone, and correct the angle at those moments.
+
+### “Not included in physics” is shown [#left-out]
+
+The animation listed is not included in physics. Values that follow sound or data, and clips that play at random, cannot be calculated beforehand, and so are not included in physics.
+
+### “Not looping with the main timeline, out of sync with physics after the first pass” is shown [#out-of-step]
+
+The period of the animation listed differs from the length of the main timeline, and from the second loop on it is out of sync with physics. Select **Convert to keyframes** next to it to make it match the main timeline.

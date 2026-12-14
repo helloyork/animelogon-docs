@@ -1,0 +1,87 @@
+---
+title: CSS 参考
+description: 组件可使用的 CSS 属性、取值、选择器，以及不支持的写法。
+---
+
+组件的样式遵循 CSS 的规则：选择器、优先级、继承、计算值和盒模型均与浏览器相同。本页列出 AnimeLogon 支持的部分。如果使用不支持的属性或取值，导入时在相应的行报告错误，并说明可替代的写法。
+
+## 取值 [#values]
+
+| 类别 | 支持 |
+|---|---|
+| 长度 | `rem`（面板的字号）、`em`、`px`（`rem` 的 1/16）、`%`、`vw` `vh` `vmin` `vmax`，见[长度单位](./markup.mdx#units)。 |
+| 函数 | `calc()` `min()` `max()` `clamp()`，`var()` 与自定义属性（`--名称`）。 |
+| 颜色 | `#RGB` `#RGBA` `#RRGGBB` `#RRGGBBAA`、CSS 颜色名、`transparent`、`currentColor`、`rgb()` `hsl()`、`color-mix(in srgb, …)`。 |
+| 渐变 | `linear-gradient()` `radial-gradient()` `conic-gradient()`。 |
+| 缓动 | `linear` `ease` `ease-in` `ease-out` `ease-in-out`、`cubic-bezier()`、`steps()`。 |
+
+`style` 属性和 `style:` 指令支持表达式；`<style>` 样式表为静态内容，不支持表达式。
+
+## 选择器与规则 [#selectors]
+
+- 类型、`.类名`、`#id`、`*`；后代、`>`、`+`、`~` 组合符。一个选择器最多由 16 个复合选择器组成（`.a > p span` 是 3 个），更长的选择器在导入时被拒绝。
+- `:first-child` `:last-child` `:only-child` `:nth-child()` `:nth-last-child()` `:not()`。
+- `:hover` `:active` `:focus` `:focus-visible` `:focus-within`，作用于按钮、滑块和带[指针事件](./interaction.mdx#pointer)的元素；`:state(pending)`，作用于等待后台脚本响应的按钮，见[按钮、滑块与按键](./interaction.mdx#button)。
+- `::before` 和 `::after`。
+- `@keyframes`，见[动画](./motion.mdx#keyframes)。
+
+不支持属性选择器、嵌套（`&`）和 `!important`。不支持 `@media`、`@font-face` 和 `@import`：字体请使用字体设置或主题携带的字体文件，引用其他文件请使用 `<import>`。
+
+## 上限 [#limits]
+
+以下上限用于防止组件失控，正常组件的用量远低于上限：
+
+- 一个值在代入 `var()` 后最多包含 16,384 个字符；代入一个值时最多替换 1024 个 `var()`，其引用的自定义属性中的 `var()` 也计算在内。超出任一上限的值在计算时无效，与 `var()` 引用的属性不存在时相同：普通属性使用继承值或初始值，自定义属性没有值。
+- 一次计算中，为所有元素计算样式的工作量存在上限。以下各项均计入：样式表中每个选择器对每个元素的每次匹配、组合符对其他元素的每次检查、每条声明的每次应用（包括 `style` 属性和关键帧中的声明）、元素自身的自定义属性，以及代入 `var()` 后的长度。达到上限后，样式表和元素自身的样式不再生效，其余元素仅有继承的样式和浏览器默认样式。内置组件的用量不到此上限的百分之二。
+
+## 属性 [#properties]
+
+| 类别 | 属性 |
+|---|---|
+| 盒子 | `display` `box-sizing` `width` `height` `min-width` `min-height` `max-width` `max-height` `aspect-ratio` `margin` `padding`（含各边与逻辑方向） `overflow` `overflow-x` `overflow-y` `overflow-clip-margin` `visibility` |
+| 定位 | `position` `top` `right` `bottom` `left` `inset`（含逻辑方向） `z-index` |
+| 弹性布局 | `flex` `flex-direction` `flex-wrap` `flex-flow` `flex-grow` `flex-shrink` `flex-basis` `order` `justify-content` `align-items` `align-self` `align-content` `place-content` `place-items` `place-self` `gap` `row-gap` `column-gap` |
+| 边框与圆角 | `border` 及各边的宽度、样式、颜色，`border-radius` 及各角 |
+| 文字 | `color` `font` `font-family` `font-size` `font-weight` `font-style` `font-variant-numeric` `font-feature-settings` `letter-spacing` `word-spacing` `line-height` `text-align` `text-transform` `text-decoration`（含子属性） `text-shadow` `text-overflow` `text-box` `white-space` `word-break` `overflow-wrap` `vertical-align` `line-clamp` `-webkit-text-stroke` `paint-order` `-al-marquee-speed` |
+| 背景 | `background` `background-color` `background-image` `background-size` `background-position` `background-repeat` `background-clip`（也可写作 `-webkit-background-clip`） `background-origin` |
+| 效果 | `opacity` `box-shadow` `filter` `backdrop-filter` `mix-blend-mode` `isolation` |
+| 变换 | `transform` `translate` `rotate` `scale` `transform-origin` |
+| 动画 | `transition` `animation` 及其全部子属性 |
+| 图片与 SVG | `object-fit` `object-position` `fill` `stroke` `fill-opacity` `stroke-opacity` `stroke-width` `stroke-dasharray` `stroke-dashoffset` `stroke-linecap` `stroke-linejoin` |
+| 其他 | `pointer-events` `accent-color` `appearance` `content` |
+
+## 与浏览器不同之处 [#differences]
+
+| 属性 | 说明 |
+|---|---|
+| `display` | 支持 `block` `inline` `inline-block` `flex` `inline-flex` `none` `contents`。面板和弹性容器的子元素按块处理。 |
+| `position` | 支持 `static` `relative` `absolute`。面板仅支持 `static` 或 `relative`，也不支持偏移和 `margin`：面板的位置由锚点、边距和偏移量决定。 |
+| `font-family` | 仅支持为所有用户安装的字体，或主题携带的字体文件。 |
+| `text-overflow` | 另有 `-al-marquee`：超出宽度的文字在宽度内循环滚动，`-al-marquee-speed` 指定速度（每秒移动的长度）。 |
+| `text-box` | `trim-both cap alphabetic` 使文字的外框仅包含大写字母顶部至基线的范围。 |
+| `background-image` | `url()` 指定组件 `assets/` 中的图片，例如 `url(assets/stripes.png)`；或仅包含一个表达式，由该表达式提供[来自数据的图片](./graphics.mdx#image)，例如 `url({Media.cover})`。不支持网址和本机文件。 |
+| `background-clip` | 支持 `border-box` `padding-box` `content-box` `text`。`text` 使背景不绘制在盒子上，而是填充元素及其所含元素（`position: absolute` 的元素除外）中文字的字形，以元素的边框盒为界。文字的颜色绘制在背景之上，与浏览器相同；要仅显示背景，请设置 `color: transparent`。背景作为字形填充的一部分绘制，因此 `text-shadow` 的投影和辉光位于背景之下，配合 `paint-order: stroke` 的描边位于字形外侧；浏览器则将阴影绘制在背景之上。文字循环滚动（`-al-marquee`）时，设置滚动的元素的背景保持不动，行内元素的背景随文字移动。 |
+| `filter` | 支持 `blur()` `brightness()` `contrast()` `grayscale()` `hue-rotate()` `invert()` `opacity()` `saturate()` `sepia()` `drop-shadow()`。 |
+| `backdrop-filter` | 支持 `blur()` 和 `filter` 的其他函数，作用于元素下方的画面，包括壁纸；毛玻璃和亚克力的写法见「玻璃与混合」。 |
+| `mix-blend-mode` | 用于面板时，与壁纸混合；用于面板内的元素时，与面板中先绘制的内容混合，每个面板最多 8 个。 |
+| `transform` | 支持 `translate()` `rotate()` `scale()` `skew()` `matrix()` 及单轴形式和 `perspective()`；不支持三维变换的属性。 |
+| `accent-color` | 滑块已填充部分和圆钮的颜色。 |
+| `appearance` | `none`：滑块不绘制任何内容，仅保留可拖动的区域，外观由其他元素显示。 |
+| `pointer-events` | `none`：按钮、滑块和带指针事件的元素不响应指针。 |
+| `content` | 仅用于 `::before` 和 `::after`：引号中的文字，或 `none`。 |
+
+## 不支持的写法 [#unsupported]
+
+| 写法 | 改用 |
+|---|---|
+| `display: grid` 及 `grid-*` | 弹性布局（`display: flex`）。 |
+| `float` `clear` | 弹性布局。 |
+| 表格、多栏布局 | 弹性布局。 |
+| `position: fixed` `position: sticky` | 面板由锚点定位；面板内使用 `absolute`。 |
+| `clip-path` `mask` | `border-radius` 配合 `overflow: hidden`。 |
+| `outline` | `border` 或 `box-shadow`。 |
+| `-webkit-text-fill-color` | `color`；`color: transparent` 配合 `background-clip: text` 时，仅显示背景。 |
+| `cursor` `user-select` `resize` | 无需使用：锁屏界面的指针样式不随内容改变，内容不可选择，用户调整面板大小的方式由面板的 `resize` 属性决定。 |
+| `writing-mode` `direction` `text-indent` `hyphens` | 不支持。 |
+| `perspective` `transform-style` `backface-visibility` | 不支持三维变换。 |
+| `zoom` | `scale`。 |

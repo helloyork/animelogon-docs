@@ -1,0 +1,119 @@
+---
+title: Curves and additive tracks
+description: Adjust the transitions between keyframes with curves, and add offsets on top of existing animation with additive tracks.
+---
+
+**Dope sheet** shows the moments at which keyframes lie, and **Curves** also shows how the value changes over time. Click **Curves** in the timeline, or press <kbd>Ctrl</kbd>+<kbd>Tab</kbd>, to switch between the two views. For adding, selecting and interpolating keyframes, see [Timeline and keyframes](./timeline.mdx).
+
+![The Curves view, with handles on both sides of the selected keyframe](/static/img/docs/editor/curves-view.en.webp)
+
+## Curves view [#view]
+
+The color of each curve matches the color bar at the left of the track name. After a track name is clicked, only the curve of that track is shown; click again to show all curves. Hold <kbd>Ctrl</kbd> and click to select several tracks.
+
+| Action | How |
+|---|---|
+| Add a keyframe | Double-click the curve. When only one curve is shown, double-click anywhere. |
+| Change the moment and value | Drag the keyframe. While <kbd>Shift</kbd> is held, it moves only horizontally or vertically. |
+| Scale the value axis | Scroll the mouse wheel. Hold <kbd>Alt</kbd> and scroll to move the axis. |
+| Scale time | Hold <kbd>Ctrl</kbd> and scroll the mouse wheel. |
+| Fit to selection | <kbd>F</kbd> |
+| Fit all | <kbd>A</kbd> |
+
+When only one keyframe is selected, it can be set precisely in the boxes above the curve:
+
+- **Time** and **Value**: The position of the keyframe.
+- **In** and **Out**: The length and rate of change of the handles on both sides of the keyframe. The length is given as a percentage of the duration of that segment.
+
+A color property shows separate curves for red, green, blue and opacity, and their keyframes have no handles.
+
+## Adjust handles [#handles]
+
+After a keyframe is selected, drag the handles on both sides to change the shape of the curve. The interpolation then changes to **Bezier**. When neighboring keyframes have the same value, the curve can still bend, without a keyframe added in between.
+
+### Joined and broken handles [#joined]
+
+- Handles on the same straight line are joined: when one side is dragged, the other turns with it, and the value passes smoothly through the keyframe.
+- Hold <kbd>Alt</kbd> and drag a handle to change that side only, so that the curve forms a corner at the keyframe. The two handles can then be adjusted separately.
+- Right-click the keyframe, then select **Align handles**, to bring the handles on both sides back onto one straight line.
+
+When **Smooth loop** is enabled, the handles of the first and last keyframes are joined. After they are broken, the **Smooth loop** button turns yellow; right-click the track name, then select **Smooth loop**, to make the first and last keyframes continuous again.
+
+### Ease in and ease out [#ease]
+
+The context menu of the **Curves** view has two more interpolations than that of the **Dope sheet**:
+
+| Interpolation | How values change |
+|---|---|
+| Ease in | Starts slowly, then gradually speeds up. |
+| Ease out | Starts fast, then gradually slows down. |
+
+## Edit several tracks at once [#several]
+
+After **Selected layers** is changed to **All animated**, the timeline lists all animation in the scene. Animation that does not use keyframes, such as sway, is shown as a horizontal bar; click the bar to change its settings.
+
+After several keyframes are selected, a blue range bar appears below the ruler. The selected keyframes can be on different tracks and layers.
+
+| Action | How |
+|---|---|
+| Move together | Drag the middle of the range bar. The intervals between the keyframes stay the same. |
+| Scale together | Drag one end of the range bar. The other end stays still, and the intervals between the keyframes change proportionally. |
+| Scale about the playhead | In **Dope sheet**, hold <kbd>Shift</kbd> and drag the selected keyframes. |
+| Align to the playhead | Right-click the selected keyframes, then select **Align to playhead**. The first selected keyframe of each track moves to the playhead, and the other keyframes move with it. |
+
+The end keyframe added by **Smooth loop** is fixed at the end of the timeline, and does not move or scale with the others.
+
+## Additive tracks [#additive]
+
+An additive track adds an offset on top of the existing value of a property, and the original keyframes stay unchanged. Additive tracks suit adding a separate movement to a looping animation, or correcting animation that is calculated automatically, such as [physics](./physics.mdx).
+
+<img src="/static/img/docs/editor/curves-additive.en.webp" alt="Amount and its additive track “Gust”" width="295" height="208" />
+
+### Add an additive track [#add-track]
+
+1. Move the playhead to the moment at which the movement starts.
+2. Click the binding icon at the right of the property, then select **Add additive track**. The additive track is added below the property, with a keyframe of value 0 at the playhead.
+3. Enable **Auto key**. Move the playhead to the moment at which the movement is largest, then change **Value** of the additive track.
+4. Move the playhead to the moment at which the movement ends, return **Value** to 0, then disable **Auto key**.
+
+An additive track can also be added by right-clicking a track name in the timeline and selecting **Add additive track**. The properties of the camera have no binding icon; use **Add additive track** at the bottom of each card. Color properties do not support additive tracks.
+
+### Controls of an additive track [#track-controls]
+
+| Control | What it does |
+|---|---|
+| Pencil icon (edit target) | Specifies the track that is written to when working on the stage or pressing <kbd>K</kbd>. When no additive track is selected, the main track is written to. |
+| M (mute) | Disables the additive track. A built theme does not include muted additive tracks. |
+| S (solo) | Plays only this additive track, and the other animation of the property is disabled for the time being. Solo affects only the stage, not the built theme. |
+| Value | The offset added on top of the original value. It supports keyframes. |
+| Weight | The strength of the additive track. Weight supports keyframes, and can also [follow sound or data](./values.mdx). |
+| Total | The original value added to all additive tracks, which is the value the picture actually uses. |
+
+Double-click the name of an additive track to rename it. In the **Curves** view, the total is shown as a dashed line.
+
+## Convert to keyframes [#bake]
+
+**Convert to keyframes** converts automatically calculated animation into keyframes, so that they can be edited one by one. It supports the [sway](./bones.mdx#sway) of bones, **Breathing** and **Head sway**, values set to **Vary over time**, and **Horizontal movement** and **Vertical movement** of the camera.
+
+Click **Convert to keyframes** at the bottom of the corresponding card or binding panel, set the following options, then click **Convert**.
+
+| Option | Values | Description |
+|---|---|---|
+| Write to | Additive track | Writes to a new additive track, and the original value of the property can still be changed. |
+| | Main track | Writes to the track of the property itself. Unavailable when the property already has keyframes. |
+| Time | Clip | Writes to a [clip](./clips.mdx), with the period unchanged. Random animation has no fixed period and does not support this option. |
+| | Main timeline | Writes to the main timeline, and adjusts the period so that the timeline length is a whole multiple of the period. |
+
+After conversion, the original animation is disabled automatically. When writing to an additive track, use **Weight** to adjust the overall strength of the animation.
+
+When the parameters of the animation already have keyframes or bindings, **Convert to keyframes** is not shown.
+
+## Troubleshooting [#troubleshooting]
+
+### No keyframe is added when double-clicking [#no-key]
+
+When several curves are shown, the double-click must be near a curve. Click a track name to show only the curve of that track, then try again.
+
+### “… is muted, so this change can’t be written to it.” is shown [#muted]
+
+While working on the stage, the edit target is an additive track that is muted. Unmute it, or select another track with the pencil icon. A change likewise cannot be written when the weight of the additive track is 0.

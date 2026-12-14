@@ -1,0 +1,97 @@
+import { defineI18n } from 'fumadocs-core/i18n';
+import { defineI18nUI } from 'fumadocs-ui/i18n';
+
+/**
+ * Chinese is the language the documentation is written in, English the one it
+ * is translated into.
+ *
+ * Being the default language gives Chinese the unprefixed addresses (`/docs/…`)
+ * and puts English under `/en/docs/…`. It also makes Chinese the fallback: an
+ * English address whose page has not been translated yet shows the Chinese
+ * original, with a notice saying so, instead of a 404.
+ *
+ * `parser: 'dot'` reads the language from the file name, `page.zh.mdx` and
+ * `page.en.mdx` side by side, and `meta.zh.json` and `meta.en.json` likewise.
+ */
+export const i18n = defineI18n({
+  defaultLanguage: 'zh',
+  languages: ['zh', 'en'],
+  hideLocale: 'default-locale',
+  parser: 'dot',
+});
+
+export type Locale = (typeof i18n.languages)[number];
+
+/** The `<html lang>` of each language. `zh-CN` so browsers pick Simplified Chinese glyphs. */
+export const htmlLang: Record<Locale, string> = {
+  zh: 'zh-CN',
+  en: 'en',
+};
+
+/**
+ * Holds a language the visitor picked by hand in the language switcher.
+ *
+ * The proxy negotiates from `Accept-Language` only when this is absent, so an
+ * explicit choice always outranks what the browser advertises. Without it the
+ * switcher would not work: a browser set to English would be sent back to
+ * English the moment it asked for a Chinese page.
+ */
+export const LOCALE_COOKIE = 'NEXT_LOCALE';
+
+/** One year, refreshed every time the visitor picks a language. */
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+export const i18nUI = defineI18nUI(i18n, {
+  zh: {
+    displayName: '中文',
+    search: '搜索文档',
+    searchNoResult: '没有找到结果',
+    toc: '本页目录',
+    tocNoHeadings: '没有标题',
+    lastUpdate: '最后更新于',
+    chooseLanguage: '选择语言',
+    nextPage: '下一页',
+    previousPage: '上一页',
+    chooseTheme: '主题',
+    editOnGithub: '在 GitHub 上编辑',
+  },
+  en: {
+    displayName: 'English',
+  },
+});
+
+export function isLocale(value: string | undefined): value is Locale {
+  return i18n.languages.includes(value as Locale);
+}
+
+/** `path` as it is addressed in `locale`: unprefixed for Chinese, under `/en` for English. */
+export function localizedPath(path: string, locale: Locale): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+
+  if (locale === i18n.defaultLanguage) {
+    return normalized;
+  }
+
+  if (normalized === '/') {
+    return `/${locale}`;
+  }
+
+  return `/${locale}${normalized}`;
+}
+
+/** Splits a leading language segment off a route's slugs, as the generated routes carry one. */
+export function stripLocaleFromSlugs(slugs: string[] | undefined): {
+  locale?: Locale;
+  slugs: string[] | undefined;
+} {
+  if (!slugs?.length) {
+    return { slugs };
+  }
+
+  const [first, ...rest] = slugs;
+  if (!isLocale(first)) {
+    return { slugs };
+  }
+
+  return { locale: first, slugs: rest };
+}

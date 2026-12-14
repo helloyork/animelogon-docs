@@ -1,0 +1,48 @@
+---
+title: Export and share
+description: Export a theme as an .altheme theme package, or create a preview picture and a preview video.
+---
+
+## Export a theme package [#package]
+
+In the **More** menu of a theme, select **Edit** › **Export theme package…** and choose where to save. This creates an `.altheme` file. The other person can double-click the file, or select **Theme package** in **Import…**, to import it. See [Import a theme package](./import.mdx#package).
+
+The theme package contains the theme as it is now, including your changes:
+
+- The wallpaper. A video wallpaper is exported with its sound; a web wallpaper is exported with the theme's current setting values as its defaults. See [Web wallpapers](./web-wallpapers.mdx#sharing).
+- The layers the theme has, with where they stand in the outline and the components between them.
+- Imported components, with the position and settings of each component. Built-in components are part of AnimeLogon and are not packed. The other person's AnimeLogon has them.
+- The background music (when you use the theme's own music or your own audio files), with all its audio files.
+- The greeting: each sound in its list, its volume, and whether it is on. When the greeting of a theme is off, it is also off once imported; turn on **Play greeting** to use the sounds.
+- The photos chosen for components (when you take them along; see below).
+- Theme settings such as the wake transition.
+
+When the theme shows photos you chose for components (such as the picture in a photo frame), AnimeLogon asks before it exports: with **Export with photos**, anyone who gets the theme package can see them; with **Export without photos**, no photo shows in their place once it is imported. A theme package carries at most 16 photos.
+
+These are not exported:
+
+- Fonts. If the other PC does not have the font, the default font is used. Imported font files can be exported together with the theme package; see [Font files](#fonts).
+- What you filled in for components on the **Component data** page, including tokens.
+
+A theme that belongs to a plug-in cannot be exported. The export runs in the background, so you can keep using the window while it runs, but only one theme package can be exported at a time. In the [Editor](../../create/editor/building.mdx#export), a project can also be exported straight to a theme package.
+
+### Font files [#fonts]
+
+When the theme uses imported font files, you can tick **Also export font files** before the export. The font files are not in the theme package. They are saved next to it, named after the font and its style, for example `Source Han Sans CN Bold.otf`. Several font files are saved in a folder named after the theme package's file, followed by “fonts”. Files that are already there are not overwritten.
+
+Send the font files to the other person together with the theme package. Once they import the font files in **Settings › Fonts**, the theme is shown in these fonts.
+
+### Version compatibility [#compatibility]
+
+AnimeLogon rejects content it does not recognize. When a theme uses features that only newer versions have (for example more than 8 components, built-in components an earlier version does not have, a focal point, or a crossfade set to 0), importing it in an earlier version shows “This theme needs a newer version of AnimeLogon.” When the theme package carries files an earlier version does not know (for example format 2 components, a background music file, greeting audio files, a web wallpaper or photos), AnimeLogon 1.0 shows “This file isn't a valid theme package (.altheme).” A theme package whose background music has several audio files shows the same in AnimeLogon 1.1, and so does one with layers in 1.2 and earlier. When you share a theme, you can remind the other person to update.
+
+## Export a preview [#preview]
+
+In the **More** menu of a theme, select **Edit** › **Export preview…** and choose a folder. AnimeLogon creates these in it:
+
+- A JPEG cover picture, smaller than 1 MB.
+- A 1080p preview video, with the background music of the theme.
+
+The picture matches the lock screen: the wallpaper plays with the focal point, brightness and blur of the theme, and components are drawn with sample data and contain none of your personal information; photos chosen for components show as they do on the lock screen. The preview export runs in the background at low priority. The window shows the progress, and you can cancel.
+
+Themes that use a scene wallpaper or a plug-in wallpaper cannot export a preview. For a theme with a web wallpaper, the preview shows the wallpaper's still picture.

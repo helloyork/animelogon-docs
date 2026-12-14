@@ -1,0 +1,162 @@
+---
+title: Publishing and theme packages
+description: Categories and previews in the component library, samples, packing an .alcomp, revising a published component, and shipping components in theme packages.
+---
+
+## In the component library [#library]
+
+The app's Components page lists every installed component by category, with a preview of each. `<meta>` gives the category and the preview image:
+
+```svelte
+<meta format="2" name="Today" author="Your name" category="tasks" preview="assets/preview.png"/>
+```
+
+`category` is one of these words:
+
+| `category` | Category |
+|---|---|
+| `time` | Time and date |
+| `weather` | Weather |
+| `media` | Media and music |
+| `tasks` | Schedule and tasks |
+| `system` | System status |
+| `text` | Text and greetings |
+| `picture` | Pictures and decoration |
+| `control` | Controls |
+
+The description in `<meta description>` shows on the component's card (its first two lines) and in the details panel, in the app's language from the component's own tables; see [Translation](./translation.mdx#meta).
+
+A component that gives no category, or a word this version does not know, is listed under Other. Where a component came from (built in, installed on its own, with a theme or a plug-in) and its permissions are worked out by AnimeLogon, not declared.
+
+`preview` names an image in `assets/`, shown in place of the component as it draws: a screenshot of it on a lock screen, at 16:10 or wider. Without one, AnimeLogon draws the component on its own over the wallpaper in use, with made-up battery and music and with its Feed modules' samples; the component library never starts a background script.
+
+## Samples [#samples]
+
+A Feed module gives its sample as `sample`, and a list as `<item>`s whose attributes are its fields' samples:
+
+```svelte
+<feed>
+  <text id="city" label="City" sample="Shanghai"/>
+  <list id="tasks" label="Tasks">
+    <text id="title" label="Task" required="true"/>
+    <toggle id="done" label="Done"/>
+    <item title="Hand in the report" done="true"/>
+    <item title="Call home"/>
+  </list>
+</feed>
+```
+
+- A sample is written as the value it stands for: a toggle's `true` or `false`, a number, a place's `"lat,lon"` or `"lat,lon,name"`, any other module's text as it is.
+- A sample is a value the module takes. A list gives at most 20 items.
+- Samples are only for the previews of the component library and the theme editor: they are never written to the Feed and never shown on the lock screen.
+
+## Packing an .alcomp [#alcomp]
+
+```powershell
+parser pack my-component my-component.alcomp
+```
+
+`parser` checks the folder as an import would, then writes the `.alcomp` file. A component's folder can also be shared as it is, for others to import its `component.alc`.
+
+No file name in a component or theme package, and no part of its path, is a name Windows keeps for a device: `con`, `prn`, `aux`, `nul`, `com1` to `com9` and `lpt1` to `lpt9`, in any case, with or without an extension (such as `nul.png` or `components/con.alcomp`). Windows 10 cannot make such a file, so the import refuses it and says why.
+
+A component is installed by:
+
+- double-clicking its `.alcomp` file;
+- Import… in Components, choosing the `.alcomp` file or the `component.alc` in the component's folder;
+- Add component in the theme editor.
+
+The [install confirmation](./permissions.mdx#confirmation) comes first. Components are kept where only administrators can write, because the lock screen shows them before anyone signs in, so Windows asks for administrator approval once when one is installed for real. Importing in a sandbox window needs no approval; see [Developing and debugging](./tools.mdx#sandbox).
+
+## The manifest [#manifest]
+
+`parser pack` writes a `manifest.json` into the `.alcomp`, worked out from `component.alc`, for whatever shows packages without reading components, a store or a web page, to show the name, the description and the permissions. When the settings app exports a theme package, each `.alcomp` in it carries the same.
+
+```json title="manifest.json"
+{
+  "manifest": 1,
+  "format": 2,
+  "lang": "zh-CN",
+  "text": [
+    {"lang": "zh-CN", "name": "问候", "description": "按一天中的时段问候。"},
+    {"lang": "en", "name": "Greeting", "description": "Greets you for the time of day."},
+    {"lang": "ja", "name": "あいさつ", "description": "Greets you for the time of day."}
+  ],
+  "author": "Your name",
+  "category": "text",
+  "preview": "",
+  "permissions": [
+    {"id": "network", "of": ["https://api.met.no/*"]},
+    {"id": "backend", "of": []}
+  ],
+  "sha256": "…"
+}
+```
+
+| Field | What it holds |
+|---|---|
+| `manifest` | The version of the manifest's layout, now `1`. |
+| `format` | The component format, `2`. |
+| `lang` | `<meta lang>`; empty where it says none. |
+| `text` | The name and the description in each language: the language it is written in first, then each `<strings>` table's, in the order written. Each language's words are what a reader in that language sees: a string a table lacks is taken in [the order tables are chosen](./translation.mdx#choosing), so above the Japanese table has no description and the English one is given. |
+| `author`, `category`, `preview` | `<meta>`'s attributes of those names; empty where not given. |
+| `permissions` | What the [install confirmation](./permissions.mdx#confirmation) lists, in its order: `id` the line, `of` the addresses, keys or namespace calls it is about; the author's words for them are left out. |
+| `sha256` | The SHA-256 of `component.alc`, 64 lowercase hex digits. |
+
+- The manifest comes from packing; never write one by hand: `parser check` and `parser pack` report a component folder that holds a `manifest.json`.
+- An import still reads the whole component, and compares the manifest with it: a package without one, or with one that says anything else (its permissions too), is refused. So a manifest cannot misstate what a component may do.
+- Reading a manifest needs nothing of the component format. A later version may add fields, which a reader passes over; a manifest of a later `manifest` version needs a newer AnimeLogon.
+
+## Revising a published component [#updating]
+
+When revising a component people already use, keep their adjustments working:
+
+- **Keep settings' ids.** What the person and themes set is kept by `id`.
+- **Add new panels after the existing ones.** Where the person moved a panel and how large they made it is kept by the panels' order.
+- **Changes to the store's declaration reach the data kept.** Keys taken out go, and keys whose type changed go back to their defaults.
+- **A namespace is the component's alone.** Another component with the same namespace is refused.
+
+## Shipping components in theme packages [#theme-package]
+
+A theme package (`.altheme`) can carry components, to be shared with the wallpaper. In its `theme.xml`, `<component>` places a component and `<set>` gives the placement's settings:
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="2" name="Evening" author="Your name">
+  <wallpaper ref="wallpaper.mp4" fit="fill"/>
+  <component id="clock" ref="clock">
+    <set key="p1.anchor" value="bottom-left"/>
+    <set key="time.weight" value="300"/>
+  </component>
+  <component id="today" ref="components/today.alcomp">
+    <set key="ink" value="#FFE0B0"/>
+  </component>
+</theme>
+```
+
+- `<component id ref visible?>`, at most 64 in a theme.
+  - `id` names this placement: a lowercase letter, then lowercase letters, digits and `-`, at most 16 characters, unique in the theme, and never `wallpaper` or `fit`. One component may be placed several times under different ids.
+  - `ref` is a built-in component's id (`parser builtin` lists them all) or a file in the package, `components/<name>.alcomp`, where `<name>` is 1 to 32 characters of lowercase letters, digits, `_` and `-`, starting with a letter or digit. A theme that places a format 2 component, or a built-in component other than the five AnimeLogon 1.0 has (`clock`, `battery`, `media`, `countdown`, `spectrum`), says `format="2"`.
+  - `visible`: `true` (the default) or `false`.
+- `<set key value>`, at most 128 for a component. `key` is:
+  - a setting's key: `<id>` for a top-level setting, `<group>.<id>` for one in a group;
+  - a panel's place, size, rotation, tilt and entrance delay: `p1.anchor`, `p1.offset-x`, `p1.offset-y`, `p1.margin`, `p1.size`, `p1.rotate`, `p1.rotate-y`, `p1.rotate-x`, `p1.perspective`, `p1.plane`, `p1.reflection-plane`, `p1.delay` (`p1` is the first panel, and so on; a panel with `resize="none"` has no `size`), and `p1.width`, `p1.height` for a panel with `resize="free"`.
+
+  Values a component does not take are ignored when the theme is shown. To see a built-in component's setting keys, print its `component.alc` with `parser builtin clock`. A theme that gives a key of format 2's own (a setting in a group, `<group>.<id>`, or an id with `_`) says `format="2"` too: AnimeLogon 1.0 does not know those keys.
+- In the package, each format 2 component is its own `.alcomp` file in `components/`, stored as it is, at most 256 MB each.
+
+Pack the theme's folder into a theme package:
+
+```text
+evening\
+  theme.xml
+  wallpaper.mp4
+  components\
+    today.alcomp
+```
+
+```powershell
+parser pack evening Evening.altheme
+```
+
+An `.altheme` is a zip file whose entries are stored without compression. For its wallpaper, background music, layers and fonts, see [Theme package format](../themes/package.mdx). `parser check Evening.altheme` checks a finished package as the import does, and reports `<set>` values its components do not take.

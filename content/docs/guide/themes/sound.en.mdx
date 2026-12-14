@@ -1,0 +1,51 @@
+---
+title: Background music and greeting
+description: Set the music that plays while the screen is locked, and the greeting that plays when you reach the desktop.
+---
+
+Each theme can have its own background music and greeting. You set them in the **Background music** and **Greeting** sections of the theme page. The sound settings shared by all themes (the main switch, the output device and the volume) are in **Settings** › **Sound**. See [Settings](../settings.mdx#sound).
+
+<Callout>
+AnimeLogon plays no sound by default. To hear the background music and greeting, first turn on **Play sound** in **Settings** › **Sound**.
+</Callout>
+
+## Background music [#music]
+
+Background music plays on the lock screen: one audio file loops, and several play in random order. When several displays are connected, only the background music of the theme on the main display plays.
+
+![Background music and greeting on the theme page](/static/img/docs/themes/sound.en.webp)
+
+| Setting | What it does |
+|---|---|
+| **Source** | **Theme music** (when the theme has music of its own), **Wallpaper video audio** (when the video has sound), **Web wallpaper's own sound** (when the wallpaper is a web page), audio files you add, or **None**. With several audio files it shows how many, for example **My audio files (3)**. When **Wallpaper video audio** is selected, the button next to it plays a sample. |
+| **Volume** | The volume of this theme's background music. |
+| **Crossfade** | Audio files only. When an audio file reaches its end, the end fades out while the next file (or its own start) fades in, 0–5 seconds. At 0 it switches straight over, which suits music that already loops seamlessly. |
+
+When the source is audio files, each file and its length are listed under the settings, and you can play a sample of each or remove it. With two or more, **Plays in random order** appears under the list.
+
+Select **Add audio files…** to add your own music. You can select several files at once. They are added to the end of the list, up to 32 for each theme. `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.wma`, `.ogg` and `.opus` are supported, each up to 20 minutes. After you change the background music, **Use the theme's own background music** undoes the change.
+
+These settings also affect background music. The first two are in **Settings** › **Sound**:
+
+- When **Play sound** or **Background music** is off, the background music does not play. The theme page then shows a notice, and **Open Settings** takes you straight to that setting.
+- When **Mute while other audio plays** is on (the default), the background music stays muted while other apps play sound, and resumes after they stop.
+- When **Pause wallpaper** is selected for the wallpaper in **Settings** › **Performance**, the background music stops too.
+
+When you export a theme package, all the audio files of the background music are packed with it.
+
+## Greeting [#greeting]
+
+The greeting is a sound that plays when you reach the desktop. When **Play greeting** is on, after every sign-in or unlock, once the desktop appears, one sound from the list plays at random. The same sound never plays twice in a row.
+
+- Select **Add audio file…** to add a sound. Each theme can have up to 16, and each can be up to 30 seconds long. The supported formats are the same as for background music.
+- You can play a sample of each sound in the list or remove it.
+- **Volume** adjusts the volume of this theme's greeting.
+- After you change the greeting, **Use the theme's own greeting** undoes the change.
+
+The greeting also needs both **Play sound** and **Greeting** in **Settings** › **Sound** to be on. It does not play when Windows is muted.
+
+When you export a theme package, the greeting is packed with its audio files, and becomes the theme's own greeting once imported. A greeting that is off when exported is also off once imported. See [Export a theme package](./sharing.mdx#package).
+
+## Component sounds [#component-sounds]
+
+Some components play short sounds, such as the sound of a button press or an hourly chime. Component sounds are off by default. Turn them on in **Settings** › **Sound** › **Component sounds**. They do not play while the screen is off.

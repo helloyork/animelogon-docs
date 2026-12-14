@@ -1,0 +1,82 @@
+---
+title: Put the clock behind the foreground
+description: Separate a cliff from a photograph so that it covers part of the clock and gives the picture depth.
+---
+
+This tutorial separates the cliff in a photograph into a layer and places the clock between the cliff and the night sky. The same method works for people, buildings and trees, and takes about 5 minutes.
+
+<LoopVideo src="/static/img/docs/tutorials/clock-behind.en" label="The finished theme: the cliff covers the lower edge of the clock, and stars twinkle in the sky" pause="Pause" play="Play" />
+
+## Prepare the photograph [#photo]
+
+Download the practice photograph <a href="/static/files/tutorials/cliff-at-night.jpg" download>cliff-at-night.jpg</a> (3840×2160, CC0).
+
+When using a photograph of your own, choose one whose subject has a clear outline, differs from the background in color, and has free space above it.
+
+## 1. Create the project [#create]
+
+On the Editor's home page, under **New project**, select **Picture or PSD…**, then select the photograph.
+
+## 2. Separate the cliff [#cut]
+
+1. Select **Background** in the **Layers** list, then select **Cut out** on the toolbar. Components are hidden for the time being.
+2. Make sure that **Click** is selected on the toolbar, then click the cliff. The connected area of similar color is added to the selection, and the picture outside the selection is dimmed.
+3. Click the trees below the cliff to add them to the selection.
+4. Click **Cut out as layer**.
+
+![The selection after clicking the cliff and the trees; the picture outside it is dimmed](/static/img/docs/tutorials/clock-behind-select.en.webp)
+
+**Foreground**, with the cliff and the trees, is added to the **Layers** list. The area separated from the background is filled automatically with the surrounding colors.
+
+If the selection contains too much, hold <kbd>Alt</kbd> and click the excess area to subtract it. Refine details along the edge with **Brush** and **Eraser**. See [Cut out and mask](../editor/cut-out.mdx).
+
+## 3. Change the stacking order [#order]
+
+1. Press <kbd>Esc</kbd> to leave **Cut out**.
+2. In the **Layers** list, drag **Clock** below **Foreground**.
+
+The **Layers** list runs from the front of the picture at the top to the back at the bottom. The order is now **Foreground**, **Clock**, **Background**.
+
+## 4. Set the size and position of the clock [#clock]
+
+1. Select **Clock** and set **Size** to `34` in the properties panel.
+2. Drag the clock down on the stage until the ridge covers the lower edge of the digits, where **Vertical** is about `50`.
+
+![The clock lies between Foreground and Background](/static/img/docs/tutorials/clock-behind-order.en.webp)
+
+The digits change with the time and are hard to read when too much of them is covered. Cover no more than a quarter of their height, and keep the colon visible.
+
+## 5. Add stars and a camera movement [#stars]
+
+1. Select **Background**, click **+** at the top of the **Layers** list, then select **Stars**. The particle layer lies below **Foreground**, so no star appears in front of the cliff.
+2. Under **Particles**, set **Amount** to `30`.
+3. Click **+** and select **Slow camera**. The clock stays in place while the cliff moves slowly with the camera.
+
+## 6. Check other aspect ratios [#ratios]
+
+The position of the clock is a percentage of the screen, while the background and the layers are cropped according to the photograph. When the aspect ratio of the screen differs from that of the photograph, the clock and the ridge may lie differently. On a wider screen, for example, the top and bottom of the photograph are cropped, and less of the clock is covered.
+
+Click the arrow next to **Preview lock screen** and select **Preview at 21:9** or another ratio to check. For use on several screens, place the clock so that it is easy to read at each ratio.
+
+## 7. Build the theme [#build]
+
+Click **Build theme**, then select the new theme in the theme library. The steps are the same as in [Make a moving landscape wallpaper](./moving-landscape.mdx#build).
+
+## Troubleshooting [#troubleshooting]
+
+### The clock is in front of the cliff [#in-front]
+
+**Clock** is still above **Foreground**. Drag it below **Foreground** in the **Layers** list, or select **Clock** and press <kbd>Ctrl</kbd>+<kbd>[</kbd> to send it backward.
+
+### The edge of the cliff still has the color of the sky [#fringe]
+
+Undo to before the separation, set **Amount** under **Selection** to `1` or `2`, click **Contract**, then click **Cut out as layer** again.
+
+### A click selects the whole picture [#too-much]
+
+The subject and the background are too similar in color. With **Click**, drag a rectangle around the subject, or paint the selection with **Brush**.
+
+## Next steps [#next]
+
+- [Make a branch sway in the wind](./swaying-branch.mdx): make a separated layer move.
+- [Layers and outline](../editor/layers.mdx): groups, blend modes and attaching layers.

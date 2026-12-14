@@ -1,0 +1,53 @@
+---
+title: Plug-in development
+description: What a plug-in consists of, how to pack and test it, and the references for its format and interface.
+icon: Plug
+---
+
+A plug-in draws the lock screen with a program of its own (the engine), and the components of the theme are shown over it. After waking, the engine can also draw content on the sign-in screen.
+
+<Callout type="warn" title="The engine runs as SYSTEM">
+The engine runs as SYSTEM on the sign-in screen and can read what is typed there, including passwords. Perform only necessary operations, read only the plug-in's own files, and never send anything typed on the sign-in screen anywhere.
+</Callout>
+
+Plug-in development requires AnimeLogon 1.2 or later.
+
+## Contents [#folder]
+
+```text
+my-plugin/
+  plugin.xml       Manifest: identifier, version, engines, settings and file list
+  engine/x64/      The x64 engine and the libraries it loads
+  engine/arm64/    The ARM64 engine and the libraries it loads
+  …                Still picture, thumbnail and other assets
+```
+
+- Generate `id` at random once, and keep it in every later version.
+- Raise `version` with each release. Only a newer version updates an installed plug-in.
+
+## Checking and packing [#pack]
+
+Run [`alc`](./components/tools.mdx#alc) in the folder of the plug-in:
+
+| Command | Description |
+|---|---|
+| `alc files` | Generates the `<files>` element of `plugin.xml`. Run it again whenever a file changes. |
+| `alc check` | Checks the manifest and all files by the rules of the installation. |
+| `alc pack` | Creates the `.alplugin` file in `.alc\build\`. |
+
+## Testing [#testing]
+
+Test on a test PC or in a virtual machine, not on a PC you depend on.
+
+1. [Install the plug-in](../guide/plugins.mdx#install) from **Settings › Plug-ins**.
+2. Lock the PC, then check the lock screen, waking and signing in.
+3. Select **View log** for the plug-in to see what the engine has logged. The log of AnimeLogon is `%ProgramData%\AnimeLogon\logs\overlay.log`.
+
+## References [#reference]
+
+These documents are in the AnimeLogon repository:
+
+- [Plug-in format](https://github.com/helloyork/AnimeLogon/blob/develop/skills/animelogon-plugins/reference/plugin-format.md): the elements and attributes of `plugin.xml`, settings, installation and updates, and the security model.
+- [Engine](https://github.com/helloyork/AnimeLogon/blob/develop/skills/animelogon-plugins/reference/engine.md): the command line, shared memory, how frames are handed over, and the phases of the lock screen.
+- [Example `plugin.xml`](https://github.com/helloyork/AnimeLogon/blob/develop/skills/animelogon-plugins/examples/plugin.xml)
+- [`pluginipc.h`](https://github.com/helloyork/AnimeLogon/blob/develop/common/include/animelogon/pluginipc.h): the shared structures.

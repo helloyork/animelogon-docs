@@ -1,0 +1,175 @@
+---
+title: 运行时数据
+description: Time、Battery、Media、System 等内置对象提供的全部字段。
+---
+
+内置对象提供系统的实时数据，组件仅可读取，不可写入。没有值的字段为 `nil`，包括内容为空的文字。
+
+<Callout>
+标记可读取以下所有对象。界面脚本可读取 `Battery`、`Power`、`Media`、`System`、`Network`、`Keyboard`、`Wallpaper`、`User`、`Session` 和 `Settings`。后台脚本仅可读取 `Session`，以及各放置的设置（`Instances`）。两种脚本均可使用 [`Time.at` 和 `Time.offset`](#time-zones)；本地时间请使用 `os.date`。
+</Callout>
+
+## Time [#time]
+
+| 字段 | 说明 |
+|---|---|
+| `hour`、`minute`、`second` | 时、分、秒（数字）。 |
+| `year`、`month`、`day` | 年、月、日（数字）。 |
+| `weekday` | 星期，1 为星期一，7 为星期日。 |
+| `text` | 按 AnimeLogon 时钟设置（12 或 24 小时制）格式化的时间，不含上午/下午。 |
+| `ampm` | 12 小时制且显示上午/下午时的标记，否则为 `nil`。 |
+| `date` | 按时钟设置的日期样式格式化的日期。 |
+| `long` | 区域格式的长日期。 |
+| `dayname`、`monthname` | 星期名称、月份名称。 |
+| `language` | 锁屏语言，如 `zh-CN`、`ja-JP`、`en-US`，与 `Locale.language` 相同。组件自身的文字使用 [t()](./translation.mdx#t) 显示。 |
+| `offset` | 本机与 UTC 的时差（分钟），如 UTC+8 为 `480`。 |
+| `at(zone)` | 函数：返回指定时区的当前时间，见[其他时区](#time-zones)。 |
+| `format(pattern, language, zone)` | 函数：按格式输出日期和时间，见[日期和时间格式](#time-format)。 |
+
+文字类字段使用锁屏语言：中文、日文或英文。组件包含 [`<datetime/>`](./settings.mdx#datetime) 时，使用用户为该组件选择的语言，`date` 使用所选的格式。
+
+### 日期和时间格式 [#time-format]
+
+`Time.format(pattern, language, zone)` 按格式输出日期和时间。使用此函数的组件不能导入 AnimeLogon 1.2 及更早的版本。
+
+```svelte
+<p>{Time.format("MM.dd")}</p>                          <!-- 12.07 -->
+<p>{Time.format("EEEE", "en")}</p>                     <!-- Monday，在中文锁屏上也一样 -->
+<p>{Time.format("HH:mm", nil, "Asia/Tokyo")}</p>       <!-- 东京的时间 -->
+<p>{Time.format("d MMMM 'at' h:mm a", "en")}</p>       <!-- 7 December at 9:05 PM -->
+```
+
+| 格式 | 输出 |
+|---|---|
+| `yyyy`、`yy` | 2026、26 |
+| `MMMM`、`MMM`、`MM`、`M` | December、Dec、12、12；一月时 `MM` 为 01，`M` 为 1 |
+| `dd`、`d` | 07、7 |
+| `EEEE`、`EEE` | Monday、Mon |
+| `HH`、`H` | 0 至 23 时，补零至两位或不补零 |
+| `hh`、`h` | 1 至 12 时，补零至两位或不补零 |
+| `mm`、`m`、`ss`、`s` | 分、秒，补零至两位或不补零 |
+| `a` | 上午或下午，使用所选的语言 |
+| `'文字'` | 引号中的文字原样显示；`''` 为一个单引号 |
+
+- 字母 A 至 Z 以外的内容原样显示，`yyyy年M月d日` 不需要引号。格式中包含无法识别的字母时，`alc check` 给出警告。
+- `language` 为语言标记，如 `en`、`ja`、`zh-Hant`。省略时使用组件的语言。
+- `zone` 为时区，与 `Time.at` 相同；Windows 无法识别时区时，结果为 `nil`。省略时使用本机时区。
+- 未指定格式时，按 `language` 输出与 `Time.date` 样式相同的日期。
+- 格式最长 128 个字符。格式中包含秒时，组件每秒计算一次。
+
+### 其他时区 [#time-zones]
+
+`Time.at(zone)` 返回指定时区的当前时间。`zone` 为 Windows 的时区 ID（如 `"Tokyo Standard Time"`，不区分大小写），或 IANA 时区名称（如 `"Asia/Tokyo"`）。时间根据 Windows 自带的时区数据计算，包括夏令时。Windows 无法识别时区时，结果为 `nil`。
+
+| 字段 | 说明 |
+|---|---|
+| `hour`、`minute`、`second` | 该时区的时、分、秒（数字）。 |
+| `text`、`ampm`、`dayname` | 与 `Time` 的同名字段格式相同：使用锁屏语言，按时钟设置格式化。 |
+| `offset` | 该时区当前与 UTC 的时差（分钟），如东京为 `540`、印度为 `330`。 |
+| `day` | 该时区的日期与本机日期之差：`-1` 为前一天，`0` 为同一天，`1` 为后一天。 |
+
+```svelte
+<p>东京 {Time.at("Asia/Tokyo").text}</p>
+<p>纽约 {Time.at("America/New_York").text}{Time.at("America/New_York").day == -1 and "（昨天）" or ""}</p>
+```
+
+仅读取时、分的组件每分钟计算一次，读取 `second` 时每秒计算一次，见[重新计算的时机](./expressions.mdx#updates)。
+
+## Battery 与 Power [#battery]
+
+| 字段 | 说明 |
+|---|---|
+| `Battery.percent` | 电量，0 至 100。没有电池时为 `nil`。 |
+| `Battery.level` | 电量，0 至 1。 |
+| `Battery.secondsLeft` | 剩余使用时间（秒），仅在放电且 Windows 提供估计值时有值。 |
+| `Battery.saver` | 是否启用了节能模式。 |
+| `Battery.state` | `none`、`charging`（充电中）、`discharging`（放电中）、`plugged`（接通电源但未充电：已充满或受充电上限限制）。 |
+| `Battery.remaining`、`Battery.remainingLong` | 剩余时间的文字：`h:mm` 格式，或以小时和分钟表示的完整形式。 |
+| `Battery.status` | 接通电源时说明正在充电或已接通电源的文字；使用电池或没有电池时为 `nil`。 |
+| `Battery.glyph` | 表示电量和充电状态的图标字符，使用 `font-family: "Segoe Fluent Icons"` 显示。 |
+| `Power.source` | `none`（无法判断）、`battery`、`mains`（接通电源，或没有电池的电脑）。 |
+| `Power.status` | 说明使用交流电源还是电池的文字；无法判断时为 `nil`。 |
+
+## Media [#media]
+
+正在播放的内容，来自锁定本机的用户会话中的 Windows 媒体控制。需要在 `<permissions>` 中声明 `<media allow="read">`；封面另需 `cover`。仅在该用户自己的锁屏上有值。
+
+| 字段 | 说明 |
+|---|---|
+| `state` | `none`、`playing`、`paused`。 |
+| `title`、`artist`、`album`、`app` | 标题、艺术家、专辑和播放应用。 |
+| `position`、`duration` | 当前位置和总时长（秒）。 |
+| `progress` | 播放进度，0 至 1。 |
+| `positionText`、`durationText` | `m:ss` 或 `h:mm:ss` 格式的当前位置和总时长。 |
+| `glyph` | 实心的播放或暂停图标字符。 |
+| `status` | 说明正在播放、已暂停或未在播放的文字。 |
+| `cover` | 封面图片，用于 `<img>` 的 `src` 或 CSS 背景图的 `url()`，仅在播放应用提供封面时有值。 |
+
+## Session 与 User [#session]
+
+| 字段 | 说明 |
+|---|---|
+| `Session.state` | `locked`：已登录的用户锁定了电脑；`startup`：开机登录界面，无人登录。 |
+| `Session.user` | 锁定本机的用户的帐户名，仅在 `locked` 时有值。 |
+| `User.picture` | 该用户的帐户图片，用于 `<img>` 的 `src` 或 CSS 背景图的 `url()`。需要声明 `<user allow="picture">`。 |
+
+## System [#system]
+
+| 字段 | 说明 |
+|---|---|
+| `volume`、`mute`、`device` | 系统音量（0 至 1）、是否静音、输出设备在 Windows 中显示的名称。仅在有输出设备时有值。 |
+| `brightness` | 内置屏幕的亮度，0 至 1。没有内置屏幕时为 `nil`。 |
+| `cpu` | 过去一秒的处理器占用，0 至 1。 |
+| `memory`、`memoryUsed`、`memoryTotal` | 内存占用（0 至 1），已用和总量（字节）。 |
+| `disk`、`diskFree`、`diskTotal` | Windows 所在磁盘的空间占用（0 至 1），可用和总量（字节）。 |
+| `gpu` | 所有显卡中最繁忙引擎的占用，0 至 1，与任务管理器的统计方式相同。Windows 不提供该计数时为 `nil`。 |
+| `uptime` | Windows 启动以来的秒数。 |
+| `restart` | Windows 正在等待重启以完成更新安装时为 `true`。 |
+| `cpuHistory`、`memoryHistory`、`gpuHistory` | 最近 60 次读数的列表，每秒一次，从旧到新，自锁屏显示时开始记录，可用于[图表](./graphics.mdx#chart)。 |
+
+## Network 与 Keyboard [#network]
+
+| 字段 | 说明 |
+|---|---|
+| `Network.state` | `none`、`local`（已连接网络但无法访问互联网）、`internet`。 |
+| `Network.kind` | 连接互联网的方式：`none`、`wifi`、`ethernet`、`cellular`、`other`。 |
+| `Network.name` | Wi-Fi 网络的名称，否则为 Windows 显示的网络名称。 |
+| `Network.signal` | Wi-Fi 信号强度，0 至 1。 |
+| `Keyboard.caps` | 是否启用了大写锁定。 |
+| `Keyboard.language` | 密码框将使用的输入语言，如 `zh-CN`、`en-US`。 |
+
+## Wallpaper、Component 与 Panel [#wallpaper]
+
+| 字段 | 说明 |
+|---|---|
+| `Wallpaper.volume`、`Wallpaper.mute` | 主题背景音乐的音量（0 至 1，相对于主题和设置给定的音量）和是否静音。仅在主题包含背景音乐时有值。 |
+| `Component.page`、`Component.pages` | 本放置的当前页和总页数，见[按钮、滑块与按键](./interaction.mdx#pages)。 |
+| `Panel.width`、`Panel.height` | 所在面板外框的宽度和高度（em），面板大小由内容决定时为 0。仅可在面板内读取。 |
+| `Pointer.x`、`Pointer.y` | 指针在所在面板外框上的位置（0 至 1，左上角为 0, 0）。指针不在面板上时 `Pointer` 为 `nil`，见[指针事件](./interaction.mdx#pointer)。仅可在面板内读取。 |
+
+## Notifications、Calendar 与 Focus [#private-data]
+
+锁定本机的用户的个人数据，仅在该用户自己的锁屏上有值，且需要在 `<permissions>` 中声明（`<notifications allow="read">`、`<calendar allow="read">`、`<focus allow="read">`）。仅当「设置 › 隐私和安全性 › 通知」和「日历」允许应用访问时，Windows 才提供通知和日历，否则没有值。
+
+| 字段 | 说明 |
+|---|---|
+| `Notifications.count` | 通知中心中的通知数量。 |
+| `Notifications.latest` | 最新的 5 条通知，每条为 `{app, title, text, minutesAgo}`：`title` 为第一行，`text` 为其余内容。 |
+| `Calendar.title`、`Calendar.location` | 一周内尚未结束的下一个日程的标题和地点。 |
+| `Calendar.allDay` | 是否为全天日程。 |
+| `Calendar.minutes` | 距开始的分钟数，向上取整；已开始时为 0。 |
+| `Calendar.ongoing` | 是否已经开始。 |
+| `Calendar.time` | 开始时间，按时钟设置格式化；全天日程没有此字段。 |
+| `Calendar.dayname`、`Calendar.today` | 开始当天的星期名称，以及开始日期是否为今天。 |
+| `Focus.active` | 专注时段是否正在进行。 |
+| `Focus.doNotDisturb` | 是否启用了免打扰。 |
+
+## 组件的数据 [#component-data]
+
+| 名称 | 说明 |
+|---|---|
+| `Settings` | 本放置的设置，见[设置](./settings.mdx)。 |
+| `Feed`、`Store` | 用户填写的数据和组件自身的数据，见[数据](./data.mdx)。 |
+| 写在 `<var>` 中的 `<fetch>`、`Fetch` | 按 `id` 读取的获取结果，以及获取的状态，见[联网与取数](./network.mdx#fetch)。 |
+| `Secret.<id>` | 令牌是否已填写，见[令牌](./network.mdx#secret)。 |
+| `Service.ready` | 后台脚本正在运行且可接受调用时为 `true`。 |

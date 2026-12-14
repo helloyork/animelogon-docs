@@ -1,0 +1,344 @@
+---
+title: 示例
+description: 完整的组件示例：模拟时钟、喝水计数、今日待办和 Home Assistant 灯光控制。
+---
+
+本页的组件均可通过导入检查，可直接复制使用。截图由 `skin_preview` 渲染。
+
+## 表盘：绝对定位与旋转 [#dial]
+
+指针随时间旋转的模拟时钟。用户可更改颜色、关闭秒针，并在「属性」中调整阴影。
+
+![表盘](/static/img/docs/components/dial.png)
+
+```svelte title="dial/component.alc"
+<meta format="2" name="表盘" author="你的名字" category="time"/>
+
+<settings>
+  <color id="ink" label="颜色" default="#FFFFFF"/>
+  <toggle id="seconds" label="秒针" default="true"/>
+  <properties>
+    <shadow blur="0.06" opacity="0.4"/>
+  </properties>
+</settings>
+
+<div anchor="top-right" size="5" extend="shadow" class="dial" style:color={Settings.ink}>
+  {#each {0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330} as a}
+    <span class="mark" style:transform={"rotate(" .. a .. "deg) translateY(-1.45em)"}></span>
+  {/each}
+  <span class="hand hour" style:rotate={Time.hour % 12 * 30 + Time.minute / 2 .. "deg"}></span>
+  <span class="hand minute" style:rotate={Time.minute * 6 .. "deg"}></span>
+  {#if Settings.seconds}
+    <span class="hand second" style:rotate={Time.second * 6 .. "deg"}></span>
+  {/if}
+</div>
+
+<style>
+  .dial { position: relative; width: 4em; height: 4em; }
+  .dial::before { content: ""; position: absolute; inset: 0.1em; border: 0.05em solid currentColor; border-radius: 50%; opacity: 0.5; }
+  .mark, .hand { position: absolute; left: 2em; bottom: 2em; background: currentColor; transform-origin: 50% 100%; }
+  .mark { width: 0.08em; height: 0.3em; margin-left: -0.04em; }
+  .hand.hour { width: 0.12em; height: 1.1em; margin-left: -0.06em; border-radius: 0.06em; }
+  .hand.minute { width: 0.07em; height: 1.6em; margin-left: -0.035em; border-radius: 0.035em; }
+  .hand.second { width: 0.03em; height: 1.7em; margin-left: -0.015em; background: #FF6060; }
+</style>
+```
+
+- 面板为 `position: relative` 的正方形盒子，边长 4 em。刻度和指针绝对定位，底端位于中心，`transform-origin: 50% 100%` 使其绕底端旋转。
+- 刻度使用 `{#each}` 生成：`rotate(…) translateY(-1.45em)` 先将刻度移至外圈，再绕中心旋转。
+- 外圈为 `::before` 绘制的圆形边框。
+- 阴影为预设的 `<shadow/>` 组，面板使用 `extend="shadow"` 引用该组。
+
+## 喝水：无需后台脚本的计数 [#water]
+
+每次点按增加一杯，每天自动归零。界面脚本直接写入 Store，整台电脑共用一份数据，任何用户锁屏时均可点按，在开机登录界面上也可点按。安装确认中仅包含「界面脚本」一项。
+
+```svelte title="water/component.alc"
+<meta format="2" name="喝水" author="你的名字" category="tasks"/>
+
+<store>
+  <number id="glasses" default="0"/>
+  <text id="day" default="" max="10"/>
+</store>
+
+<script lang="lua">
+  function drink()
+    local today = os.date("%Y-%m-%d")
+    if Store.day ~= today then
+      Store.day = today
+      Store.glasses = 0
+    end
+    Store.glasses = Store.glasses + 1
+  end
+</script>
+
+<div anchor="bottom-right" size="3">
+  {@const today = string.format("%04d-%02d-%02d", Time.year, Time.month, Time.day)}
+  <button on:click={drink()}>{Store.day == today and Store.glasses or 0} / 8</button>
+</div>
+
+<style>
+  button { font-variant-numeric: tabular-nums; transition: scale 0.1s; }
+  button:active { scale: 0.95; }
+</style>
+```
+
+## 今日：数据页、变量、数据获取与命名空间 [#today]
+
+在锁屏上显示时间、天气和用户在「数据」页中填写的待办事项。点按事项可将其勾选，按钮或空格键用于翻页，铃铛按钮用于暂停音乐或调低音量。电脑上的同步工具可通过命令行替换待办事项列表，并在用户在锁屏上勾选事项时收到通知。
+
+![今日](/static/img/docs/components/today.zh.png)
+
+```svelte title="today/component.alc"
+<meta format="2" name="今日" author="你的名字" category="tasks"/>
+
+<settings>
+  <color id="ink" label="颜色" default="#FFFFFF"/>
+  <toggle id="seconds" label="显示秒" default="false"/>
+  <place id="where" label="地点" default="31.23,121.47"/>
+</settings>
+
+<feed>
+  <list id="tasks" label="待办事项" max="100">
+    <text id="title" label="事项" max="200" required="true"/>
+    <toggle id="done" label="已完成"/>
+    <item title="提交报告" done="true"/>
+    <item title="给家里打电话"/>
+  </list>
+</feed>
+
+<store>
+  <number id="ticked" default="0"/>
+</store>
+
+<var>
+  <number id="page" default="1"/>
+  <fetch id="wx" type="json" every="30m"
+         url="https://api.open-meteo.com/v1/forecast?latitude={Settings.where.lat}&amp;longitude={Settings.where.lon}&amp;current=temperature_2m"/>
+</var>
+
+<permissions>
+  <http url="https://api.open-meteo.com/v1/*" description="获取所选地点的天气"/>
+  <media allow="read pause" description="铃铛按钮暂停正在播放的内容"/>
+  <system allow="volume" description="没有播放内容时，铃铛按钮调低音量"/>
+  <keys key="space" action={turn(1)} description="按空格键翻到下一页待办事项"/>
+</permissions>
+
+<namespace name="you.today">
+  <action name="set-tasks" handler={Service.setTasks} description="电脑上的同步工具替换待办事项列表"/>
+  <event name="ticked" description="在锁屏上勾选了某项待办事项"/>
+</namespace>
+
+<script lang="lua" context="service">
+  -- 同步工具运行：animelogon.exe call you.today set-tasks "[{\"title\":\"买牛奶\"}]"
+  function Service.setTasks(text)
+    local tasks, why = json.decode(text)
+    if not tasks then return nil, why end
+    Feed.tasks = tasks              -- 按列表的字段检查，不符合时在这一行报错
+    return "ok"
+  end
+
+  -- 锁屏上勾选了待办事项：通知正在监听的程序（animelogon.exe listen you.today ticked）
+  onChange(function(object, keys, from)
+    if object == "Feed" and from == "screen" then
+      Events.ticked(json.encode(Feed.tasks))
+    end
+  end)
+</script>
+
+<script lang="lua">
+  function turn(by)
+    local pages = math.max(1, math.ceil(#(Feed.tasks or {}) / 5))
+    page = (page - 1 + by) % pages + 1
+  end
+
+  function tick(i)
+    local t = Feed.tasks and Feed.tasks[i]
+    if not t then return end
+    t.done = not t.done             -- 直接写入 Feed，「数据」页中也会显示
+    if t.done then Store.ticked = Store.ticked + 1 end
+  end
+
+  function hush()
+    if Media.state == "playing" then Media.pause() else System.setVolume(0.2) end
+  end
+</script>
+
+<div anchor="top-left" size="4" label="今日" class="today" style:color={Settings.ink}>
+  <p class="row">
+    <span class="time">{Time.text}</span>
+    {#if Settings.seconds}
+      <span class="seconds">{string.format("%02d", Time.second)}</span>
+    {/if}
+    <span class="temp">{wx and wx.current and round(wx.current.temperature_2m) .. "°" or "--°"}</span>
+  </p>
+  <p class="date">{Time.date}</p>
+  {@const p = page or 1}
+  {#each Feed.tasks as t, i}
+    {#if i > p * 5 - 5 and i <= p * 5}
+      <button class="task" class:done={t.done} on:click={tick(i)}>{i}. {t.title}</button>
+    {/if}
+  {:else}
+    <p class="task empty">今天没有待办事项</p>
+  {/each}
+  <p class="row bar">
+    <button on:click={turn(-1)}>‹</button>
+    <span class="page">{p}</span>
+    <button on:click={turn(1)}>›</button>
+    <button class="hush" on:click={hush()}>&#xE74F;</button>
+    <span class="ticked">已完成 {Store.ticked} 项</span>
+  </p>
+</div>
+
+<style>
+  .today { padding: 0.4em 0.6em; border-radius: 0.35em; background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(0.15em); }
+  .row { display: flex; align-items: baseline; gap: 0.3em; }
+  .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .seconds { font-size: 0.4em; opacity: 0.7; }
+  .temp { font-size: 0.45em; opacity: 0.8; }
+  .date { margin-top: 0.15rem; font-size: 0.35em; }
+  .task { display: block; margin-top: 0.1rem; font-size: 0.4em; transition: scale 0.1s; }
+  .task:active { scale: 0.97; }
+  .task.done { text-decoration: line-through; opacity: 0.5; }
+  .empty { opacity: 0.6; }
+  .bar { margin-top: 0.15rem; font-size: 0.35em; }
+  .page { opacity: 0.7; }
+  .hush { margin-left: 0.5em; font-family: "Segoe Fluent Icons"; }
+  .ticked { margin-left: 0.5em; font-size: 0.86em; opacity: 0.5; }
+</style>
+```
+
+- 勾选无需后台脚本：界面脚本直接写入 `Feed.tasks[i].done`，「数据」页中也显示勾选结果。
+- 当前页保存在 `<var>` 的 `page` 中，可直接按名称读写；每个放置分别保存当前页，下次锁屏时仍然保留。标记使用 `{@const p = page or 1}` 处理脚本首次运行之前 `page` 为 `nil` 的情况。
+- 天气由写在 `<var>` 中的 `<fetch>` 获取，无需脚本赋值；每个放置根据自身的「地点」设置分别获取数据。
+- 后台脚本仅完成必须由其完成的工作：响应外部程序的调用，并向外发送事件。同步工具的使用方法如下：
+
+  ```powershell
+  $animelogon = "$env:ProgramFiles\AnimeLogon\animelogon.exe"
+  $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+  Get-Content tasks.json -Raw -Encoding UTF8 | & $animelogon call you.today set-tasks - | Out-Host
+  & $animelogon listen you.today ticked
+  ```
+
+  其中 `tasks.json` 的内容形如 `[{"title":"买牛奶"},{"title":"交电费","done":true}]`。
+
+## 灯光：自有服务器、令牌与 import [#lights]
+
+列出 Home Assistant 中的灯，点按可开关灯。用户在「数据」页中填写服务器地址和长期访问令牌。
+
+![灯光](/static/img/docs/components/lights.zh.png)
+
+```svelte title="lights/component.alc"
+<meta format="2" name="灯光" author="你的名字" category="control"/>
+
+<import file="feed.alc"/>
+
+<permissions>
+  <http host={Feed.ha} description="读取和开关你的 Home Assistant 中的灯"/>
+</permissions>
+
+<store>
+  <list id="lights" max="20">
+    <text id="entity" max="100"/>
+    <text id="name" max="100"/>
+    <toggle id="on"/>
+  </list>
+</store>
+
+<script lang="lua" context="service">
+  local function auth()
+    return "Bearer " .. Secret.token:read()
+  end
+
+  local function load()
+    if not Secret.token then Feed.status = "请填写访问令牌" return end
+    local res, why = fetch(Feed.ha .. "/api/states", { headers = { Authorization = auth() } })
+    if not (res and res.ok) then
+      Feed.status = "无法连接 Home Assistant：" .. tostring(why or res.status)
+      return
+    end
+    local lights = {}
+    for _, s in ipairs(json.decode(res.body) or {}) do
+      if s.entity_id:sub(1, 6) == "light." and #lights < 20 then
+        lights[#lights + 1] = { entity = s.entity_id, name = s.attributes.friendly_name or s.entity_id, on = s.state == "on" }
+      end
+    end
+    Store.lights = lights
+    Feed.status = "更新于 " .. os.date("%H:%M")
+  end
+
+  function Service.switch(i)
+    local l = Store.lights[i]
+    if not l then return nil, "gone" end
+    local res, why = fetch(Feed.ha .. "/api/services/light/toggle", {
+      method = "POST",
+      headers = { Authorization = auth(), ["Content-Type"] = "application/json" },
+      body = json.encode({ entity_id = l.entity }),
+    })
+    if not (res and res.ok) then return nil, why or tostring(res.status) end
+    l.on = not l.on
+    return true
+  end
+
+  load()
+  every(60, load)
+</script>
+
+<div anchor="top-right" size="3">
+  {#each Store.lights as l, i}
+    <button class:off={not l.on} on:click={Service.switch(i)}>{l.name}</button>
+  {:else}
+    <p class="empty">{Service.ready and "没有灯" or "灯光"}</p>
+  {/each}
+</div>
+
+<style>
+  button { display: block; margin-top: 0.1em; transition: opacity 0.2s, scale 0.1s; }
+  button.off { opacity: 0.5; }
+  button:active { scale: 0.97; }
+  button:state(pending) { opacity: 0.35; }
+  .empty { font-size: 0.5em; opacity: 0.6; }
+</style>
+```
+
+```svelte title="lights/feed.alc"
+<feed>
+  <note text="填写 Home Assistant 的地址和长期访问令牌。"/>
+  <host id="ha" label="Home Assistant 地址" schemes="http https"/>
+  <secret id="token" label="访问令牌"/>
+  <status id="status" label="状态"/>
+</feed>
+```
+
+- `<host>` 用于填写用户自有服务器的地址，`<http host={Feed.ha}>` 允许访问该地址。
+- 仅后台脚本可使用 `Secret.token:read()` 读取令牌的原文；标记和界面脚本仅可判断令牌是否已填写。
+- `<status>` 由后台脚本写入，显示在「数据」页的卡片上，便于用户了解连接状态。
+- 按钮调用后台脚本并等待响应期间，`:state(pending)` 降低按钮的不透明度。
+- `feed.alc` 由 `<import>` 在引用位置展开。
+
+## 更多示例 [#more]
+
+AnimeLogon 仓库的 `skills/animelogon-components/examples/` 文件夹中包含更多格式 2 组件（`format2-*`），均可通过导入检查：
+
+| 示例 | 内容 |
+|---|---|
+| `format2-dial` | 绝对定位和旋转的表盘，包含呼吸动画 |
+| `format2-pages` | 使用按钮翻页 |
+| `format2-volume` | 调整系统音量和亮度的滑块 |
+| `format2-media` | 播放、暂停和调整播放进度 |
+| `format2-cover` | 裁剪为圆形的专辑封面和帐户图片 |
+| `format2-details` | 按空格键显示更多内容 |
+| `format2-wallpaper` | 将背景音乐静音，调整其音量 |
+| `format2-chime` | 整点报时和按钮音效 |
+| `format2-system` | 处理器、内存和网络状态，以及最近一分钟的图表 |
+| `format2-reflection` | 带倒影的频谱 |
+| `format2-animated` | 按播放状态切换 Lottie 动画的片段 |
+| `format2-todo` | 显示「数据」页中的待办事项 |
+| `format2-todo-backend` | 由后台脚本处理勾选 |
+| `format2-pushed-todo` | 通过命名空间与 PowerShell 脚本同步待办事项 |
+| `format2-weather-sources` | 使用写在 `<var>` 中的 `<fetch>` 按放置分别获取天气 |
+| `format2-headlines` | 使用 `<fetch>` 读取订阅源的标题，由处理函数存入 `<var>` |
+| `format2-weather` | 在后台脚本中获取天气，可选填令牌 |
+| `format2-flip` | 使用界面脚本翻阅卡片，保存当前卡片并接管一个键 |
+
+内置组件也可作为参考：`parser builtin` 列出全部内置组件，`parser builtin <id>`（例如 `parser builtin clock`）输出该组件的 `component.alc`，添加 `--lang en` 时，文字仅保留英语一种语言。

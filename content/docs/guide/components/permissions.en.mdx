@@ -1,0 +1,62 @@
+---
+title: Component permissions
+description: The Review component permissions dialog before you install a component, and what components can and can't do on the lock screen.
+---
+
+Most components only show content, such as a clock and the date. Some also need to read personal information, use the network or control playback. A component must declare these abilities in advance, and it can't use any ability it hasn't declared.
+
+## Review component permissions [#confirm]
+
+When you install a component that needs extra permissions, or import a theme package that contains one, AnimeLogon first shows **Review component permissions**. It lists, item by item, what the component can do on the lock screen once installed. The installation continues only after you select **Install**.
+
+![Review component permissions](/static/img/docs/using-components/permissions.en.webp)
+
+AnimeLogon writes what each item says. What the component's author wrote about each one is behind a ⋯ button, shown when you select it and headed **Written by the component's author**. AnimeLogon does not check those words; when you decide whether to install, go by the permissions AnimeLogon lists.
+
+To see the permissions of an installed component, open its details on the **Components** page and look under **Permissions**.
+
+## Permissions [#list]
+
+| Permission | Description |
+|---|---|
+| **What's playing** | Reads the title, artist and album of what plays in the signed-in user's session. Shown only when that user locks their own account. |
+| **Album cover** | Reads the cover picture of what plays. Shown only when the signed-in user locks their own account. |
+| **Notifications** | Reads the notifications in the signed-in user's notification center, including app names, titles and text. Shown only when that user locks their own account. |
+| **Calendar** | Reads the next event in the signed-in user's calendar, including its title, location and time. Shown only when that user locks their own account. |
+| **Focus and Do not disturb** | Reads whether the signed-in user has turned on Focus or Do not disturb. Shown only when that user locks their own account. |
+| **Account picture** | Reads the signed-in user's account picture. Shown only when that user locks their own account. |
+| **Media control** | Plays, pauses, skips tracks or moves through what plays, from the lock screen. Available only when the signed-in user locks their own account. |
+| **System volume** | Changes this PC's volume, or mutes it, from the lock screen. |
+| **Screen brightness** | Changes the built-in display's brightness from the lock screen. |
+| **Keys** | Handles the listed keys on the lock screen instead of waking it. Each time the screen locks, components take one key press at most, all together. |
+| **Sounds** | Plays sounds on the lock screen and the sign-in screen, only when **Component sounds** is turned on in Settings. |
+| **Internet access** | Connects to the listed addresses while the computer is locked, and may collect information through them. |
+| **Local network access** | Connects to the listed devices on your local network while the computer is locked, and may collect information through them. |
+| **Programs on this computer** | Connects to the listed ports of programs on this computer while the computer is locked, and may collect information through them. |
+| **Your own server** | Connects to the address you enter on the **Component data** page while the computer is locked, and may collect information through it. |
+| **Access tokens** | Uses the tokens you enter on the **Component data** page. Its background script reads them and can send them to any address the component declares. |
+| **Shared component data** | What you fill in on the **Component data** page is visible to everyone who uses this PC, and also shows on the sign-in screen at startup. |
+| **Interface script** | Runs a script of its own in an isolated process that decides what the component shows and how it answers clicks and keys on the lock screen. The script cannot open your files, other apps or the network. |
+| **Background script** | Runs a script of its own in an isolated process while the lock screen or the sign-in screen at startup is shown. The script cannot open your files or other apps, and connects only to the addresses the component declares. |
+| **Called by other programs** | Any program running in a signed-in user's session can ask this component to do the listed things while it is on the lock screen. |
+| **Events** | Sends the listed events, such as what was done on the lock screen. Any program running in a signed-in user's session can receive them. |
+
+A network permission lists every address the component wants to connect to. The component can connect only to those addresses and nowhere else.
+
+## What components can't do [#cannot]
+
+- A component can't read or write your files, and it can't access other apps. Scripts run in isolated processes, with limits on time and resources.
+- A component reaches the network through a separate, restricted process, and can connect only to the addresses it has declared.
+- Apart from the declared volume and brightness, a component can't change Windows settings. A component also can't read what you type on the password screen.
+- A component can't take over <kbd>Esc</kbd>, <kbd>F11</kbd>, <kbd>Fn</kbd>, the volume keys, the media keys or key combinations. Swiping up from the bottom edge of the screen always wakes the lock screen.
+
+## Related settings [#settings]
+
+| Setting | Effect |
+|---|---|
+| **Settings** › **Components** › **Interactive lock screen content** | When off, component buttons and sliders no longer respond, a click anywhere wakes the lock screen, and components don't take over keys. |
+| **Settings** › **Components** › **Allow components to use the network** | When off, no component uses the network. Components on the sign-in screen at startup never use the network. |
+| **Settings** › **Sound** › **Component sounds** | Off by default. Components can play sounds only after you turn it on. |
+| **Settings** › **Components** › **Show what's playing** | When off, components don't show the title and artist of what is playing. |
+
+Extensions that need more permissions are plug-ins. Their programs run with the highest system privileges. See [Plug-ins](../plugins.mdx).

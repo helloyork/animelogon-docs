@@ -1,0 +1,25 @@
+export const appName = 'AnimeLogon';
+
+/** Where the site is served. The program opens `/docs/create/editor#tutorials` here, and under `/en`. */
+export const siteUrl = 'https://animelogon.com';
+
+/** The product's source repository, linked from the nav. */
+export const productRepoUrl = 'https://github.com/helloyork/AnimeLogon';
+
+/** Where the releases are mirrored, for readers who cannot reach GitHub. */
+export const mirrorUrl = 'https://gitcode.com/nominaawa/AnimeLogon/releases';
+
+/** Public URL for the favicon (see `public/animelogon.ico`). */
+export const siteIconPath = '/animelogon.ico';
+
+/** The brand mark drawn in the nav and on the home page. */
+export const siteLogoPath = '/static/img/animelogon.svg';
+
+export const docsRoute = '/docs';
+
+/** The first pages of the documentation's two blocks, which the sidebar's dropdown switches between. */
+export const guideRoute = `${docsRoute}/guide`;
+export const createRoute = `${docsRoute}/create`;
+
+/** Where each page's Markdown is served, for "copy as Markdown" and LLM readers. */
+export const docsContentRoute = '/llms.mdx/docs';

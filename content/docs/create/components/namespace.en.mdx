@@ -1,0 +1,126 @@
+---
+title: Talking to other programs
+description: With <namespace>, other programs on the computer call a component's actions and hear the events it sends.
+---
+
+A sync script, another app's plug-in or a scheduled task can talk to components through `animelogon.exe` on the command line: call an action a component declares and get its answer, or hear the events it sends. A sync tool, say, hands tasks to a component on the lock screen, and hears when the person ticks one there.
+
+## Four directions [#directions]
+
+| Direction | Written | Answered |
+|---|---|---|
+| Interface on the lock screen → background script | The background script defines `function Service.x(…)`; the markup or the interface script calls `Service.x(…)` | Yes |
+| Background script → interface on the lock screen | `<signal name="x" handler={fn}/>`; the background script calls `Signals.x(value)` | No, a notice |
+| Other program → background script | An `<action>` in `<namespace>`; `animelogon.exe call` | Yes, with text |
+| Background script → other program | An `<event>` in `<namespace>`; the background script calls `Events.x(text)` | No |
+
+The first two are inside the component; see [The background script](./backend.mdx#calls) and [The interface script](./frontend.mdx#signal). This page is about the other two.
+
+## namespace [#namespace]
+
+```svelte
+<namespace name="you.today">
+  <action name="set-tasks" handler={Service.setTasks} description="A sync tool replaces the task list"/>
+  <event name="ticked" description="A task was ticked on the lock screen"/>
+</namespace>
+```
+
+- `name`: parts joined by `.`, each a lowercase letter then lowercase letters, digits and `-`; at most 64 characters. Start it with your own name, such as `you.today`.
+- A component has at most one namespace, and it is the component's alone: the import refuses one that an installed component already has, and says which.
+- It holds at least one `<action>` or `<event>`, at most 16 of each. Each needs a `description`, which the install confirmation keeps behind a ⋯ button beside it.
+- It needs a background script.
+
+### action [#actions]
+
+An `<action>` is what other programs call:
+
+- `name`: a lowercase letter, then lowercase letters, digits and `-`, such as `set-tasks`.
+- `handler`: a function of the background script, written `handler={Service.<name>}`.
+- The handler takes a string (at most 64 KB) and returns a string as its answer, or `nil, "why"` for a failure.
+
+```lua
+-- A sync tool runs: animelogon.exe call you.today set-tasks "[{\"title\":\"Buy milk\"}]"
+function Service.setTasks(text)
+  local tasks, why = json.decode(text)
+  if not tasks then return nil, why end
+  Feed.tasks = tasks              -- checked against the list's fields: a wrong one stops here
+  return "ok"
+end
+```
+
+### event [#events]
+
+An `<event>` is what the component sends other programs:
+
+- `name`: a letter, then letters, digits and `_`, in camelCase (such as `taskDone`), because the background script calls it as `Events.<name>`.
+- The background script sends it with `Events.ticked(text)`; `text` is a string of at most 16 KB.
+- A component sends at most 10 events at once, then one a second.
+
+```lua
+onChange(function(object, keys, from)
+  if object == "Feed" and from == "screen" then
+    Events.ticked(json.encode(Feed.tasks))
+  end
+end)
+```
+
+## The command line [#cli]
+
+Any program in a signed-in person's session can run these. What goes back and forth is always text.
+
+### call [#call]
+
+```text
+animelogon.exe call <namespace> <action> <text>
+animelogon.exe call <namespace> <action> -        (reads the text from standard input)
+```
+
+Hands the text to the action's handler, and prints the answer on standard output.
+
+- It works only while the component's background script runs: while somebody has locked the computer and the screen shows the component.
+- When the background script is not running, it returns at once with exit code `6`; nothing is queued. A program that wants to try again does so itself.
+- One person may call one namespace 10 times at once, then once a second.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | The handler answered, and the answer is printed. |
+| `1` | The AnimeLogon service could not be reached (it is not installed or not running), or the connection was lost. |
+| `2` | The command line is not as `call` takes it. |
+| `3` | The text could not be read, or is longer than 64 KB. |
+| `4` | No installed component has the namespace, or the namespace has no such action. |
+| `5` | The handler failed; its reason is printed. |
+| `6` | The component's background script is not running now; try again later. |
+| `7` | Too many calls; try again in a moment. |
+| `8` | The background script did not answer in time. |
+
+### listen [#listen]
+
+```text
+animelogon.exe listen <namespace> <event> [--once]
+```
+
+Prints each event the component sends as one line of standard output: a JSON string, in ASCII, other characters as `\u` escapes.
+
+- Events wait for a listener: those sent while nothing listens are printed, oldest first, when `listen` next runs.
+- Each event is printed for one listener, and only to the person on whose lock screen it happened; an event from the sign-in screen at startup goes to anybody.
+- AnimeLogon keeps at most 256 events for a person, and drops the oldest first. An event is taken away once printed; one that could not be written stays for the next listener.
+- With `--once`, it exits with `0` after the first event. Otherwise it runs until it is ended; when the service goes away (an update, say) it connects again for a minute and then exits with `1`. It exits with `1` when the service cannot be reached, and with `2` for a command line it does not take.
+
+### From PowerShell [#powershell]
+
+`animelogon.exe` is a Windows program, not a console program. PowerShell waits for it, and sets `$LASTEXITCODE`, only when its output is piped:
+
+```powershell
+$animelogon = "$env:ProgramFiles\AnimeLogon\animelogon.exe"
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)   # write standard input as UTF-8
+Get-Content tasks.json -Raw -Encoding UTF8 | & $animelogon call you.today set-tasks - | Out-Host
+& $animelogon listen you.today ticked | ForEach-Object { $_ | ConvertFrom-Json }
+```
+
+Hand text with quotes in it, such as JSON, through standard input (`-`): Windows PowerShell 5.1 does not escape the double quotes in arguments it passes to other programs.
+
+In a batch file `cmd` waits for it; at a `cmd` prompt, use `start /wait`. Programs that start it with pipes of their own, such as Node.js `child_process` or Python `subprocess`, need nothing more.
+
+## Security [#security]
+
+Any program in a signed-in person's session can call any namespace and hear any event. AnimeLogon checks every write against the component's declarations, and a call from outside reaches only the handlers the component declares, never its data directly. The install confirmation lists each of a component's actions and events with their descriptions.

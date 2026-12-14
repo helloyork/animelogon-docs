@@ -1,0 +1,65 @@
+---
+title: Web wallpapers
+description: Themes with a web page as their wallpaper, and what a page can do on the lock screen.
+---
+
+A web wallpaper is a folder with a web page, which AnimeLogon shows on the lock screen and the sign-in screen with its own web wallpaper runtime. You can import Wallpaper Engine's web wallpapers, or a web page you wrote yourself.
+
+## Import [#import]
+
+There are two ways, and each web wallpaper becomes a new theme with a clock:
+
+- In **Import…**, select **Theme**, then **Web wallpaper (folder)**, then **Choose a folder…**. When the folder has Wallpaper Engine's `project.json`, the page that names opens and the wallpaper's settings are listed; otherwise `index.html` opens.
+- In **Import…**, select **Wallpaper Engine**. The list has both video and web wallpapers, and you can choose several at once.
+
+The whole folder is copied into the library. You can turn on **Interactive** as you import, or change it later on the theme page; see [Interactive](#interactive).
+
+### Still picture [#still]
+
+As it imports, AnimeLogon runs the page once and keeps one frame as its still picture. The still picture is the thumbnail in **Themes**, the sign-in background, what the lock screen shows before the page appears, and what it shows when the page can't run.
+
+| Message | Cause |
+|---|---|
+| The page drew nothing within 15 seconds, so its still picture is the wallpaper's preview, or plain grey if it has none. | The page loads slowly, or shows something only under certain conditions. |
+| No graphics card could draw the page, so its still picture is the wallpaper's preview, or plain grey if it has none. | No graphics card is available on this PC. |
+| The web wallpaper runtime isn't installed, so the page couldn't be drawn and its still picture is the wallpaper's preview, or plain grey if it has none. Reinstalling AnimeLogon puts the runtime back. | The `web\` folder in the installation folder is missing (`<drive>:\AnimeLogon\web\` when another disk is chosen). |
+| n of its video or sound files use H.264, HEVC or AAC, which web wallpapers can't play; the page shows without them. | The web wallpaper runtime has no decoders for these formats. |
+
+For a page with an opening animation, the still picture may be a frame from the middle of it.
+
+## On the lock screen [#lock-screen]
+
+The lock screen shows the still picture first, and the page fades in within half a second once it has drawn something. With several displays, the screens that use the same theme show the same page.
+
+- **Frame rate**: the wallpaper column of **Settings** › **Performance** › **Frame rate** applies to web wallpapers too, up to 60 frames per second. With **Pause wallpaper**, the lock screen shows only the still picture. See [Performance and power use](../lock-screen/performance.mdx).
+- **Sound**: when the background music's source is **Web wallpaper's own sound** (the default for a web wallpaper's theme), the page's own sound plays, at the theme's background music volume and as **Settings** › **Sound** says. Audio spectrum components follow the page's sound. See [Background music and greeting](./sound.mdx).
+
+## Settings [#settings]
+
+The **Picture** section of the theme page lists the web wallpaper's own settings, such as switches, sliders, lists, colors and text, in its author's groups; some settings appear only when others have certain values. A change shows in the preview at once and takes effect at the next lock; the still picture and the sign-in background are drawn again with the new values once you are back at your desktop.
+
+A setting that takes a file shows **Choose a file…**, for a picture (PNG, JPEG, GIF, WebP, BMP), a video (MP4, WebM) or an audio file. The file you choose is kept in the library and given only to this page.
+
+## Interactive [#interactive]
+
+While **Interactive** is off, a click on the wallpaper wakes the lock screen. Turned on, clicks go to the wallpaper and don't unlock: press any key to unlock; with a touch screen or a pen, swipe up from the bottom of the screen.
+
+A page can make only some of its areas clickable; a click anywhere else wakes the lock screen as usual. While **Settings** › **Components** › **Interactive lock screen content** is off, a click on the wallpaper always wakes the lock screen.
+
+## Preview [#preview]
+
+The theme page's preview runs the page live, so you see the effect of a setting at once. In **Preview lock screen** the page runs too: while **Interactive lock screen content** is on, you can click the page in the preview, and **Turn sound on** plays the page's sound.
+
+## Safety and limits [#sandbox]
+
+The page runs in a sandbox with no network and no access to files: it can read only its own folder and the files chosen with **Choose a file…**. In addition:
+
+- A page uses at most 3 GB of memory and half of the processor.
+- When a page draws nothing within 15 seconds of starting (1 minute when the PC has just started), stops responding, quits unexpectedly or goes over its memory limit, that lock shows the still picture instead.
+- After 3 locks in a row on which it couldn't be shown, the web wallpaper is turned off, and the lock screen shows only its still picture. The **Picture** section of the theme page shows the reason and the time; select **Try again**, and the next lock tries it again. Changing to another wallpaper, locking once and changing back also tries it again.
+
+## Sharing [#sharing]
+
+When you export a theme package, the web wallpaper goes into it as `wallpaper.alweb`, with the theme's current setting values as its defaults there. Files chosen with **Choose a file…** and **Interactive** are not exported. A theme package holds at most 1 GB. See [Export and share](./sharing.mdx).
+
+To make a web wallpaper, and for the interfaces a page can use, see [Web wallpaper development](../../create/themes/web-wallpaper.mdx).

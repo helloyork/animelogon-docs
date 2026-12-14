@@ -1,0 +1,40 @@
+---
+title: File locations
+description: Where AnimeLogon keeps its program, settings, theme library and logs.
+---
+
+In the tables below, `%ProgramData%\AnimeLogon` is the location when the theme library is on the disk that Windows is on. When another disk was chosen during installation, the theme library is in `<drive>:\AnimeLogon\Library\`. **Settings** › **System** › **Theme library location** shows the actual location on this computer.
+
+## Program [#program]
+
+| Location | Contents |
+|---|---|
+| `C:\Program Files\AnimeLogon\` | The program, `uninstall.exe` and third-party licenses (`licenses\`). Up to version 1.2.1 the program was in `<drive>:\AnimeLogon\` when another disk was chosen; an update moves it. |
+| `<drive>:\AnimeLogon\` | Only when another disk is chosen: the theme library (`Library\`), the web wallpaper runtime (`web\`) and imports being prepared (`Import\`). The installer creates this folder at the root of the disk, and only administrators can change it. |
+| `C:\Program Files\AnimeLogon\web\`, or `<drive>:\AnimeLogon\web\` when another disk is chosen | `web.exe`, which shows web wallpapers, and the web wallpaper runtime, about 355 MB. |
+| `<drive>:\AnimeLogon\Import\` | Only when another disk is chosen: where web wallpapers and theme packages are prepared as they are imported, in a folder for each account that other accounts can't open. Emptied at every installation. |
+
+## Settings and theme library [#library]
+
+| Location | Contents |
+|---|---|
+| `%ProgramData%\AnimeLogon\settings.ini` | Settings for the whole computer: the current theme, multiple displays, clock, sound, and the changes made to each theme. |
+| `%ProgramData%\AnimeLogon\themes\`, `components\`, `wallpapers\` | Imported themes, components and wallpapers. Only administrators can write there, and AnimeLogon checks and normalizes the content before writing it. |
+| `store.data`, `keep.data`, `secret.data` and `pictures\` in `components\<component id>\` | The data a component stores, the tokens you fill in on the **Component data** page (encrypted) and the pictures a component fetched from the network. Only SYSTEM can read them, they aren't exported, and they are deleted with the component. |
+| `%ProgramData%\AnimeLogon\files\` | The audio, font, picture and video files chosen for background music, greetings, component and web wallpaper settings, each kept once. Files other than fonts are deleted some time after no theme uses them any more. |
+| `%ProgramData%\AnimeLogon\stills\` | For a theme whose web wallpaper settings were changed, the still picture drawn again with those settings. |
+| `%ProgramData%\AnimeLogon\scene-health.ini` | How many locks in a row each animated picture or web wallpaper couldn't be shown on, with the last one's time and reason; see [Web wallpapers](../themes/web-wallpapers.mdx#sandbox). |
+| `%ProgramData%\AnimeLogon\gpu-preference` | The card Windows' graphics settings gave AnimeLogon (power saving or high performance) for the account that signed in last. With **Graphics card** set to **Same as Windows**, the sign-in screen at startup draws on that card. Written by the lock screen. |
+| `%ProgramData%\AnimeLogon\music.txt` | For themes whose background music has several audio files, which file played last, so the next lock goes on from there. Written by the lock screen. |
+| `%ProgramData%\AnimeLogon\plugins\` | What each plug-in's program saves between two locks. |
+
+## Logs [#logs]
+
+| Location | Contents |
+|---|---|
+| `%ProgramData%\AnimeLogon\logs\` | Logs of the lock screen and the service. `plugin-<plug-in id>.log` is the log a plug-in's program wrote. `backends\` and `frontends\` hold the output of component scripts on the sign-in screen at startup and on the lock screen. |
+| `%LOCALAPPDATA%\AnimeLogon\backends\` | The output of component background scripts on your lock screen, and a record of their network requests. |
+
+**Open**, under **Settings** › **System** › **Logs**, shows the log folder. A component's logs can also be viewed under **Troubleshooting** in the component's details on the **Components** page.
+
+For the complete list of files, see [File locations](https://github.com/helloyork/AnimeLogon/blob/develop/documentation/file-locations.md) in the AnimeLogon repository.

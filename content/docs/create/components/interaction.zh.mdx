@@ -1,0 +1,206 @@
+---
+title: 按钮、滑块与按键
+description: 使组件在锁屏上响应点按、指针、拖动和按键，调用内置方法，并播放音效。
+---
+
+## 按钮 button [#button]
+
+`<button>` 使其外框可在锁屏上点按。按钮可包含文字和行内元素，无系统按钮外观，默认 `display: inline-block`，样式完全由 CSS 决定。
+
+```svelte
+<button on:click={Component.nextPage()}>{Component.page == 1 and Time.text or Time.dayname}</button>
+
+<style>
+  button { opacity: 0.8; transition: opacity 0.15s, scale 0.1s; }
+  button:hover { opacity: 1; }
+  button:active { scale: 0.92; }
+</style>
+```
+
+| 事件 | 触发时机 |
+|---|---|
+| `on:click` | 使用鼠标左键、笔或手指按下，并在按钮上松开。 |
+| `on:longpress` | 按住 0.6 秒。之后松开不再触发 `on:click`。 |
+| `on:wheel-up`、`on:wheel-down` | 在按钮上滚动鼠标滚轮。 |
+
+每个按钮至少需要一个事件。事件的值为一次调用，可为以下之一：
+
+- [内置方法](#methods)，如 `{Media.toggle()}`；
+- 界面脚本的函数，如 `{turn(1)}`，见[界面脚本](./frontend.mdx)；
+- 后台脚本的函数，如 `{Service.finish(i)}`，见[后台脚本](./backend.mdx#calls)。
+
+参数为点按时组件显示的值，可使用表达式。按钮不能包含按钮或滑块。
+
+**状态样式。** 样式表中的 `:hover` 在鼠标悬停时生效，`:active` 在按下时生效，`:state(pending)` 在按钮调用后台脚本、等待响应期间生效。按钮内的元素可使用后代选择器响应按钮的状态，例如 `button:active .icon { color: #FF6060; }`。配合 `transition` 时，状态变化平滑过渡。
+
+**音效。** 按钮每次执行操作时，播放 `sound="assets/click.m4a"` 指定的音效，见[音效](#sound)。
+
+**唤醒。** 点按按钮以外的位置时，锁屏被唤醒；右键和中键目前也会唤醒锁屏。笔或手指从屏幕底边附近向上轻扫时，即使起点位于按钮上，锁屏也被唤醒。屏幕变暗时，第一次点按仅点亮屏幕。按钮铺满屏幕的组件应提供唤醒按钮（`{Screen.wake()}`）。用户关闭「设置 › 组件 › 锁屏内容可交互」后，点按任何位置均会唤醒锁屏。
+
+## 指针事件 [#pointer]
+
+除按钮外，任何绘制为独立外框的元素均可响应指针，与网页相同，即 `div`、`p`、`span`、`b`、`strong`、`i`、`em`、`s`、`small`、`img`、`button`、`svg`、`spectrum` 和 `chart`，包括面板本身。
+
+| 事件 | 触发时机 |
+|---|---|
+| `on:pointerdown` | 使用鼠标左键、笔或手指在元素上按下。 |
+| `on:pointerup` | 松开。松开事件始终传递给按下时的元素，即使指针已移至该元素之外。 |
+| `on:pointerenter` | 指针进入元素的外框。 |
+| `on:pointerleave` | 指针离开元素的外框。 |
+
+```svelte
+<meta format="2" name="悬停显示日期" pages="2"/>
+
+<div anchor="bottom-right" size="6" class="card"
+     on:pointerenter={Component.setPage(2)} on:pointerleave={Component.setPage(1)}>
+  {Component.page == 1 and Time.text or Time.date}
+</div>
+
+<style>
+  .card { padding: 0.3em 0.6em; border-radius: 0.4em; transition: background-color 0.2s; }
+  .card:hover { background-color: rgba(255, 255, 255, 0.15); }
+</style>
+```
+
+- 事件的值与按钮的事件相同：内置方法、界面脚本的函数或 `Service.name(…)`。调用脚本的函数时，在已写出的参数之后额外传入一个参数：指针在该元素上的位置 `{ x = …, y = … }`，按该元素的外框计算，左上角为 0, 0，右下角为 1, 1，位于外框之外时小于 0 或大于 1。
+- 设置了 `on:pointerdown` 或 `on:pointerup` 的元素可点按：在该元素上按下不会唤醒锁屏。仅设置了 `on:pointerenter` 和 `on:pointerleave` 的元素不接收点按，在该元素上按下仍会唤醒锁屏。
+- 进入和离开与网页相同：指针位置处所有带指针事件的元素均视为位于指针下，因此指针移至卡片中的按钮上时，卡片不触发离开事件。进入和离开同时发生时，先触发离开，后触发进入。
+- 样式表中的 `:hover` 和 `:active` 对带指针事件的元素同样生效。
+- 按钮中的元素按按钮处理，不能另行设置指针事件；滑块和 SVG 内部的图形也不支持指针事件。
+- 笔悬停在屏幕上方且未接触屏幕时，也视为位于元素上，但不会唤醒锁屏；手指仅在接触屏幕期间视为位于元素上。
+- 不提供指针移动事件和双击事件。仅响应主指针（鼠标左键、笔、手指），右键和中键仍会唤醒锁屏。
+- 用户关闭「锁屏内容可交互」后，指针事件不再触发，`Pointer` 始终为 `nil`。
+
+**指针位置。** 面板中的标记可读取 `Pointer.x` 和 `Pointer.y`，即指针在所在面板外框上的位置，计算方式同上；用户旋转面板后，按未旋转时的外框计算；面板倾斜时，为指针所指的外框上的点。仅当指针位于面板上，或从面板上开始的按下或拖动尚未结束时，`Pointer` 有值，其他情况下为 `nil`。读取 `Pointer` 的标记随指针移动重新计算。
+
+```svelte
+<meta format="2" name="光晕"/>
+
+<div anchor="center" size="8" class="pad">
+  {#if Pointer}
+    <span class="glow" style:left={Pointer.x * 100 .. "%"} style:top={Pointer.y * 100 .. "%"}></span>
+  {/if}
+  {Time.text}
+</div>
+
+<style>
+  .pad { position: relative; padding: 0.5em 1em; }
+  .glow {
+    position: absolute; width: 3em; height: 3em; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(rgba(255, 255, 255, 0.35), transparent 70%);
+  }
+</style>
+```
+
+面板很大（例如铺满屏幕）时，`Pointer` 几乎始终有值，但不建议采用此方式：组件应仅在用户指向组件时响应指针。
+
+## 内置方法 [#methods]
+
+| 方法 | 作用 | 需要的声明 |
+|---|---|---|
+| `Screen.wake()` | 唤醒锁屏，与按键相同。 | — |
+| `Component.nextPage()`、`Component.previousPage()` | 将本放置切换到下一页或上一页，循环翻页。 | — |
+| `Component.setPage(n)` | 切换到第 `n` 页。 | — |
+| `System.setVolume(v)` | 将系统音量设为 `v`（0 至 1），并取消静音。 | `<system allow="volume">` |
+| `System.stepVolume(d)` | 将系统音量增减 `d`（-1 至 1），并取消静音。 | `<system allow="volume">` |
+| `System.toggleMute()` | 静音或取消静音。 | `<system allow="volume">` |
+| `System.setBrightness(v)`、`System.stepBrightness(d)` | 设置或增减内置屏幕的亮度。 | `<system allow="brightness">` |
+| `Media.play()`、`Media.pause()`、`Media.toggle()` | 播放、暂停或切换。 | `<media allow>` 中的 `play`、`pause`、`toggle` |
+| `Media.next()`、`Media.previous()` | 下一曲、上一曲。 | `next`、`previous` |
+| `Media.seek(s)` | 前进 `s` 秒，负值后退（-3600 至 3600）。 | `seek` |
+| `Media.setProgress(v)`、`Media.stepProgress(d)` | 跳转到曲目的 `v`（0 至 1）处，或前进、后退 `d`。 | `progress` |
+| `Wallpaper.setVolume(v)`、`Wallpaper.stepVolume(d)`、`Wallpaper.toggleMute()` | 设置、增减主题背景音乐的音量，或将其静音。 | — |
+
+- 需要声明的方法未在 `<permissions>` 中声明时，该方法不存在：在标记中使用时，导入被拒绝；在脚本中调用时，在该行报告错误。见[权限与安装确认](./permissions.mdx)。
+- 系统音量指已登录用户所用输出设备的音量（无人登录时为上次使用的设备）。亮度指内置屏幕的亮度；在没有内置屏幕的电脑（例如连接显示器的台式机）上，亮度方法不起作用，`System.brightness` 为 `nil`。
+- 媒体方法控制 `Media` 显示的内容，即锁定本机的用户会话中通过 Windows 媒体控制播放的内容。媒体方法仅在该用户自己的锁屏上有效，在开机登录界面上不起作用。调用后，组件立即显示所请求的状态（播放或暂停、新的播放位置），直至播放应用作出响应。
+- 背景音乐的音量为主题和设置所指定音量的一个比例，不会超过该音量。调整仅在本次锁屏期间有效，不会保存；下次锁屏时，仍按设置程序中的设置播放。
+- 组件不能切换到其他主题，也不能暂停壁纸：锁屏显示的主题由 AnimeLogon 根据用户的选择和主题轮播决定。
+- 在界面脚本中，每个放置每秒最多调用 10 次内置方法。
+
+## 页 [#pages]
+
+`<meta pages="3">` 声明组件的页数（1 至 20）。每个放置分别记录当前页，每次锁屏均从第 1 页开始。在标记中读取 `Component.page`（当前页，从 1 开始）和 `Component.pages`（总页数），可按页显示不同内容：
+
+```svelte
+<meta format="2" name="两页" pages="2"/>
+
+<div anchor="top-right" size="4">
+  <button on:click={Component.nextPage()}>{Component.page == 1 and Time.text or Time.date}</button>
+</div>
+```
+
+如需跨锁屏保留状态，请使用 `<var>`，见[数据](./data.mdx#var)。
+
+## 滑块 [#slider]
+
+`<input type="range">` 为可拖动的滑块。在滑块的任意位置按下或拖动时，`bind:value` 绑定的值设为指针所在的位置；在滑块上滚动鼠标滚轮时，该值按 `step` 增减。
+
+```svelte
+<p class="volume">
+  <button class="icon" on:click={System.toggleMute()}>{System.mute and "\u{E74F}" or "\u{E767}"}</button>
+  <input type="range" bind:value={System.volume} class:muted={System.mute}>
+</p>
+
+<style>
+  .volume { display: flex; align-items: center; gap: 0.35em; }
+  .icon { font-family: "Segoe Fluent Icons"; font-size: 0.6em; }
+  input { width: 5em; height: 0.1em; background: rgba(255, 255, 255, 0.3); accent-color: #FFFFFF; }
+  input.muted { opacity: 0.4; }
+</style>
+```
+
+| `bind:value` | 设置的值 | 需要的声明 |
+|---|---|---|
+| `{System.volume}` | 系统音量，并取消静音。 | `<system allow="volume">` |
+| `{System.brightness}` | 内置屏幕的亮度。 | `<system allow="brightness">` |
+| `{Media.progress}` | 播放位置，停止拖动后跳转。曲目长度未知时为空。 | `<media allow="progress">` |
+| `{Wallpaper.volume}` | 本次锁屏期间主题背景音乐的音量，并取消静音。没有背景音乐时为空。 | — |
+| `{名字}` | 界面脚本的变量，0 至 1。 | — |
+
+`step` 为滚轮每次增减的量，相对于全长，默认为 0.02。滑块的外观通过 CSS 设置：
+
+- `width` 和 `height` 为轨道的长度和粗细，`background` 为轨道颜色；未设置背景时，轨道以 `color` 的 25% 不透明度绘制。
+- `accent-color` 为已填充部分和圆钮的颜色，默认为 `color`。圆钮的直径为轨道粗细的 2.5 倍。
+- `appearance: none` 时，滑块不绘制任何内容，仅保留可拖动的区域，外观由其他元素显示，例如根据 `System.volume` 设置宽度的元素。
+- 值未知时，滑块为空。使用 `rotate` 旋转滑块后，沿绘制的方向拖动：`rotate: -90deg` 使滑块垂直显示，底部为最小值的一端。
+- 无论滑块绘制得多细，其可点按区域的高度至少为 0.6 em。
+- 音量键和媒体键从不唤醒锁屏：Windows 正常处理此类按键，读取 `System.volume` 的组件显示相应的变化。
+
+## 按键 [#keys]
+
+仅极少数组件需要接管按键，例如按空格键显示更多内容。绝大多数组件应使用按钮，按钮不受以下限制。
+
+按键在 `<permissions>` 中声明：
+
+```svelte
+<permissions>
+  <keys key="space" action={Component.nextPage()} description="按空格键显示详细信息"/>
+</permissions>
+```
+
+- `key` 为一个键：`a` 至 `z`、`0` 至 `9`（字母上方的一排）、`space`、`enter`、`tab`、`backspace`、`delete`、`insert`、`home`、`end`、`pageup`、`pagedown`、`up`、`down`、`left`、`right`、`f1` 至 `f24`。Esc、F11 和 Fn 始终唤醒锁屏，不能接管；音量键和媒体键也不能接管。
+- `action` 与按钮的事件相同：内置方法、界面脚本的函数或 `Service.name(…)`。
+- `description` 说明用途。在安装确认中，说明收起在该键后的「⋯」中，单击后显示。
+- 每个组件最多接管 8 个键，每个键仅可声明一次。
+
+**每次锁屏，所有组件合计只接管一次按键。** 之后的任何按键均会唤醒锁屏，包括组件接管的键。传递给组件的按键不会输入到密码框中。按住 Ctrl、Alt 或 Windows 键时按下的键始终由 Windows 处理；屏幕变暗时，第一次按键仅点亮屏幕。多个组件接管同一个键时，按键传递给主显示器的主题中最先放置的组件。AnimeLogon 不保证按键一定送达组件；用户关闭「锁屏内容可交互」后，组件不接管任何按键。
+
+## 音效 [#sound]
+
+组件可播放简短的音效，例如按下按钮的声音、整点报时和提醒。仅当用户在「设置 › 声音」中启用「组件音效」后，才播放音效（默认关闭）；屏幕关闭时和锁屏被唤醒后均不播放。
+
+- 按钮的 `sound="assets/click.m4a"`：按钮每次执行操作时播放。
+- `<sound src="assets/chime.m4a"/>`：写在面板或其中的元素中，在组件中出现时播放。写在 `{#if}` 中时，每次条件变为真时播放；锁屏显示时已存在的音效不播放。`volume` 为 0 至 1，默认为 1，相对于用户为组件音效设置的音量。
+
+```svelte
+<div anchor="bottom-left" size="7">
+  {#if Time.minute == 0}
+    <sound src="assets/chime.m4a" volume="0.8"/>
+  {/if}
+  <button on:click={Component.nextPage()} sound="assets/click.m4a">{Component.page == 1 and Time.text or Time.date}</button>
+</div>
+```
+
+- 音效为 `assets/` 中的 `.wav`、`.mp3`、`.m4a`、`.aac`、`.flac` 或 `.wma` 文件，必须直接写出文件名，最长 10 秒。导入时使用 Windows 自带的解码器解码，无法解码时拒绝导入。
+- 音效在背景音乐之上播放，最多同时播放 4 个；同一个音效开始后 80 毫秒内不会再次开始。

@@ -1,0 +1,9 @@
+{
+  "title": "锁屏",
+  "pages": [
+    "index",
+    "sign-in-background",
+    "displays",
+    "performance"
+  ]
+}

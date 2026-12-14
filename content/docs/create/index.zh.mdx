@@ -1,0 +1,46 @@
+---
+title: 创作概述
+description: 制作主题、组件和插件所使用的工具与文件格式。
+---
+
+AnimeLogon 的主题、组件和插件均可自行制作，并以单个文件分享。
+
+| 类型 | 说明 | 制作方式 | 文件 |
+|---|---|---|---|
+| 主题 | 壁纸，以及显示在壁纸上的组件 | [Editor](./editor/index.mdx) 或[主题页](../guide/themes/editing.mdx) | `.altheme` |
+| 组件 | 显示在壁纸之上的内容，例如时钟、待办事项和天气 | [ALC](./components/index.mdx)（类 HTML/CSS 语法） | `.alcomp` |
+| 插件 | 由外部程序绘制的完整锁屏画面 | [自行编写程序](./plugins.mdx) | `.alplugin` |
+
+## 主题 [#themes]
+
+首次制作主题时，建议从教程[制作动态风景壁纸](./tutorials/moving-landscape.mdx)开始。
+
+更换壁纸、添加和调整组件均可在主题页中完成。以下操作需要使用 [Editor](./editor/index.mdx)：
+
+- 使用[抠图](./editor/cut-out.mdx)将画面的一部分分离为图层，使组件位于人物与背景之间。
+- 为图层添加[动态效果](./editor/effects.mdx)和[粒子](./editor/particles.mdx)，例如水波、光线和雪。
+- 使用[关键帧](./editor/timeline.mdx)创建动画，或使用[骨骼](./editor/bones.mdx)使头发和衣物摆动。
+- 使画面[随声音、数据或时间变化](./editor/values.mdx)，或将数值公开给主题的使用者。
+
+网页也可作为壁纸，见[网页壁纸开发](./themes/web-wallpaper.mdx)。
+
+主题以[主题包](./themes/package.mdx)的形式分发。主题包的内容由 `theme.xml` 描述，可手动编写，也可由程序生成。
+
+## 组件 [#components]
+
+组件是包含 `component.alc` 的文件夹。请从[快速上手](./components/quick-start.mdx)开始，或参考[示例](./components/examples.mdx)中的完整组件。
+
+## 开发工具 [#tools]
+
+| 工具 | 用途 |
+|---|---|
+| [`alc`](./components/tools.mdx#alc) | 创建、预览、检查和打包组件、主题包与插件的命令行工具 |
+| [沙盒](./components/tools.mdx#sandbox) | 使用独立的主题、组件和设置运行 AnimeLogon，不影响正在使用的锁屏 |
+| [VS Code 扩展](https://github.com/helloyork/AnimeLogon/tree/develop/editors/vscode) | `component.alc` 的语法高亮、代码片段、诊断和预览 |
+| [Agent Skill](https://github.com/helloyork/AnimeLogon/tree/develop/skills) | 供 Claude Code 等 AI 编程助手使用的格式参考 |
+
+## 分享 [#sharing]
+
+- 主题：[导出主题包](../guide/themes/sharing.mdx#package)，或从 Editor 的工程[直接导出](./editor/building.mdx#export)。
+- 组件：[打包为 `.alcomp`](./components/packaging.mdx)，或随主题包一起分发。
+- 插件：使用 `alc pack` 打包，见[插件开发](./plugins.mdx#pack)。

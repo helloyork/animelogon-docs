@@ -1,0 +1,135 @@
+---
+title: The file
+description: The structure of component.alc, <meta>, how attribute values are written, names and <import>.
+---
+
+## Structure [#structure]
+
+`component.alc` is a UTF-8 text file in three parts:
+
+1. `<meta …/>`, which must be the first element of the file, written once.
+2. Declarations: `<settings>`, `<feed>`, `<store>`, `<var>`, `<permissions>`, `<fetch>`, `<namespace>`, `<signal>`, the two kinds of `<script>`, and `<strings>` translation tables. They are written only at the top level of the file, in any order; a `<fetch>` may also be written in `<var>`.
+3. Markup: one or more panels (`<div>`s at the top), what the component shows, and an optional `<style>` sheet.
+
+```svelte
+<meta format="2" name="Today" author="Your name" category="tasks"/>
+
+<settings>…</settings>
+<feed>…</feed>
+<permissions>…</permissions>
+<script lang="lua" context="service">…</script>
+
+<div anchor="top-left" size="4">…</div>
+```
+
+- Each declaration is written once; `<permissions>`, `<fetch>` and `<signal>` may be written more than once, and `<strings>` once for each language. A component has at most one background script and one interface script.
+- Comments are written `<!-- … -->`.
+- The file and the files it imports hold at most 512 KB together. The markup has at most 4096 nodes nested 32 deep, and at most 4096 expressions.
+
+## meta [#meta]
+
+```svelte
+<meta format="2" lang="en" name="Today" description="Lists what is to be done today." author="Your name" category="tasks" preview="assets/preview.png"/>
+```
+
+| Attribute | Description |
+|---|---|
+| `format` | Required: `2`. |
+| `name` | Required. The component's name, 1 to 80 characters, shown in the component library and the theme editor. |
+| `lang` | The language the file's words are written in, a BCP 47 language tag such as `zh-CN` or `en`. Required when the component has `<strings>`. See [Translation](./translation.mdx#meta). |
+| `description` | What the component is: plain text of 1 to 200 characters, on one line. Its card in the component library shows the first two lines; the details panel and the install confirmation show all of it. See [Translation](./translation.mdx#meta). |
+| `author` | The author, at most 80 characters. |
+| `category` | The component library's category; the values are in [Publishing and theme packages](./packaging.mdx#library). Without one, the component is listed under Other. |
+| `preview` | An image in `assets/` shown in the component library in place of the component as it draws. See [Publishing and theme packages](./packaging.mdx#library). |
+| `pages` | The component's number of pages, 1 to 20, 1 by default. See [Buttons, sliders and keys](./interaction.mdx#pages). |
+| `paused` | What the component does when its frame rate in energy saver is Pause animation. See [Motion](./motion.mdx#paused). |
+
+## Three kinds of attribute value [#values]
+
+Every attribute is of one of three kinds. A value of the wrong kind is refused at import, with the reason.
+
+| Kind | Written | Meaning | Used for |
+|---|---|---|---|
+| Literal | `every="30m"` | The value itself. A literal cannot hold `{}`. | `id`, `name`, `url`, `key`, `allow`, `description`, `file`, `type`, and most attributes of declarations |
+| Reference | `handler={Service.setTasks}` | Names something declared: a function, a setting, a Feed module or a built-in method. A name alone, never computed. | `action`, `handler`, `host`, `from` and the like |
+| Expression | `style:opacity={t.done and 0.5 or 1}` | Worked out each time the component is drawn. Markup only. | the markup's attributes, `style` and `style:` directives, an element's words |
+
+Besides:
+
+- **Event attributes** (`on:click` and the like) and `<keys action>` are written as a reference with arguments: `{Service.toggle(i)}`, `{turn(1)}`, `{Media.seek(-10)}`. What is called must be a reference; its arguments may be expressions.
+- **Text with references** is written only in a `<fetch>`'s `url` and a `<header value>`, such as `url="https://…?lat={Settings.where.lat}"`. The `{}` in it holds only a reference to `Settings`, `Feed` or `Secret`, never a computation.
+- **Declarations of permissions and other capabilities take literals and references only, never expressions.** That is every attribute in `<permissions>`, `<namespace>`, `<signal>`, `<fetch>`, `<feed>`, `<store>`, `<var>` and `<settings>`.
+
+Markup elements' attributes are written in four ways:
+
+| Written | Example |
+|---|---|
+| Text | `anchor="top-left"` |
+| Text with expressions in it | `src="assets/icons/{Settings.icon}.svg"` |
+| A whole expression | `opacity={Settings.opacity}` |
+| The name alone, meaning `true` | `hang` |
+
+An attribute whose value it cannot take (out of its range, say) or whose value is `nil` has its default.
+
+## Names [#names]
+
+### Reserved names [#reserved]
+
+The global names AnimeLogon provides are reserved. Format 2's reserved names:
+
+- **Built-in objects:** `Time`, `Battery`, `Power`, `Media`, `Session`, `User`, `Settings`, `Component`, `System`, `Network`, `Keyboard`, `Wallpaper`, `Panel`, `Screen`, `Theme`, `Store`, `Feed`, `Private`, `Service`, `Notifications`, `Calendar`, `Focus`, `Fetch`, `Secret`, `Signals`, `Events`, `Instances`, `Pointer`, `Locale`
+- **Built-in functions:** `every`, `after`, `fetch`, `ws`, `json`, `xml`, `rss`, `ics`, `picture`, `onChange`, `onInstances`, `onStop`, `t`
+
+Rules:
+
+- A script that sets a reserved name (to `nil` too) stops with an error on that line, such as "Store is a reserved name".
+- Every name not on the list is the author's, whatever its case: `Vector = {}`, say.
+- A `<var>` variable, a `<fetch>`'s `id`, and the handler of a `<fetch>` or a `<signal>` are never reserved names.
+- In the markup, `t` is the function only where it is called, so `{@const t = …}` and `{#each list as t}` may still name a value `t`. See [Translation](./translation.mdx#t).
+- The list is fixed by the format version. When AnimeLogon adds a built-in object, it raises the format number, and the new name is reserved only in files that declare the new version. A file that says `format="2"` keeps its list of reserved names forever, so an AnimeLogon update never makes one of its variables clash with a new name.
+
+### Names in the markup [#lookup]
+
+A name in the markup is looked up in this order:
+
+1. A reserved name, which is a built-in object.
+2. Names a block defines: an `{#each}`'s item and position, a value `{@const}` names.
+3. The interface script's global variables and the variables in `<var>`, a `<fetch>` written there among them, which holds what it fetched.
+
+A `<fetch>` outside `<var>` is not a name: what it fetches goes to its handler. See [Network and fetching](./network.mdx#fetch).
+
+### camelCase [#camel-case]
+
+The names AnimeLogon provides are all in camelCase:
+
+- Methods: `Media.pause()`, `System.setVolume(0.4)`, `Component.nextPage()`
+- Data fields: `Battery.secondsLeft`, `System.memoryUsed`, `Media.positionText`, `Focus.doNotDisturb`
+- Global functions: `onChange`, `onInstances`, `onStop`
+
+The exceptions: the markup's attributes and CSS properties are written as in HTML and CSS (`on:click`, `wheel-up`, `font-size`); JSON a `<fetch>` brings keeps its own field names (`temperature_2m`, say); and the functions of expressions keep their names (`round`, `clamp`, `string.format`).
+
+## import [#import]
+
+`<import>` reads another `.alc` file in its place, for splitting long declarations or repeated markup out of `component.alc`:
+
+```svelte title="component.alc"
+<meta format="2" name="Lights" author="Your name" category="control"/>
+
+<import file="feed.alc"/>
+…
+```
+
+```svelte title="feed.alc"
+<feed>
+  <host id="ha" label="Home Assistant address" schemes="http https"/>
+  <secret id="token" label="Access token"/>
+</feed>
+```
+
+- `file` is a literal: an `.alc` file in the same folder as `component.alc`, named with lowercase letters, digits, `-` and `_`. It is never `component.alc` itself, never a path, and never a name Windows keeps for a device (such as `con.alc` or `nul.alc`; see [Packing an .alcomp](./packaging.mdx#alcomp)).
+- `<import>` may be written wherever an element may, in declarations and in the markup. One in a script, a comment or an expression is not an import.
+- The imported file holds whole elements. All the files share one context, as if they were one file.
+- A `<strings>` table is imported whole: the `<import>` is at the top level, and the file it reads holds the whole `<strings lang="…">`. See [Translation](./translation.mdx#strings).
+- Files never import one another in a loop, imports nest at most 8 deep, and all the files hold at most 512 KB together.
+- Errors name the file and the line, such as `feed.alc:12:`.
+- Every `.alc` file in the component's folder must be imported; the import refuses a component with an `.alc` file nothing imports.

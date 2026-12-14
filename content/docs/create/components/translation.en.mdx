@@ -1,0 +1,141 @@
+---
+title: Translation
+description: A component's description, its words in other languages written with <strings> and shown with t(), and Locale for the language and the region's ways.
+---
+
+## Two places, two languages [#two-languages]
+
+A component's words show in two places, each looking them up in the same tables in its own language:
+
+| Words | Shown in | In which language |
+|---|---|---|
+| The name and the description; settings' `label`, `detail` and options; groups' names; the Component data page's modules; what permissions are for | The component library, the theme editor, the Component data page, the install confirmation | The settings app's language |
+| What the component draws (what `t()` gives) | The lock screen, previews in the settings app | The lock screen language |
+
+The lock screen language is Lock screen language in the Clock section of the settings app, Regional format by default. The time, the date and the components' words are all in it.
+
+An author writes one set of tables, which both places use.
+
+## Name, description and the language written in [#meta]
+
+```svelte
+<meta format="2" lang="zh-CN" name="问候" description="按一天中的时段问候。" author="Your name" category="text"/>
+```
+
+| Attribute | Description |
+|---|---|
+| `lang` | The language the file's words are written in, a BCP 47 language tag such as `zh-CN`, `en`, `ja` or `zh-Hant`. Required when the component has `<strings>`. |
+| `description` | What the component is, in a sentence or two: plain text of 1 to 200 characters, on one line, without spaces at either end. Its card in the component library shows the first two lines; the details panel and the install confirmation show all of it. |
+
+The name and the description are written in the component's own language, and translated through the tables as any other words are.
+
+## strings [#strings]
+
+`<strings>` is one language's table, at the top of the file beside `<settings>`:
+
+```svelte
+<strings lang="en">
+  <string key="问候">Greeting</string>
+  <string key="按一天中的时段问候。">Greets you for the time of day.</string>
+  <string key="早上好">Good morning</string>
+  <string key="还有 {count} 天" one="{count} day to go">{count} days to go</string>
+</strings>
+
+<strings lang="ja">
+  <string key="问候">あいさつ</string>
+  <string key="早上好">おはようございます</string>
+  <string key="还有 {count} 天">あと {count} 日</string>
+</strings>
+```
+
+- **The key is the words as written.** `label`, `detail`, `name` and `description` are written in the component's own language as usual; where a table has the same key, its words are shown instead, and otherwise the words as written.
+- Keys of your own (such as `greeting.title`) work the same way: write `label="greeting.title"` and give the component's own language a table too.
+- One table for each language (tags compared without regard to case). Keys are unique within a table. A key and its words are at most 1000 characters.
+- White space at either end of the words is dropped, and white space that breaks a line becomes one space, so long words may be written over several lines. Write `<` and `&` as `&lt;` and `&amp;`; a table holds nothing but `<string>`s.
+- `{name}` is a placeholder, filled in from `t()`'s arguments. A translation may use only the placeholders of the words it translates.
+- A table may be in a file of its own, imported whole with `<import>`, to hand to a translator:
+
+```svelte title="greeting/component.alc"
+<meta format="2" lang="zh-CN" name="问候"/>
+<import file="strings-ja.alc"/>
+
+<div><p>{t("问候")}</p></div>
+```
+
+```svelte title="greeting/strings-ja.alc"
+<strings lang="ja">
+  <string key="问候">あいさつ</string>
+</strings>
+```
+
+### Plurals [#plurals]
+
+The words between the tags are the form `other`; the attributes `zero`, `one`, `two`, `few` and `many` give the other forms, chosen by the argument `count` under the language's CLDR rules:
+
+```svelte
+<strings lang="pl">
+  <string key="还有 {count} 天" one="Został {count} dzień" few="Zostały {count} dni" many="Zostało {count} dni">Zostało {count} dnia</string>
+</strings>
+```
+
+- Each attribute must be a form the language has: English has `one`, Japanese and Chinese none (the words between the tags alone), Polish and Russian `one`, `few` and `many`. `parser check` reports any other.
+- The rules come from the ICU that comes with Windows (Windows 10 1903 and later). Without it, the words between the tags are always used.
+- Where the component's own language needs plural forms too, give it a table holding just those strings.
+
+## Which table [#choosing]
+
+For the language to show (the app's language or the lock screen language), the words as written count as a table too, the table of `<meta lang>`. The tables are looked for in this order:
+
+1. A table of the same language and script: the same tag first (`en-GB`), then the language alone (`en`), then another region's. `zh-TW`, `zh-HK` and `zh-MO` are written in Traditional characters (`zh-Hant`); `zh-CN`, `zh-SG` and `zh` in Simplified (`zh-Hans`).
+2. Any table of the same language (Simplified where Traditional is asked for and there is none).
+3. The `en` table.
+4. The words as written.
+
+**One string at a time:** a string the chosen table lacks is looked for down the same list, ending with the words as written. Where the settings app comes to the words as written and AnimeLogon has words of its own for them (a common setting's name such as 「颜色」, Color), it shows AnimeLogon's.
+
+## t() [#t]
+
+```svelte
+<p>{t("早上好")}</p>
+<p>{t("还有 {count} 天", {count = left})}</p>
+```
+
+- `t(key, args)` gives `key`'s words in the lock screen language. `args` is a table that fills in the placeholders; its `count` chooses the plural form.
+- It works in expressions, in interface scripts and in background scripts.
+- The key may be worked out: `t(names[i])`. It is looked up in the component's own tables only.
+- Where no table has it, `t` gives the key itself, its placeholders filled in.
+- In an expression, `t(…)` is the function only where it is called, so `{@const t = …}` and `{#each list as t}` work as before. In a script, `t` is a reserved global function: `local t` is fine, and setting the global `t` is an error.
+- What it gives changes only with the language, so it costs no extra redrawing.
+
+## Locale [#locale]
+
+`Locale` gives the lock screen language and the region's ways, in the markup and in both scripts:
+
+| Field | Value |
+|---|---|
+| `Locale.language` | The lock screen language, such as `en-GB`; the same as `Time.language`. |
+| `Locale.resolved` | The language of the table `t()` chose; `<meta lang>` where it shows the words as written. Lay out by this rather than by `language`: a Japanese reader of a component without a Japanese table reads English. |
+| `Locale.region` | The region, such as `GB` or `CN`. |
+| `Locale.hour12` | Whether the clock shows 12 hours: as Time format says, and where it follows the regional format, as that does. |
+| `Locale.firstWeekday` | The day a week starts on, 1 for Monday to 7 for Sunday, as the language's regional format has it. |
+| `Locale.units` | `metric` or `us`, as the language's regional format measures. |
+
+```svelte
+{#if Locale.resolved == "ja"}
+  <p class="vertical">{t("早上好")}</p>
+{:else}
+  <p>{t("早上好")}</p>
+{/if}
+```
+
+Branches that only swap words become `t()`; branches that say things differently in each language (how each tells the time, say) test `Locale.resolved`.
+
+## Checks [#checks]
+
+`parser check`, and the import, check that:
+
+- `<meta lang>` and `<strings lang>` are BCP 47 language tags, and a component with `<strings>` has `<meta lang>`;
+- `<meta description>` is plain text of 1 to 200 characters;
+- each language has one table, a table's keys are unique, and no words are empty;
+- a translation's placeholders are among those of the words it translates;
+- plural attributes are CLDR forms the table's language has.

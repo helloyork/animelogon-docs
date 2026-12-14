@@ -1,0 +1,60 @@
+---
+title: 简介
+description: AnimeLogon 的用途、锁屏的工作方式，以及设置程序的各个页面。
+---
+
+AnimeLogon 是适用于 Windows 10 和 Windows 11 的自定义锁屏程序，用于替换系统锁屏界面。支持视频、图片和网页壁纸，并可在壁纸上放置时钟、日历、媒体控制、音频频谱等组件。
+
+## 锁屏的工作方式 [#how-it-works]
+
+1. 锁定电脑（<kbd>Win</kbd>+<kbd>L</kbd>）或开机后，AnimeLogon 显示当前主题：壁纸以及叠加在壁纸上的时钟等组件。
+2. 按任意键、单击，或使用手指或笔从屏幕底部边缘向上滑动后，锁屏以主题的「唤醒过渡」退出，显示 Windows 登录界面。
+3. 在登录界面输入密码或 PIN 后进入桌面。如果主题设置了问候，此时播放一段问候。
+
+![锁屏预览中的锁屏](/static/img/docs/getting-started/lock-preview.zh.webp)
+
+密码和 PIN 始终在 Windows 登录界面中输入，AnimeLogon 不更改此部分。AnimeLogon 将登录界面的背景设为当前主题的画面，见[登录界面背景](./lock-screen/sign-in-background.mdx)。
+
+锁屏上的按钮和滑块可直接操作，例如切换歌曲、调节音量，操作时不唤醒锁屏。详见[锁屏的行为](./lock-screen/index.mdx)。
+
+## 主题 [#themes]
+
+锁屏显示的内容称为**主题**。一个主题包括：
+
+- **壁纸**：一段视频、一张图片或一个网页。
+- **组件**：时钟、日期、电量、正在播放的音乐等。AnimeLogon 内置 42 个组件，也可导入他人制作的组件。
+- **图层**：从壁纸中分离的人物等内容，可叠放在组件之上。仅使用 [Editor](../create/editor/index.mdx) 制作的主题包含图层。
+- **唤醒过渡**：唤醒时锁屏退出的方式。
+- **背景音乐**和**问候**：锁屏时播放的音乐，以及进入桌面时播放的声音。
+
+主题可导出为 `.altheme` 文件，分享给他人。将多个主题加入轮播列表后，锁屏按时间或在每次锁屏时自动更换主题。
+
+## 设置程序 [#app]
+
+从「开始」菜单打开 AnimeLogon。窗口顶部包含以下页面：
+
+| 页面 | 用途 |
+|---|---|
+| 主题库 | 浏览、套用、导入和编辑主题，管理轮播。见[主题库](./themes/index.mdx)。 |
+| 数据 | 填写组件所需的内容，例如倒计时的日期、服务器地址。见[「数据」页](./components/data.mdx)。 |
+| 组件库 | 浏览所有已安装的组件，将组件添加到主题。见[组件库](./components/index.mdx)。 |
+| 发现 | 显示 AnimeLogon 的最新消息，例如 Steam 版上架后显示「打开 Steam 商店页面」。 |
+| 设置（齿轮按钮） | 对所有主题生效的设置。见[设置](./settings.mdx)。 |
+
+「主题库」和「发现」页中的「创作壁纸」用于打开 [Editor](../create/editor/index.mdx)，以制作主题。
+
+AnimeLogon 还在系统托盘中显示图标。单击图标可打开窗口，右键单击可切换到最近使用的主题。
+
+## 系统要求 [#requirements]
+
+- x64 电脑：Windows 10 或 Windows 11
+- ARM64 电脑：Windows 11
+- 安装需要管理员权限
+- AnimeLogon 窗口需要 Microsoft Edge WebView2 运行时。Windows 11 已包含该运行时；在 Windows 10 上，如未安装，安装程序将显示提示。
+
+不支持 Windows N 和 KN 版本，除非已安装「媒体功能包」。
+
+## 下一步 [#next]
+
+- [安装](./install.mdx)：下载安装程序，选择安装位置。
+- [设置第一个主题](./first-theme.mdx)：导入视频，并在锁屏上显示。

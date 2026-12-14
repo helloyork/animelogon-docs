@@ -1,0 +1,135 @@
+---
+title: 文件与语法
+description: component.alc 的结构、<meta>、属性值的写法、命名规则和 <import>。
+---
+
+## 文件的结构 [#structure]
+
+`component.alc` 是 UTF-8 编码的文本文件，由三部分组成：
+
+1. `<meta …/>`，必须是文件的第一个元素，仅出现一次。
+2. 声明：`<settings>`、`<feed>`、`<store>`、`<var>`、`<permissions>`、`<fetch>`、`<namespace>`、`<signal>`、两种 `<script>`，以及翻译表 `<strings>`。声明只能位于文件顶层，顺序不限；`<fetch>` 也可位于 `<var>` 中。
+3. 标记：一个或多个面板（最外层的 `<div>`），即组件显示的内容，以及可选的 `<style>` 样式表。
+
+```svelte
+<meta format="2" name="今日" author="你的名字" category="tasks"/>
+
+<settings>…</settings>
+<feed>…</feed>
+<permissions>…</permissions>
+<script lang="lua" context="service">…</script>
+
+<div anchor="top-left" size="4">…</div>
+```
+
+- 每种声明只能出现一次，但 `<permissions>`、`<fetch>` 和 `<signal>` 可出现多次，`<strings>` 每种语言一张。后台脚本和界面脚本各最多一个。
+- 注释写作 `<!-- … -->`。
+- 文件及其导入的文件合计最大 512 KB。标记最多 4096 个节点、嵌套 32 层，表达式最多 4096 个。
+
+## meta [#meta]
+
+```svelte
+<meta format="2" lang="zh-CN" name="今日" description="列出今天要做的事。" author="你的名字" category="tasks" preview="assets/preview.png"/>
+```
+
+| 属性 | 说明 |
+|---|---|
+| `format` | 必填，值为 `2`。 |
+| `name` | 必填。组件的名称，1 至 80 个字符，显示在组件库和主题编辑器中。 |
+| `lang` | 文件中文字的语言，使用 BCP 47 语言标记，如 `zh-CN`、`en`。组件包含 `<strings>` 时必填。见[多语言](./translation.mdx#meta)。 |
+| `description` | 组件的说明：1 至 200 个字符的纯文字，不能换行。组件库的卡片显示前两行，详情面板和安装确认显示全文。见[多语言](./translation.mdx#meta)。 |
+| `author` | 作者，最多 80 个字符。 |
+| `category` | 组件库中的分类，取值见[发布与主题包](./packaging.mdx#library)。省略时归入「其他」。 |
+| `preview` | `assets/` 中的一张图片，在组件库中代替组件的渲染效果。见[发布与主题包](./packaging.mdx#library)。 |
+| `pages` | 组件的页数，1 至 20，默认为 1。见[按钮、滑块与按键](./interaction.mdx#pages)。 |
+| `paused` | 节能模式下组件帧率设为「暂停动画」时，此组件的处理方式。见[动画](./motion.mdx#paused)。 |
+
+## 属性值的三种写法 [#values]
+
+每个属性属于以下三类之一。类别不符时，导入被拒绝，并显示原因。
+
+| 类别 | 写法 | 含义 | 适用范围 |
+|---|---|---|---|
+| 字面量 | `every="30m"` | 值本身。字面量中不能包含 `{}`。 | `id`、`name`、`url`、`key`、`allow`、`description`、`file`、`type`，以及声明中的大多数属性 |
+| 引用 | `handler={Service.setTasks}` | 指向已声明的对象：函数、设置、数据页模块或内置方法。只能使用名称，不能计算。 | `action`、`handler`、`host`、`from` 等 |
+| 表达式 | `style:opacity={t.done and 0.5 or 1}` | 每次绘制时计算。仅用于标记。 | 标记中的属性、`style` 和 `style:` 指令、元素中的文字 |
+
+补充说明：
+
+- **事件属性**（`on:click` 等）和 `<keys action>` 写作「引用加参数」，例如 `{Service.toggle(i)}`、`{turn(1)}`、`{Media.seek(-10)}`。被调用的对象必须是引用，参数可以是表达式。
+- **包含引用的文字**仅用于 `<fetch>` 的 `url` 和 `<header value>`，例如 `url="https://…?lat={Settings.where.lat}"`。其中的 `{}` 只能包含 `Settings`、`Feed` 或 `Secret` 的引用，不能计算。
+- **权限和其他扩展能力的声明只能使用字面量或引用，不能使用表达式。** 此限制适用于 `<permissions>`、`<namespace>`、`<signal>`、`<fetch>`、`<feed>`、`<store>`、`<var>` 和 `<settings>` 中的全部属性。
+
+标记元素的属性有四种写法：
+
+| 写法 | 示例 |
+|---|---|
+| 文字 | `anchor="top-left"` |
+| 文字中嵌入表达式 | `src="assets/icons/{Settings.icon}.svg"` |
+| 整个值为表达式 | `opacity={Settings.opacity}` |
+| 仅写属性名，表示 `true` | `hang` |
+
+计算结果无效（例如超出范围）或为 `nil` 时，该属性取默认值。
+
+## 名称 [#names]
+
+### 保留字 [#reserved]
+
+AnimeLogon 提供的全局名称均为保留字。格式 2 的保留字如下：
+
+- **内置对象：** `Time`、`Battery`、`Power`、`Media`、`Session`、`User`、`Settings`、`Component`、`System`、`Network`、`Keyboard`、`Wallpaper`、`Panel`、`Screen`、`Theme`、`Store`、`Feed`、`Private`、`Service`、`Notifications`、`Calendar`、`Focus`、`Fetch`、`Secret`、`Signals`、`Events`、`Instances`、`Pointer`、`Locale`
+- **内置函数：** `every`、`after`、`fetch`、`ws`、`json`、`xml`、`rss`、`ics`、`picture`、`onChange`、`onInstances`、`onStop`、`t`
+
+规则：
+
+- 脚本为保留字赋值（包括赋值为 `nil`）时，在该行报告错误，例如「Store 是保留字」。
+- 清单以外的名称均可由作者使用，不论大小写，例如 `Vector = {}`。
+- `<var>` 的变量、`<fetch>` 的 `id`，以及 `<fetch>` 和 `<signal>` 的处理函数，均不能使用保留字。
+- 在标记中，`t` 仅在调用时被视为函数，因此 `{@const t = …}`、`{#each list as t}` 仍可使用 `t` 作为名称，见[多语言](./translation.mdx#t)。
+- 保留字清单随格式版本固定。后续版本的 AnimeLogon 增加内置对象时，将提高格式版本号，新增的名称仅对声明新版本的文件生效。对于 `format="2"` 的文件，保留字清单始终不变，AnimeLogon 升级后，保留字不会与组件的变量重名。
+
+### 标记中的名称 [#lookup]
+
+标记中的名称按以下顺序解析：
+
+1. 保留字，指向内置对象。
+2. 块中定义的名称：`{#each}` 的项和序号、`{@const}` 定义的值。
+3. 界面脚本的全局变量和 `<var>` 中的变量，包括 `<var>` 中的 `<fetch>`，其值为获取的结果。
+
+`<var>` 以外的 `<fetch>` 不是名称，获取的结果传递给其处理函数，见[联网与取数](./network.mdx#fetch)。
+
+### 驼峰命名 [#camel-case]
+
+AnimeLogon 提供的名称均采用驼峰命名：
+
+- 方法：`Media.pause()`、`System.setVolume(0.4)`、`Component.nextPage()`
+- 数据字段：`Battery.secondsLeft`、`System.memoryUsed`、`Media.positionText`、`Focus.doNotDisturb`
+- 全局函数：`onChange`、`onInstances`、`onStop`
+
+例外：标记的属性名和 CSS 属性沿用 HTML 和 CSS 的写法（`on:click`、`wheel-up`、`font-size`）；`<fetch>` 获取的 JSON 保留其原有的字段名（例如 `temperature_2m`）；表达式中的函数沿用原名（`round`、`clamp`、`string.format`）。
+
+## import [#import]
+
+`<import>` 在所在位置展开另一个 `.alc` 文件，适用于将较长的声明或重复的标记拆分为单独的文件：
+
+```svelte title="component.alc"
+<meta format="2" name="灯光" author="你的名字" category="control"/>
+
+<import file="feed.alc"/>
+…
+```
+
+```svelte title="feed.alc"
+<feed>
+  <host id="ha" label="Home Assistant 地址" schemes="http https"/>
+  <secret id="token" label="访问令牌"/>
+</feed>
+```
+
+- `file` 是字面量，指向与 `component.alc` 同一文件夹中的 `.alc` 文件，文件名由小写字母、数字、`-` 和 `_` 组成。不能是 `component.alc` 本身，不能包含路径，也不能是 Windows 为设备保留的名称（如 `con.alc`、`nul.alc`，见[打包为 .alcomp](./packaging.mdx#alcomp)）。
+- `<import>` 可用于任何允许使用元素的位置，包括声明和标记。位于脚本、注释和表达式中时不生效。
+- 被导入的文件必须由完整的元素组成。所有文件共享同一个上下文，等同于位于同一个文件中。
+- 翻译表 `<strings>` 只能整张导入：`<import>` 位于顶层，被导入的文件包含完整的 `<strings lang="…">`，见[多语言](./translation.mdx#strings)。
+- 不能循环导入，最多嵌套 8 层，所有文件合计最大 512 KB。
+- 错误信息包含文件名和行号，例如 `feed.alc:12:`。
+- 组件文件夹中的每个 `.alc` 文件均须被导入；存在未被导入的 `.alc` 文件时，导入被拒绝。

@@ -1,0 +1,88 @@
+---
+title: Install
+description: Download the setup program, choose where to install, and update or install silently.
+---
+
+## Download [#download]
+
+Download the setup program `AnimeLogon-<version>-setup.exe` from [GitHub Releases](https://github.com/helloyork/AnimeLogon/releases). If GitHub is slow for you, you can download the same file from the [GitCode mirror](https://gitcode.com/nominaawa/AnimeLogon/releases).
+
+x64 and ARM64 PCs use the same setup program. It installs the version that matches the PC's processor.
+
+## Install [#install]
+
+<Steps>
+<Step>
+
+**Run the setup program.** The program is not code signed. If Windows shows “Windows protected your PC”, select **More info** › **Run anyway**. Setup needs administrator rights, and Windows shows a User Account Control prompt.
+
+</Step>
+<Step>
+
+**Review the changes.** The first page of the wizard lets you choose the language and lists the changes that installing makes to Windows:
+
+- AnimeLogon draws the Windows lock screen.
+- The lock screen picture is set to the picture of the current theme, and Windows Spotlight and lock screen widgets are not available.
+
+If another program that replaces the sign-in screen is in use on this PC, the wizard lists it too, and setup turns it off. It is not uninstalled, and its settings are kept.
+
+</Step>
+<Step>
+
+**Choose the install location.** Choose the drive for your themes, wallpapers and components. The program is always installed on the drive Windows is on, so that the lock screen is ready as soon as the PC starts:
+
+| Drive | Program | Theme library |
+|---|---|---|
+| The drive Windows is on | `C:\Program Files\AnimeLogon` | `%ProgramData%\AnimeLogon` |
+| Another drive | `C:\Program Files\AnimeLogon` | `<drive>:\AnimeLogon\Library` |
+
+When you choose another drive, the web wallpaper runtime is kept in the `<drive>:\AnimeLogon` folder too. Only administrators can change this folder. You cannot choose these drives, and the wizard explains why: removable drives, network drives and optical drives, drives that are not NTFS or ReFS (for example FAT32 and exFAT), drives that BitLocker does not unlock automatically at startup, and drives whose root lets everyone delete what is in it.
+
+On this page you can also select **Create a desktop shortcut**.
+
+</Step>
+<Step>
+
+**Install.** On the install location page, select **Install**. Installing usually takes only a few seconds.
+
+</Step>
+</Steps>
+
+When setup finishes, press <kbd>Win</kbd>+<kbd>L</kbd> to lock the screen and see the default theme. Open AnimeLogon from the Start menu to import your own video or picture. See [Set up your first theme](./first-theme.mdx).
+
+<Callout title="WebView2 Runtime">
+The AnimeLogon window needs the Microsoft Edge WebView2 Runtime. Windows 11 includes it. On Windows 10, if it is missing, the last page of setup shows “WebView2 Runtime isn't installed”. The lock screen is not affected, but you need to download and install the runtime from the Microsoft website before you can open the AnimeLogon window.
+</Callout>
+
+## Update [#update]
+
+To update, run the setup program of the new version. The first page of the wizard shows “Version … is installed. This updates it to ….” Your themes, wallpapers and settings are kept.
+
+An update does not change the drive the theme library is on. To move the theme library to another drive, first uninstall AnimeLogon (you can choose to keep your themes), then install it again and choose that drive. Themes you keep when uninstalling stay on the original drive.
+
+Up to version 1.2.1, choosing another drive put the program on that drive too. An update moves the program to `C:\Program Files\AnimeLogon` and leaves the theme library where it is.
+
+When you update from 1.0:
+
+- Changes you made in 1.0 to the built-in components (clock, battery, now playing, countdown, audio spectrum) are migrated to the new version automatically, and they look the same.
+- **Settings** › **General** › **Show the sign-in screen after a restart** is on by default. After a restart, for example for a Windows update, the sign-in screen shows first, instead of signing in automatically and then locking. You can turn it off if you do not want it.
+- If a theme exported from the new version uses new features (for example more than 8 components, or built-in components 1.0 does not have), importing it in 1.0 shows “This theme needs a newer version of AnimeLogon.” When the theme package carries files 1.0 does not know (for example format 2 components, a background music file or a web wallpaper), 1.0 shows “This file isn't a valid theme package (.altheme).”
+
+## Silent install [#quiet]
+
+The setup program accepts command-line arguments, for example:
+
+```powershell
+Start-Process .\AnimeLogon-<version>-setup.exe -ArgumentList '--quiet', '--drive', 'D' -Wait
+```
+
+For all arguments and exit codes, see [Command line](./reference/command-line.mdx#setup).
+
+## Problems during install [#problems]
+
+| Message | What to do |
+|---|---|
+| The H.264 video decoder is missing | Windows N and KN editions do not include this decoder. In **Settings** > **Apps** > **Optional features**, add the Media Feature Pack, then check again. |
+| This setup program doesn't support this PC's processor | Download the official setup program from the Releases page. It includes both the x64 and ARM64 versions. |
+| Not enough disk space | Choose another drive, or free up space and check again. |
+| Installation didn't finish | The page shows where the installation log is. Attach the log when you report the problem. |

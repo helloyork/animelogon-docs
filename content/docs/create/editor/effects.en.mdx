@@ -1,0 +1,108 @@
+---
+title: Effects
+description: Add effects such as ripples, light and color to layers.
+---
+
+An effect changes the picture of a layer, for example to add ripples to water or to make a light glow. Each layer can have several effects.
+
+Effects apply to projects created from a picture or a PSD file. When the background is a video, effects cannot be added.
+
+![The Ripples effect in the properties panel after a layer is selected](/static/img/docs/editor/effects-card.en.webp)
+
+## Add an effect [#add]
+
+1. Select a layer in the layer list.
+2. In the properties panel, click **Add effect**, or click **+** at the top of the layer list and select **Add effect…**. The properties panel changes to the effect browser.
+3. Click a thumbnail. The effect is added to the selected layer and appears in the properties panel as a card.
+
+The thumbnails of the effect browser preview the effects with the picture of the selected layer, and the layer that the effect will be added to is shown at the upper right. When a component, a particle layer or **Camera** is selected, the effect is added to the background.
+
+Enter a name under **Search effects** to filter the effects. When one remains, press <kbd>Enter</kbd> to add it. Press <kbd>Esc</kbd> to return to the properties panel without adding an effect.
+
+<img src="/static/img/docs/editor/effects-browser.en.webp" alt="The effect browser" width="320" height="652" />
+
+## Where an effect applies [#scope]
+
+| Group | Where it applies |
+|---|---|
+| Motion, Distortion, Light, Filters | The selected layer. When a layer group is selected, all layers in the group. |
+| Particles | The whole picture. Particles are added as separate layers. See [Particles](./particles.mdx). |
+| Camera | All layers, components excluded. After it is added, **Camera** appears in the layer list. |
+
+Each project has only one camera. When camera animation has been added, **Slow camera** is unavailable. **Parallax** under **Advanced** in the layer properties sets how far a layer moves with the camera. A lower value for distant layers strengthens the sense of depth.
+
+## Edit an effect [#edit]
+
+| Action | How |
+|---|---|
+| Expand or collapse | Click the title of the card. When expanded, the parameters of the effect can be changed. |
+| Change the order | Drag the handle at the left of the card, or select **Move up** or **Move down** in the **⋯** menu. |
+| Hide | Click the eye icon, or select **Hide** in the **⋯** menu. |
+| Rename | Double-click the name, or press <kbd>F2</kbd>. |
+| Delete | Press <kbd>Delete</kbd>. |
+
+Effects process the picture from top to bottom, and each effect acts on the result of the one before. For example, when **Blur** is below **Glow**, the halo is blurred as well.
+
+When the pointer is over the name of a parameter, a description of the parameter is shown. Some effects have [presets](./presets.mdx). Parameters can use [keyframes](./timeline.mdx), and can [follow sound, data or time](./values.mdx).
+
+## Mix [#mix]
+
+**Mix** sets the proportion in which the effect is mixed with the picture before it was applied. At 100%, the picture with the effect applied is shown in full; at 0%, the effect has no result. Adding keyframes to **Mix** makes the effect appear or fade gradually.
+
+For effects that displace the picture, such as **Water** and **Waves**, a value between 0% and 100% shows the picture before and after the displacement at the same time. To reduce the displacement, lower **Strength** of **Water** or **Amount** of **Waves**.
+
+## Mask [#mask]
+
+The **Mask** of an effect limits where the effect applies. It is at the bottom of the card.
+
+| Option | Where it applies |
+|---|---|
+| Whole layer | The whole picture of the layer. |
+| Upper half, Lower half, Left, Right | One side of the layer. **Edge** sets the position of the dividing line. |
+| Middle | The central area of the layer, with a gradual transition at the edges. |
+| Custom | An area painted by hand. This option appears after painting. |
+
+Click **Paint** and edit the area with the brush. See [Cut out and mask](./cut-out.mdx).
+
+The masks of **Hair in the wind** and **Water** are empty by default, and the effect has no result until the area is painted. When either of these effects is added, the Editor switches to the mask brush automatically.
+
+The **Mask** of a layer itself hides part of the picture of the layer, and is independent of the masks of effects.
+
+## Horizon [#water]
+
+**Water** generates ripples in perspective: the farther from the horizon, the larger the ripples. The picture above the horizon is unchanged.
+
+After **Water** is selected, the horizon is shown on the stage. Drag the line to make it coincide with the edge of the water in the picture, and drag the handles on the line to adjust the tilt. The heights of the left and right ends can also be entered under **Horizon**.
+
+## List of effects [#list]
+
+| Group | Effect | What it does |
+|---|---|---|
+| Motion | Hair in the wind | Sways the picture inside the mask from side to side. **Fixed side** stays still, and the farther from the fixed side, the larger the sway. |
+| Motion | Breathing | Enlarges the picture slightly and restores it, periodically. |
+| Motion | Waves | Makes the picture rise and fall in waves, with the crests moving along **Direction**. |
+| Motion | Scroll | Moves the picture continuously; the part that leaves one side appears on the other. |
+| Motion | Shake | Makes the picture jump at random. |
+| Distortion | Water | Generates ripples below the horizon and adds glints in bright areas. |
+| Distortion | Drifting clouds | Makes the picture flow along **Direction**. Suited to clouds, mist and auroras. |
+| Distortion | Ripples | Generates circular ripples that spread outward from **Center**. |
+| Distortion | Heat haze | Simulates the distortion of the picture caused by rising hot air. |
+| Light | Light rays | Adds beams radiating outward from **Source**. |
+| Light | Glow | Adds a halo to the parts brighter than **Threshold**. |
+| Light | Sheen | Sweeps a band of light across the picture at each **Interval**. |
+| Light | Flicker | Varies the brightness of the picture irregularly. |
+| Filters | Color adjustment | Adjusts brightness, contrast, saturation and color temperature. |
+| Filters | Tint | Converts the picture to the tone of the selected color. |
+| Filters | Blur | Reduces the sharpness of the picture. |
+| Filters | Chromatic aberration | Offsets the red and blue channels, producing colored fringes at outlines. |
+| Filters | Film grain | Adds film grain. |
+| Particles | Petals, Snow, Rain, Fireflies, Light dust, Stars | Adds falling or floating particles. See [Particles](./particles.mdx). |
+| Camera | Slow camera | Slowly pushes in and out and pans the whole picture. |
+
+**Strength** of **Light rays** and **Glow** varies over time by default. The pictures of **Color adjustment**, **Tint**, **Blur** and **Chromatic aberration** do not change over time, and animation can be created with keyframes or bindings.
+
+## Limits [#limits]
+
+Each layer can have at most 8 effects, and all layers together at most 32.
+
+The drawing time of an effect increases with the area of the layer. Below the stage, the time this computer needs to draw each frame and the video memory in use are shown.

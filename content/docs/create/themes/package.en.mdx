@@ -1,0 +1,234 @@
+---
+title: Theme package format
+description: The files of a theme package, the elements and attributes of theme.xml, and how to check and pack a package.
+---
+
+A theme package (`.altheme`) holds one theme and the files it uses. AnimeLogon can [export a theme](../../guide/themes/sharing.mdx#package) of the library as a package, and the [Editor](../editor/building.mdx#export) can export a project as one. This page describes the format, for writing packages by hand, generating them and checking them.
+
+## Create a theme package [#create]
+
+A theme package is packed from a folder. `theme.xml` describes the theme, and names the other files:
+
+```text
+evening\
+  theme.xml
+  wallpaper.jpg
+  music\
+    rain.m4a
+    wind.m4a
+  greeting\
+    morning.wav
+  components\
+    today.alcomp
+```
+
+Create and pack one with [`alc`](../components/tools.mdx#alc):
+
+1. Run `alc new evening --template theme` to create the folder from a template.
+2. Edit `theme.xml`, and add the files it names to the folder.
+3. Run `alc check` in the folder. It applies the rules of the import, and reports the file and line of each error as well as setting values that a component does not take.
+4. Run `alc pack` to create the `.altheme` file in `.alc\build\`.
+5. Run `alc app` to open the package in a [sandbox](../components/tools.mdx#sandbox) and see the result.
+
+The check does not decode the wallpaper and the audio files. They are decoded on import, which fails if a file cannot be decoded.
+
+## theme.xml [#theme-xml]
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="2" name="Evening" author="Your name">
+  <wallpaper ref="wallpaper.jpg" fit="fill" focus="0.5,0.4" brightness="0.9"/>
+  <wake style="slide" duration="0.6"/>
+  <music volume="0.7">
+    <sound ref="music/rain.m4a" name="Rain"/>
+    <sound ref="music/wind.m4a" name="Wind"/>
+  </music>
+  <greeting volume="0.8">
+    <sound ref="greeting/morning.wav" name="Good morning"/>
+  </greeting>
+  <component id="clock" ref="clock">
+    <set key="p1.anchor" value="bottom-left"/>
+    <set key="time.weight" value="300"/>
+  </component>
+  <component id="today" ref="components/today.alcomp"/>
+</theme>
+```
+
+| Element | Number | Content |
+|---|---|---|
+| [`<theme>`](#theme) | 1 | The root element: the format version, the name and the author |
+| [`<wallpaper>`](#wallpaper) | 1 | The wallpaper and how it is shown |
+| [`<credit>`](#credit) | At most 1 | Where the wallpaper comes from |
+| [`<wake>`](#wake) | At most 1 | The wake transition |
+| [`<music>`](#music) | At most 1 | The background music |
+| [`<greeting>`](#greeting) | At most 1 | The greeting |
+| [`<component>`](#component) | At most 64 | Components |
+| [`<layer>`](#layers) | At most 8 | Layers that cover components |
+
+`theme.xml` is encoded in UTF-8 and holds at most 64 KB. Elements and attributes that are not recognized make the check and the import fail.
+
+### `<theme>` [#theme]
+
+| Attribute | Description |
+|---|---|
+| `format` | Required. The [format version](#format). |
+| `name` | Required. The name of the theme, 1 to 40 characters. |
+| `author` | The author, at most 40 characters. |
+
+### Format version [#format]
+
+`format` states the lowest version needed to read the theme. When you write a theme by hand, use `2`, or `3` if it has layers.
+
+| `format` | For | Supported by |
+|---|---|---|
+| `1` | Themes with none of the content below | AnimeLogon 1.0 and later |
+| `2` | Background music, a greeting, a credit, a focal point, a crossfade other than the default, more than 8 components, a web wallpaper, format 2 components, built-in components other than `clock`, `battery`, `media`, `countdown` and `spectrum`, and settings that AnimeLogon 1.0 does not support | Depends on the features used. See [Version compatibility](../../guide/themes/sharing.mdx#compatibility) |
+| `3` | Layers | AnimeLogon 1.3 and later |
+
+### `<wallpaper>` [#wallpaper]
+
+| Attribute | Default | Description |
+|---|---|---|
+| `ref` | Required | The wallpaper file: `wallpaper.mp4`, `wallpaper.png`, `wallpaper.jpg`, `wallpaper.webp`, `wallpaper.alweb` for a [web wallpaper](./web-wallpaper.mdx#sharing), or `wallpaper.alscene` for a scene wallpaper (AnimeLogon 1.3 and later). `default` is AnimeLogon's built-in wallpaper, and `none` a black background. |
+| `fit` | Required | `fill` (cover the screen), `fit` (show the whole wallpaper) or `stretch`. |
+| `focus` | `0.5,0.5` | The focal point as `x,y`, each from 0 to 1 from the top-left corner of the wallpaper, without spaces. With `fit="fill"`, the cropped picture keeps this point in view. |
+| `brightness` | `1` | 0.1 to 1. |
+| `blur` | `0` | 0 to 5, as a percentage of the screen's height. |
+| `crossfade` | `1` | Seconds over which the end of a video fades into its start as it loops, 0 to 5 and at most a third of the video. Use `0` for a video whose end already meets its start. |
+
+### `<credit>` [#credit]
+
+Where the wallpaper comes from. It is shown in the theme library, and not on the lock screen. At least one attribute is required.
+
+| Attribute | Description |
+|---|---|
+| `name` | The original title, 1 to 128 characters. |
+| `workshop` | The Steam Workshop ID of the wallpaper. |
+
+With `<credit>`, the `author` of `<theme>` is the original author.
+
+### `<wake>` [#wake]
+
+The transition from the lock screen to the sign-in screen.
+
+| Attribute | Default | Description |
+|---|---|---|
+| `style` | `fade` | `fade`, `zoom`, `slide` or `cut` (none). |
+| `duration` | `0.5` | 0.1 to 2 seconds. |
+
+### `<music>` [#music]
+
+The background music played while the lock screen is shown. Without `<music>`, the wallpaper's own sound plays.
+
+| Attribute | Default | Description |
+|---|---|---|
+| `ref` | — | A single audio file, `music.wav`, `music.mp3`, `music.m4a` or `music.flac`, which loops. `video` is the wallpaper's own sound, and `none` is silence. |
+| `volume` | `1` | 0 to 1. |
+| `crossfade` | `1` | Seconds of the crossfade as the music loops or changes, 0 to 5. |
+
+For several audio files, write 1 to 32 `<sound>` elements instead of `ref`. They are played in random order:
+
+| Attribute | Description |
+|---|---|
+| `ref` | Required. `music/<name>.wav`, `.mp3`, `.m4a` or `.flac`. |
+| `name` | The name of the track in AnimeLogon, at most 128 characters. Without it, the file name is shown. |
+
+Each audio file lasts at most 20 minutes.
+
+### `<greeting>` [#greeting]
+
+A sound played once the desktop appears after signing in or unlocking, chosen at random from the list each time. It holds 1 to 16 `<sound>` elements, with the same attributes as those of the background music; `ref` is `greeting/<name>.wav`, `.mp3`, `.m4a` or `.flac`. Each audio file lasts at most 30 seconds.
+
+| Attribute | Default | Description |
+|---|---|---|
+| `on` | `true` | Whether the greeting is on after the import. |
+| `volume` | `1` | 0 to 1. |
+
+### `<component>` and `<set>` [#component]
+
+`<component>` places a built-in component, or one from the package's `components\` folder. `<set>` gives the component's settings, position and size. For the attributes and the available keys, see [Shipping components in theme packages](../components/packaging.mdx#theme-package).
+
+Components are stacked in the order they are written: a later one is shown over an earlier one.
+
+## Layers [#layers]
+
+A layer is a part of the wallpaper, such as a figure or a hill, that is shown over components and covers them. Layers and components are stacked in the order they are written:
+
+```xml title="theme.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<theme format="3" name="Moon behind the hills">
+  <wallpaper ref="wallpaper.jpg" fit="fill"/>
+  <component id="moon" ref="moon"/>
+  <layer id="hills" name="Hills" shape="layers/hills.png"/>
+  <component id="clock" ref="clock"/>
+</theme>
+```
+
+In this theme, the hills cover the moon phase, and the clock is shown over the hills.
+
+| Attribute | Description |
+|---|---|
+| `id` | Required. Identifies the layer. The rules are those of a component's `id`, and it must differ from the `id` of every component and other layer in the theme. |
+| `name` | Required. The name shown in the outline of the theme page, 1 to 40 characters. |
+| `shape` | The shape of the layer: `layers/<name>.png`. |
+| `own` | `true` when the file is the picture of the layer rather than its shape. Written by the Editor; the default is `false`. |
+
+Requirements for the shape file:
+
+- Use an 8-bit greyscale PNG that covers the whole wallpaper and has its proportions. White areas belong to the layer, black areas do not, and greys are semi-transparent edges.
+- A PNG with transparency also works. Its opaque areas belong to the layer.
+- A picture whose longer side is over 4096 pixels is scaled down.
+
+A layer shows the wallpaper as it is at that moment, and its shape does not move with a video. In a video wallpaper, use layers only for parts that stay still. The built-in wallpaper, the black background and the pictures of plug-ins do not support layers: the check reports no error, but the layers are not shown.
+
+Instead of making the shape file by hand, you can create layers with [Cut out](../editor/cut-out.mdx) in the Editor.
+
+## The .altheme file [#altheme]
+
+An `.altheme` file is a zip file without compression (stored), at most 1 GB, that holds only these files:
+
+| File | Number | Limit |
+|---|---|---|
+| `theme.xml` | 1 | 64 KB |
+| `wallpaper.mp4`, `.png`, `.jpg`, `.webp`, `.alweb` or `.alscene` | At most 1 | A picture: 256 MB |
+| `components/<name>.alcomp` | At most 64 | 256 MB each |
+| `components/<name>.xml` (format 1 components) | At most 64 together with `.alcomp` | 64 KB each |
+| `music.<extension>` or `music/<name>.<extension>` | At most 32 | 256 MB and 20 minutes each |
+| `greeting/<name>.<extension>` | At most 16 | 32 MB and 30 seconds each |
+| `layers/<name>.png` | At most 8 | 64 MB each |
+| [`fonts/<SHA-256>.ttf`, `.otf` or `.ttc`](#fonts) | At most 16 | 32 MB each |
+| [`pictures/<id>.png`](#pictures) | At most 16 | 256 MB each |
+| `preview.png` | At most 1 | 16 MB |
+
+- `<name>` is 1 to 32 lowercase letters, digits, `_` and `-`, starting with a letter or digit. It must not be a [device name reserved by Windows](../components/packaging.mdx#alcomp).
+- Every file but `preview.png` must be named by `theme.xml`, and every file `theme.xml` names must be present.
+- To pack without `alc`, choose the "store" compression method, and do not add entries for folders. A file with compressed, encrypted or zip64 entries cannot be imported.
+
+### Font files [#fonts]
+
+A component's font setting takes a font installed on the computer, or a font file that comes with the package. To use a font file:
+
+1. Compute the SHA-256 of the font file:
+
+   ```powershell
+   (Get-FileHash SourceHanSans.otf).Hash.ToLower()
+   ```
+
+2. Name the file by its SHA-256 and add it to `fonts\`, for example `fonts\3f1c…e9.otf`. The extension must match the format of the font.
+3. Give the SHA-256 as the value of the font setting: `<set key="font" value="3f1c…e9"/>`.
+
+On import, the font file is added to AnimeLogon's font library, where all themes can use it. It is not removed with the theme. Before you distribute a font file, make sure that its license allows redistribution.
+
+### Picture settings [#pictures]
+
+The value of a component's [picture setting](../components/settings.mdx) is an ID of 64 lowercase hexadecimal digits, and its picture is `pictures\<id>.png`. AnimeLogon writes these files when you export a theme package and select **Export with photos**.
+
+## Import [#import]
+
+When a theme package is imported:
+
+- The theme and the components it carries get new IDs. If a component with the same content is already installed, that one is used.
+- The wallpaper, audio, fonts and pictures are decoded and kept in the library.
+- The theme is added to the theme library. It is not applied automatically.
+
+Changes that the user makes on the theme page are not written to the package. To share them, [export](../../guide/themes/sharing.mdx#package) the theme again.
