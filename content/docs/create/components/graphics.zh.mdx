@@ -170,7 +170,7 @@ GIF、APNG、WebP 动图和 Lottie 动画（`.json`）在锁屏上循环播放�
 
 ## 频谱 spectrum [#spectrum]
 
-`<spectrum>` 显示正在播放的声音的频谱。外框的大小通过 CSS 的 `width` 和 `height` 设置：高度为频带的最大高度，宽度超过屏幕宽度时按屏幕宽度绘制。未设置渐变时，使用 CSS 的 `color`。
+`<spectrum>` 显示正在播放的声音的频谱。外框的大小通过 CSS 的 `width` 和 `height` 设置：高度为频带的最大高度，宽度超过屏幕宽度时按屏幕宽度绘制；在倾斜的面板上，最宽为屏幕宽度的四倍。未设置渐变时，使用 CSS 的 `color`。
 
 ```svelte
 <spectrum bands="48" colors="#8FD3FF 0%, #F3A6FF 100%" style="display: block; width: 12em; height: 1em"/>

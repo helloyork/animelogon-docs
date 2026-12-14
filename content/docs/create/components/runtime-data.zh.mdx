@@ -145,6 +145,7 @@ description: Time、Battery、Media、System 等内置对象提供的全部字�
 | `Wallpaper.volume`、`Wallpaper.mute` | 主题背景音乐的音量（0 至 1，相对于主题和设置给定的音量）和是否静音。仅在主题包含背景音乐时有值。 |
 | `Component.page`、`Component.pages` | 本放置的当前页和总页数，见[按钮、滑块与按键](./interaction.mdx#pages)。 |
 | `Panel.width`、`Panel.height` | 所在面板外框的宽度和高度（em），面板大小由内容决定时为 0。仅可在面板内读取。 |
+| `Panel.tilted` | 所在面板是否倾斜，包括按角度倾斜和四角贴合（见[倾斜](./markup.mdx#tilt)）。仅可在面板内读取。 |
 | `Pointer.x`、`Pointer.y` | 指针在所在面板外框上的位置（0 至 1，左上角为 0, 0）。指针不在面板上时 `Pointer` 为 `nil`，见[指针事件](./interaction.mdx#pointer)。仅可在面板内读取。 |
 
 ## Notifications、Calendar 与 Focus [#private-data]
