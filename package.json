@@ -2,6 +2,7 @@
   "name": "animelogon-docs",
   "version": "0.0.0",
   "private": true,
+  "license": "MPL-2.0",
   "scripts": {
     "build": "next build",
     "dev": "next dev",

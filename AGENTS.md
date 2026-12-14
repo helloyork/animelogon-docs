@@ -130,6 +130,9 @@ In Chinese, 「此」「该」「所选」 rather than 「它」「这个」, an
 - `scripts/to-format2.py` makes `skills/animelogon-components/reference/format-2.md` of the AnimeLogon repository
   from the English pages. Run it after changing them, and propose the result there.
 
+- The code examples on these pages are under the [MIT License](LICENSE-MIT), the rest of the repository under the
+  [MPL 2.0](LICENSE). Do not add code or text under a licence that does not allow this.
+
 ## The home page
 
 - The words are in `src/lib/site-text.ts`, the parts in `src/components/home`, the pictures in
