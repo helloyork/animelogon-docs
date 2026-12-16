@@ -37,7 +37,7 @@ In **Rotation settings**, each rotation list has these settings:
 
 **Every time the screen locks** shows the next theme the next time you lock the screen or start the PC.
 
-Themes change only while you are signed in and the screen is not locked. The theme is never changed while the lock screen is showing, and the sign-in screen background of the new theme is prepared in advance.
+Themes change only while you are signed in and the screen is not locked, except when a time period begins or ends; see [Changes while the lock screen is showing](#while-locked). The sign-in screen background of the new theme is prepared in advance.
 
 ## Rotate by time period [#periods]
 
@@ -53,6 +53,18 @@ Time periods show different themes at different times, for example one set durin
 At times outside the periods, the main rotation list is shown. In **Rotation settings** it is called **Other times**. When periods overlap, the one listed first has priority.
 
 Each time a period begins, it continues from where it stopped last time. When the rotation uses time periods, **Add to rotation** in the theme menu becomes the **Rotation lists** submenu, where you can select each period and **Other times**.
+
+### Changes while the lock screen is showing [#while-locked]
+
+When a time period begins or ends while the lock screen is showing, the lock screen fades to that period's theme, and the background of the sign-in screen changes with it. You do not have to unlock first. When each display has a theme of its own, displays whose theme stays the same are not affected.
+
+The change is postponed in these cases:
+
+- While the mouse, the keyboard or the touch screen is being used, until a few seconds after the last input.
+- After a web wallpaper or a component with a frontend script, such as a timer, has been used, until an hour after the last use, so that the component does not lose its current state. If you unlock before then, the theme changes after you unlock and shows the next time you lock.
+- While the password screen is showing, until the lock screen shows again.
+
+After the PC starts and before anyone signs in, the sign-in screen does not change themes.
 
 ## Pause and resume [#pause]
 
