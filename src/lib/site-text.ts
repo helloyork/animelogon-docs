@@ -60,7 +60,7 @@ const zh = {
   requirements: 'x64：Windows 10 或 Windows 11。ARM64：Windows 11。',
   mirror: 'GitCode 镜像',
   changelog: '更新日志',
-  license: 'MPL 2.0 许可证',
+  license: 'MPL 2.0 + Commons Clause',
   security: '安全政策',
 
   downloadPage: {
@@ -135,7 +135,7 @@ const en: typeof zh = {
   requirements: 'x64: Windows 10 or Windows 11. ARM64: Windows 11.',
   mirror: 'GitCode mirror',
   changelog: 'Changelog',
-  license: 'MPL 2.0 license',
+  license: 'MPL 2.0 + Commons Clause',
   security: 'Security policy',
 
   downloadPage: {
