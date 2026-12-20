@@ -78,5 +78,6 @@ every file in this repository, except for the parts listed below:
 | --- | --- |
 | The code examples in `content/docs/create/components` | [MIT](LICENSE-MIT) |
 | The photographs and footage in the pictures and films, and the files in `public/static/files` made from photographs | Those of their sources: CC0 1.0, public domain, the Pexels License or the Mixkit License; see [PHOTOS.md](PHOTOS.md) |
+| The AnimeLogon logo: `public/animelogon.ico`, `public/favicon.ico` and `public/static/img/animelogon.svg` | All rights reserved; see [Name and logo](https://github.com/helloyork/AnimeLogon/blob/develop/documentation/licenses.md#name-and-logo) for the permitted uses |
 
 Components made from the examples are not required to use the MPL.
