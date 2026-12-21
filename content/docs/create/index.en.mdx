@@ -1,15 +1,14 @@
 ---
 title: Overview
-description: The tools and file formats for making themes, components and plug-ins.
+description: The tools and file formats for making themes and components.
 ---
 
-You can make your own themes, components and plug-ins for AnimeLogon, and share each as a single file.
+You can make your own themes and components for AnimeLogon, and share each as a single file.
 
 | Type | Description | Made with | File |
 |---|---|---|---|
 | Theme | A wallpaper and the components over it | The [Editor](./editor/index.mdx) or the [theme page](../guide/themes/editing.mdx) | `.altheme` |
 | Component | Content shown over the wallpaper, such as a clock, a to-do list or the weather | [ALC](./components/index.mdx) (HTML/CSS-like syntax) | `.alcomp` |
-| Plug-in | A complete lock screen drawn by an external program | [A program of your own](./plugins.mdx) | `.alplugin` |
 
 ## Themes [#themes]
 
@@ -34,7 +33,7 @@ A component is a folder with a `component.alc` file. Start with the [Quick start
 
 | Tool | Purpose |
 |---|---|
-| [`alc`](./components/tools.mdx#alc) | Command-line tool that creates, previews, checks and packs components, theme packages and plug-ins |
+| [`alc`](./components/tools.mdx#alc) | Command-line tool that creates, previews, checks and packs components and theme packages |
 | [Sandbox](./components/tools.mdx#sandbox) | Runs AnimeLogon with its own themes, components and settings, without affecting the lock screen in use |
 | [VS Code extension](https://github.com/helloyork/AnimeLogon/tree/develop/editors/vscode) | Syntax highlighting, snippets, diagnostics and previews for `component.alc` |
 | [Agent Skills](https://github.com/helloyork/AnimeLogon/tree/develop/skills) | Format references for AI coding assistants such as Claude Code |
@@ -43,4 +42,3 @@ A component is a folder with a `component.alc` file. Start with the [Quick start
 
 - Themes: [export a theme package](../guide/themes/sharing.mdx#package), or [export directly](./editor/building.mdx#export) from an Editor project.
 - Components: [pack as `.alcomp`](./components/packaging.mdx), or include them in a theme package.
-- Plug-ins: pack with `alc pack`. See [Plug-in development](./plugins.mdx#pack).
