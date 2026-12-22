@@ -84,7 +84,7 @@ export function Wall({ locale }: { locale: Locale }) {
       </div>
       <button
         type="button"
-        className={`${home.pause} ${s.pause}`}
+        className={home.pause}
         data-paused={paused}
         aria-label={paused ? text.play : text.pause}
         onClick={() => setPaused(!paused)}

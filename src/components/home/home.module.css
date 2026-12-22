@@ -1,359 +1,205 @@
-/* The homepage: a painted dusk landscape (public/static/img/home/twilight-ridges.webp, drawn by
- * scripts/make-twilight-ridges.py) behind the first screen, and below it the parts of AnimeLogon on
- * the colour the landscape ends in. */
+/* The homepage and the download page: a picture book. White pages, large black type, square corners, and
+ * pictures that reach the edges; the one colour beside black is the orange of the sunset in the name. */
 
 .home {
-  --night: #07060e;
-  --ink: #fff;
-  --soft: rgb(255 255 255 / 0.68);
-  --line: rgb(255 255 255 / 0.12);
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The header's width: 1280 px between its paddings, so that it begins where the windows do. */
-  --fd-layout-width: 1312px;
-  background: var(--night);
+  --ink: #111;
+  --soft: #5a5a5a;
+  --line: #d9d9d9;
+  --accent: #b84d08;
+  /* The margin of the page and the gap between its pictures. */
+  --gutter: clamp(16px, 2.4vw, 40px);
+  /* The header reaches as far as the pictures do. */
+  --fd-layout-width: 100%;
+  background: #fff;
   color: var(--ink);
+  font-family: var(--font-archivo), 'Microsoft YaHei UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+
+  /* Light whatever theme the reader has chosen for the documentation: the layout's own light colours. */
+  --color-fd-background: #fff;
+  --color-fd-foreground: #111;
+  --color-fd-muted: #f5f5f5;
+  --color-fd-muted-foreground: #5a5a5a;
+  --color-fd-popover: #fff;
+  --color-fd-popover-foreground: #111;
+  --color-fd-card: #f5f5f5;
+  --color-fd-card-foreground: #111;
+  --color-fd-border: #d9d9d9;
+  --color-fd-primary: #111;
+  --color-fd-primary-foreground: #fff;
+  --color-fd-secondary: #f2f2f2;
+  --color-fd-secondary-foreground: #111;
+  --color-fd-accent: #ececec;
+  --color-fd-accent-foreground: #111;
+  --color-fd-ring: #111;
 }
 
-/* The scrollbar beside a dark page is dark too, also for readers whose theme is light. */
+/* The scrollbar beside a light page is light too, also for readers whose theme is dark. */
 :global(html):has(.home) {
-  background: #07060e;
+  background: #fff;
   /* next-themes writes the reader's own scheme into the style attribute. */
-  color-scheme: dark !important;
+  color-scheme: light !important;
 }
 
-/* The header lies over the landscape: no line and no blur until the page is scrolled, when the
- * layout gives it its background. */
-.home :global(#nd-nav) > div:not([class*='bg-fd-background']) {
+.home :global(#nd-nav) > div {
   border-color: transparent;
-  backdrop-filter: none;
 }
 
-.home :global(#nd-nav) > div > nav {
-  color: var(--ink);
+.home :global(#nd-nav) nav {
+  padding-inline: var(--gutter);
 }
 
 .home :global(#nd-nav) a {
-  color: rgb(255 255 255 / 0.82);
-}
-
-.home :global(#nd-nav) a:hover {
   color: var(--ink);
 }
 
-/* The mark's blue, lifted off the blue of the sky. */
-.home :global(#nd-nav) img {
-  filter: brightness(1.35);
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .page {
-  position: relative;
-  isolation: isolate;
   flex: 1;
-  /* Under the header, which is 56 px high. */
-  margin-top: -56px;
   overflow: clip;
-  /* The top of the landscape fades into the first colour. */
-  background: linear-gradient(to bottom, #0b0a22 420px, var(--night) 900px);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.page p {
+  max-width: 38em;
+  margin: 0;
+}
+
+.page ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The large type. Chinese has a face of its own, cut down to the characters of the headings. */
+.page h1,
+.page h2 {
+  margin: 0;
+  font-family: var(--font-archivo), var(--font-headings), 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
 }
 
 /* ---------- The first screen ---------- */
 
-.hero {
-  position: relative;
-}
-
-.words {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: calc(56px + clamp(40px, 6.5vh, 88px)) 24px 0;
-  text-align: center;
-}
-
+/* Black letters on white, laid over the film so that only the letters let it through. */
 .name {
-  margin: 0;
-  font-size: clamp(3.25rem, 7.6vw, 5.5rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: clamp(4px, 2vh, 28px) var(--gutter) 0;
 }
 
-.lead {
-  max-width: 39rem;
-  margin: 14px 0 0;
-  color: rgb(255 255 255 / 0.84);
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  text-wrap: balance;
+/* Two pixels inside the letters' box, whose edges may fall between pixels. */
+.name video {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  object-fit: cover;
+}
+
+.name h1 {
+  position: relative;
+  padding-bottom: 0.16em;
+  background: #fff;
+  color: #000;
+  font-size: calc((100vw - 2 * var(--gutter)) * 0.142);
+  font-stretch: 112%;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  text-align: center;
+  white-space: nowrap;
+  mix-blend-mode: screen;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 60px;
+  padding: 4px var(--gutter) clamp(24px, 4vh, 44px);
+}
+
+.intro p {
+  flex: 1 1 20rem;
 }
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 26px;
+  gap: 10px;
 }
 
-/* Both buttons are the same box: each has a border, seen or not, and centres its own text, so that
- * neither is stretched by the other and the words stand on one line. Centred, their baseline falls
- * on half a pixel, and a display at 100 % draws Chinese text a pixel high for it;
- * the pixel of padding there puts the baseline on a whole one. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 44px;
-  min-width: 116px;
-  padding: 0 24px;
-  border: 1px solid transparent;
-  border-radius: 22px;
-  font-size: 15px;
+  height: 52px;
+  padding: 0 34px;
+  border: 1.5px solid var(--ink);
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   transition:
     background-color 0.2s,
-    border-color 0.2s;
-}
-
-@media (max-resolution: 1dppx) {
-  .button {
-    padding-top: 1px;
-  }
+    border-color 0.2s,
+    color 0.2s;
 }
 
 .primary {
-  background: #fff;
-  color: #100d24;
+  background: var(--ink);
+  color: #fff;
 }
 
 .primary:hover {
-  background: #e4e0f3;
-}
-
-.secondary {
-  border-color: rgb(255 255 255 / 0.3);
-  background: rgb(30 24 66 / 0.35);
-  color: #fff;
-  backdrop-filter: blur(12px);
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .secondary:hover {
-  border-color: rgb(255 255 255 / 0.55);
-  background: rgb(54 44 104 / 0.45);
+  background: var(--ink);
+  color: #fff;
 }
 
-.home a:focus-visible,
-.home button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-
-.stage {
+.full {
   position: relative;
-  margin-top: clamp(56px, 8.5vh, 104px);
-  /* The landscape's width. It is 2:1 and puts the lock screen's top edge at 60 % of its height. */
-  --art-w: max(2000px, 120vw);
 }
 
-.art {
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: calc(var(--art-w) * -0.3);
-  width: var(--art-w);
-  aspect-ratio: 2;
-  translate: -50% 0;
-  pointer-events: none;
-  mask-image: linear-gradient(to bottom, transparent, #000 14%);
-}
-
-/* ---------- Windows ---------- */
-
-.windowFrame {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1344px;
-  margin: 0 auto;
-  padding: 0 32px;
-}
-
-/* What Windows 11 draws round a window: corners of 8 px, a light hairline on its edge with a dark
- * one outside it, and a wide soft shadow. The hairline lies over the picture, so that no colour
- * shows between the two at the corners. */
-.window {
-  position: relative;
-  border-radius: 8px;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.55),
-    0 2px 10px rgb(0 0 0 / 0.35),
-    0 36px 90px -12px rgb(0 0 0 / 0.75);
-}
-
-.window img {
+.full video {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: inherit;
+  max-height: 100vh;
+  object-fit: cover;
 }
 
-.window::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* ---------- The parts below ---------- */
-
-.section {
-  box-sizing: border-box;
-  max-width: 1344px;
-  margin: clamp(112px, 15vw, 176px) auto 0;
-  padding: 0 32px;
-}
-
-.section .windowFrame {
-  padding: 0;
-}
-
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px 48px;
-  margin-bottom: 36px;
-}
-
-.sectionTitle {
-  margin: 0;
-  font-size: clamp(2rem, 3.6vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.sectionBody {
-  max-width: 52rem;
-  margin: 12px 0 0;
-  color: var(--soft);
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  text-wrap: balance;
-}
-
-/* Chinese is broken after a mark of punctuation, not inside a word. */
-.lead:lang(zh),
-.sectionBody:lang(zh) {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.sectionLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  margin: 0;
-  padding: 0 0 4px;
-  list-style: none;
-  font-size: 15px;
-}
-
-.arrowLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  line-height: 1.5;
-}
-
-.arrowLink::after {
-  content: '';
-  width: 0.42em;
-  height: 0.42em;
-  border: solid currentColor;
-  border-width: 1.5px 1.5px 0 0;
-  rotate: 45deg;
-  transition: translate 0.25s var(--ease);
-}
-
-.arrowLink:hover::after {
-  translate: 3px 0;
-}
-
-/* ---------- Lock screens ---------- */
-
-.lock {
-  width: 100%;
-}
-
-.lockScreen {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: 10px;
-  background: #000;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.55),
-    0 36px 90px -12px rgb(0 0 0 / 0.75);
-}
-
-.lockScreen video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-
-.lockScreen video[data-shown='true'] {
-  opacity: 1;
-}
-
-.lockScreen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 255 255 / 0.16);
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-.strip {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.stripItems {
-  display: flex;
-  gap: 12px;
-}
-
-/* Two bars while it plays, a triangle while it is paused. */
+/* Two bars while the films play, a triangle while they are stopped. */
 .pause {
   position: absolute;
-  top: 50%;
-  right: 0;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  border-radius: 50%;
-  translate: 0 -50%;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  width: 44px;
+  height: 44px;
+  background: rgb(0 0 0 / 0.55);
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: background-color 0.2s;
 }
 
 .pause:hover {
-  border-color: rgb(255 255 255 / 0.5);
+  background: #000;
+}
+
+.home .pause:focus-visible {
+  outline-color: #fff;
 }
 
 .pause::before {
@@ -361,262 +207,257 @@
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 10px;
-  height: 12px;
+  width: 11px;
+  height: 14px;
   border: solid #fff;
   border-width: 0 3px;
 }
 
 .pause[data-paused='true']::before {
-  width: 12px;
-  height: 14px;
+  width: 13px;
+  height: 16px;
   border: 0;
   background: #fff;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   translate: 1.5px 0;
 }
 
-/* As in the app's rotation bar: the theme that is shown has a ring round it, apart from its picture. */
-.stripItem {
-  flex: 0 1 112px;
-  padding: 2px;
-  border: 2px solid transparent;
-  border-radius: 10px;
-  cursor: pointer;
-  opacity: 0.6;
-  transition:
-    opacity 0.3s,
-    border-color 0.3s;
+/* ---------- The parts ---------- */
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  gap: 20px var(--gutter);
+  padding: clamp(80px, 15vh, 170px) var(--gutter) clamp(26px, 4vh, 48px);
 }
 
-.stripItem:hover {
-  opacity: 1;
+.head h2 {
+  font-size: clamp(4rem, 11vw, 12rem);
+  line-height: 0.95;
 }
 
-.stripItem[aria-pressed='true'] {
-  border-color: #fff;
-  opacity: 1;
+/* Words are longer than two characters are. */
+.head h2:lang(en) {
+  font-size: clamp(3.25rem, 8vw, 9rem);
 }
 
-.stripItem img {
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-weight: 500;
+}
+
+.head .links {
+  margin-top: 14px;
+}
+
+.links a {
+  display: inline-block;
+  padding: 5px 0;
+  border-bottom: 1.5px solid;
+  line-height: 1.5;
+  transition: color 0.2s;
+}
+
+.links a:hover,
+.guides li a:hover,
+.guides h2 a:hover,
+.footer a:hover {
+  color: var(--accent);
+}
+
+/* ---------- Themes ---------- */
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding-inline: var(--gutter);
+}
+
+.wall video {
   display: block;
   width: 100%;
-  height: auto;
-  border-radius: 6px;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* As high as the two beside it and the gap between them. */
+.wall video:first-child {
+  grid-area: 1 / 1 / 3 / 3;
+  aspect-ratio: auto;
 }
 
 /* ---------- Components ---------- */
 
-.tiles {
+.scene {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.tile {
-  margin: 0;
+.scene video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.tile img {
+.scene ul {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1500px;
+  min-height: 56vw;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-content: center;
+  align-items: center;
+  gap: clamp(20px, 3.4vw, 56px) var(--gutter);
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 120px) clamp(var(--gutter), 7vw, 120px);
+}
+
+.scene img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
 }
 
-.tile figcaption {
-  padding: 12px 2px 8px;
-  color: var(--soft);
-  font-size: 15px;
-  line-height: 1.4;
+.scene [data-part='analog'],
+.scene [data-part='battery'] {
+  grid-column: span 3;
 }
 
-/* ---------- Documentation ---------- */
+.scene [data-part='calendar'],
+.scene [data-part='controls'],
+.scene [data-part='flip'] {
+  grid-column: span 4;
+}
+
+.scene [data-part='date'] {
+  grid-column: span 2;
+}
+
+/* ---------- Editor ---------- */
+
+.editor {
+  position: relative;
+  padding: 0 var(--gutter) clamp(40px, 8vw, 140px);
+}
+
+/* The lake begins below the top of the window, which stands out over it. */
+.editor video {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 84%;
+  object-fit: cover;
+}
+
+.editor img {
+  position: relative;
+  display: block;
+  width: min(1300px, 94%);
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 36px 80px -10px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- The documentation, the download, and the end ---------- */
 
 .guides {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px var(--gutter);
+  padding: clamp(80px, 14vh, 150px) var(--gutter);
 }
 
-.guide {
-  padding: 36px 48px 40px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+.guides h2 {
+  margin-bottom: 14px;
+  font-size: clamp(1.75rem, 2.7vw, 2.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 
-.guide:first-child {
-  padding-left: 0;
-  border-right: 1px solid var(--line);
-}
-
-.guide h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.guide ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 24px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--soft);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.guide li a,
+.guides h2 a,
+.guides li a,
 .footer a {
   transition: color 0.2s;
 }
 
-.guide li a:hover,
-.footer a:hover {
-  color: #fff;
+.guides li a {
+  display: inline-block;
+  padding: 6px 0;
+}
+
+.guides .button {
+  margin-top: 22px;
 }
 
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px 48px;
-  box-sizing: border-box;
-  max-width: 1344px;
-  margin: 56px auto 0;
-  padding: 0 32px 56px;
-  color: rgb(255 255 255 / 0.56);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.footer p {
-  margin: 0;
+  gap: 8px 40px;
+  padding: 22px var(--gutter) 28px;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
 }
 
 .footer ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 4px 28px;
 }
 
-/* ---------- Narrow screens ----------
- * A window shrunk to a phone's width cannot be read, so it keeps a width it can be read at and runs
- * off the right edge of the screen. */
+/* ---------- Narrow screens ---------- */
 
 @media (max-width: 767px) {
-  .stage {
-    --art-w: 1300px;
+  .full video {
+    height: 68vh;
   }
 
-  .words,
-  .section,
-  .footer {
-    padding-inline: 20px;
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 88px;
   }
 
-  .windowFrame {
-    padding: 0 0 0 20px;
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .window {
-    width: 720px;
+  .wall video:first-child,
+  .wall video:last-child {
+    grid-area: auto / 1 / auto / -1;
+    aspect-ratio: 16 / 9;
   }
 
-  .lead,
-  .sectionBody {
-    font-size: 1rem;
+  .scene ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 48px 20px;
   }
 
-  .lockScreen {
-    border-radius: 8px;
+  .scene li[data-part] {
+    grid-column: auto;
   }
 
-  .lock {
-    padding-right: 20px;
+  .editor video {
+    height: 78%;
   }
 
-  .strip {
-    justify-content: flex-start;
-    padding-right: 52px;
-  }
-
-  .stripItems {
-    gap: 8px;
-  }
-
-  .tiles {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .tile img {
-    border-radius: 8px;
+  .editor img {
+    width: 100%;
+    border-radius: 6px;
   }
 
   .guides {
-    grid-template-columns: 1fr;
-  }
-
-  .guide,
-  .guide:first-child {
-    padding: 28px 0 32px;
-    border-right: 0;
-  }
-
-  .guide:first-child {
-    border-bottom: 0;
-  }
-}
-
-/* ---------- Entrance ----------
- * The landscape fades in, the name, the sentence and the buttons rise one after another, then the
- * lock screen. */
-
-@keyframes dawn {
-  from {
-    opacity: 0;
-    scale: 1.03;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(var(--rise, 18px));
-  }
-}
-
-.art {
-  animation: dawn 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Give each element its own `--delay`. */
-.enter {
-  animation: rise 0.9s var(--ease) var(--delay, 0s) both;
-}
-
-.windowEnter {
-  --rise: 56px;
-  animation: rise 1.2s var(--ease) 0.55s both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .art,
-  .enter,
-  .windowEnter {
-    animation: none;
-  }
-
-  .lockScreen video {
-    transition: none;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

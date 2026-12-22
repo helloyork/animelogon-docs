@@ -4,7 +4,6 @@ import { ShieldAlert } from 'lucide-react';
 import s from '@/components/download/download.module.css';
 import { DownloadPanel } from '@/components/download/download-panel';
 import { Wall } from '@/components/download/wall';
-import home from '@/components/home/home.module.css';
 import { htmlLang, type Locale, localizedPath } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
 import { latestRelease } from '@/lib/release';
@@ -98,17 +97,17 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
 
         <ul className={s.links}>
           <li>
-            <Link href={guide('install')} className={home.arrowLink}>
+            <Link href={guide('install')}>
               {page.installGuide}
             </Link>
           </li>
           <li>
-            <Link href={guide('first-theme')} className={home.arrowLink}>
+            <Link href={guide('first-theme')}>
               {text.firstTheme}
             </Link>
           </li>
           <li>
-            <a href={`${productRepoUrl}/releases`} className={home.arrowLink}>
+            <a href={`${productRepoUrl}/releases`}>
               {page.allReleases}
             </a>
           </li>

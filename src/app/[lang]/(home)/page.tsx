@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { AppWindow } from '@/components/home/app-window';
-import { ComponentTiles } from '@/components/home/component-tiles';
+import { ComponentsScene } from '@/components/home/components-scene';
+import { EditorWindow } from '@/components/home/editor-window';
 import { Footer } from '@/components/home/footer';
 import { Guides } from '@/components/home/guides';
 import { Hero } from '@/components/home/hero';
 import s from '@/components/home/home.module.css';
-import { Section } from '@/components/home/section';
+import { SectionHead } from '@/components/home/section-head';
+import { ThemeWall } from '@/components/home/theme-wall';
 import { type Locale, localizedPath } from '@/lib/i18n';
 import { pageMetadata } from '@/lib/metadata';
 import { createRoute, guideRoute } from '@/lib/shared';
@@ -17,10 +18,10 @@ export async function generateMetadata(props: PageProps<'/[lang]'>): Promise<Met
 }
 
 /**
- * The homepage: what AnimeLogon is, with lock screens whose wallpapers move, over a painted dusk
- * landscape; then the themes, the components, the Editor, and the two blocks of the documentation.
- * Every wallpaper shown is footage or a photograph (PHOTOS.md), and every lock screen, component and
- * window was drawn by AnimeLogon.
+ * The homepage, laid out as a picture book: white pages, large type and pictures that move. What AnimeLogon
+ * is; then the themes, the components, the Editor, and the two blocks of the documentation. Every wallpaper
+ * shown is footage or a photograph (PHOTOS.md), and every lock screen, component and window was drawn by
+ * AnimeLogon.
  */
 export default async function HomePage(props: PageProps<'/[lang]'>) {
   const { lang } = await props.params;
@@ -34,28 +35,27 @@ export default async function HomePage(props: PageProps<'/[lang]'>) {
     <div className={s.page}>
       <Hero locale={locale} />
 
-      <Section title={text.themes} body={text.themesBody} links={[{ text: text.themesLink, href: guide('themes') }]}>
-        <div className={s.windowFrame}>
-          <AppWindow locale={locale} picture="themes" alt={text.themeLibrary} />
-        </div>
-      </Section>
+      <section>
+        <SectionHead title={text.themes} body={text.themesBody} links={[{ text: text.themesLink, href: guide('themes') }]} />
+        <ThemeWall locale={locale} />
+      </section>
 
-      <Section
-        title={text.components}
-        body={text.componentsBody}
-        links={[
-          { text: text.builtIn, href: guide('components/built-in') },
-          { text: text.componentDevelopment, href: create('components') },
-        ]}
-      >
-        <ComponentTiles locale={locale} />
-      </Section>
+      <section>
+        <SectionHead
+          title={text.components}
+          body={text.componentsBody}
+          links={[
+            { text: text.builtIn, href: guide('components/built-in') },
+            { text: text.componentDevelopment, href: create('components') },
+          ]}
+        />
+        <ComponentsScene locale={locale} />
+      </section>
 
-      <Section title="Editor" body={text.editorBody} links={[{ text: text.editorLink, href: create('editor') }]}>
-        <div className={s.windowFrame}>
-          <AppWindow locale={locale} picture="editor" alt={text.editorPicture} />
-        </div>
-      </Section>
+      <section>
+        <SectionHead title="Editor" body={text.editorBody} links={[{ text: text.editorLink, href: create('editor') }]} />
+        <EditorWindow locale={locale} />
+      </section>
 
       <Guides locale={locale} />
       <Footer locale={locale} />

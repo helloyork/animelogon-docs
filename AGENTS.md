@@ -144,12 +144,17 @@ In Chinese, 「此」「该」「所选」 rather than 「它」「这个」, an
 
 - The words are in `src/lib/site-text.ts`, the parts in `src/components/home`, the pictures in
   `public/static/img/home`.
-- **The first screen must show that the wallpaper moves**: four lock screens that loop (`lock-screens.tsx`).
-- Behind it is a landscape that `scripts/make-twilight-ridges.py` paints. **Every wallpaper in the windows, lock
-  screens and components is a photograph or footage**: photographs under CC0 or in the public domain; footage
-  also under the free licences of Pexels and Mixkit, shown inside a lock screen only and never offered as a
-  theme to download.
-- Lock screens, components and windows are drawn by AnimeLogon itself, not put together by hand. A changed
-  picture gets a new file name, as browsers keep the old one.
-- Each lock screen has three files: `.av1.mp4` (1080p), `.mp4` (H.264, 720p) and `.webp` (the first frame). They
-  are silent, and no larger than 4 MB each.
+- It is laid out as a picture book: white pages, large black type, square corners, and pictures that reach the
+  edges. The home page and the download page are light in both themes.
+- **The first screen must show that the wallpaper moves**: waves in the letters of the name, and a lock screen
+  from edge to edge.
+- **Every wallpaper in the lock screens, the window and behind the components is a photograph or footage**:
+  photographs under CC0 or in the public domain; footage also under the free licences of Pexels and Mixkit, shown
+  inside a lock screen or the name only and never offered as a theme to download.
+- Lock screens, components and windows are drawn by AnimeLogon itself, not put together by hand. The components
+  (`part-*.webp`) are drawn on a transparent ground and laid over the film. A changed picture gets a new file
+  name, as browsers keep the old one.
+- Each film has three files: `.av1.mp4` (1080p), `.mp4` (H.264, 720p) and `.webp` (the first frame). They are
+  silent, and no larger than 4 MB each. `Film` (`film.tsx`) fetches one only when it is about to be seen.
+- The large Chinese headings are set in a font file with only their own characters (`src/fonts`, see
+  `(home)/layout.tsx`). Changing such a heading needs a new file.
