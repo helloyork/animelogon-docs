@@ -321,7 +321,22 @@
   padding: clamp(40px, 7vw, 120px) clamp(var(--gutter), 7vw, 120px);
 }
 
+/* The corners of its glass are measured in its width. */
+.scene li {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* The blur and saturation of the app's acrylic. Nothing round it may have an opacity, a filter or a mask: the
+ * glass would then not see the film. */
+.glass {
+  position: absolute;
+  -webkit-backdrop-filter: blur(clamp(12px, 1.9vw, 36px)) saturate(1.7);
+  backdrop-filter: blur(clamp(12px, 1.9vw, 36px)) saturate(1.7);
+}
+
 .scene img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
