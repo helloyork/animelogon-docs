@@ -90,8 +90,8 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
         <section className={s.notice}>
           <ShieldAlert aria-hidden />
           <div>
-            <h2>{page.unsigned}</h2>
-            <p>{page.unsignedBody}</p>
+            <h2>{page.signed}</h2>
+            <p>{page.signedBody}</p>
           </div>
         </section>
 

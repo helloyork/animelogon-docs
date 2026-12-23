@@ -78,7 +78,7 @@ evening\
 
 ### 格式版本 [#format]
 
-`format` 表示读取该主题所需的最低版本。手动编写时使用 `2`；包含图层时使用 `3`，包含主题材质时使用 `4`。
+`format` 表示读取该主题所需的最低版本。手动编写时使用 `2`；包含图层时使用 `3`，包含主题材质时使用 `4`，壁纸为 HDR 图片或 HDR 视频时使用 `5`。
 
 | `format` | 适用的内容 | 支持的版本 |
 |---|---|---|
@@ -86,17 +86,25 @@ evening\
 | `2` | 背景音乐、问候、署名、焦点、非默认的交叉淡化、超过 8 个组件、网页壁纸、格式 2 的组件、`clock`、`battery`、`media`、`countdown`、`spectrum` 以外的内置组件，以及 AnimeLogon 1.0 不支持的设置 | 取决于所用的功能，见[版本兼容](../../guide/themes/sharing.mdx#compatibility) |
 | `3` | 图层 | AnimeLogon 1.3 及更高版本 |
 | `4` | 主题材质 | AnimeLogon 1.4 及更高版本 |
+| `5` | HDR 图片、HDR 视频 | AnimeLogon 1.5 及更高版本 |
 
 ### `<wallpaper>` [#wallpaper]
 
 | 属性 | 默认值 | 说明 |
 |---|---|---|
-| `ref` | 必填 | 壁纸文件：`wallpaper.mp4`、`wallpaper.png`、`wallpaper.jpg`、`wallpaper.webp`，[网页壁纸](./web-wallpaper.mdx#sharing) `wallpaper.alweb`，或场景壁纸 `wallpaper.alscene`（AnimeLogon 1.3 及更高版本）。`default` 为 AnimeLogon 的内置壁纸，`none` 为黑色背景。 |
+| `ref` | 必填 | 壁纸文件：`wallpaper.mp4`、`wallpaper.png`、`wallpaper.jpg`、`wallpaper.webp`，[网页壁纸](./web-wallpaper.mdx#sharing) `wallpaper.alweb`，或场景壁纸 `wallpaper.alscene`（AnimeLogon 1.3 及更高版本）。格式 `5` 还可使用 HDR 图片 `wallpaper.jxr` 和 HDR 视频 `wallpaper.hdr.mp4`，见[HDR 壁纸](#hdr)。`default` 为 AnimeLogon 的内置壁纸，`none` 为黑色背景。 |
 | `fit` | 必填 | 契合度：`fill`（填充）、`fit`（适应）或 `stretch`（拉伸）。 |
 | `focus` | `0.5,0.5` | 焦点，格式为 `x,y`，自壁纸左上角起以 0 至 1 计，不含空格。契合度为 `fill` 时，裁切后的画面保留此点。 |
 | `brightness` | `1` | 亮度，0.1 至 1。 |
 | `blur` | `0` | 模糊，0 至 5，以屏幕高度的百分比计。 |
 | `crossfade` | `1` | 视频循环时首尾交叉淡化的秒数，0 至 5，且不超过视频时长的三分之一。首尾已衔接的视频使用 `0`。 |
+
+#### HDR 壁纸 [#hdr]
+
+- `wallpaper.jxr`：线性 scRGB 的 JPEG XR 图片。亮度不超过 SDR 白的 JPEG XR 图片应转换为 `wallpaper.png` 等格式。
+- `wallpaper.hdr.mp4`：MP4 文件，视频为 AV1 或 VP9，10 位 4:2:0，使用 BT.2020 色彩和 PQ 或 HLG；声音为 AAC 或没有声音。其他要求见[HDR 视频和图片](../../guide/themes/import.mdx#hdr)。SDR 视频使用 `wallpaper.mp4`。
+
+主题包只包含 HDR 视频本身。无法播放时显示的画面和 SDR 副本由导入的电脑生成。
 
 ### `<credit>` [#credit]
 

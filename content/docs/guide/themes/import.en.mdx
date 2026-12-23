@@ -31,7 +31,7 @@ Only one import can run at a time. You can cancel an import while it runs. If yo
 | Type | Extensions |
 |---|---|
 | Video | `.mp4`, `.mkv`, `.mov`, `.webm`, `.avi`, `.m4v`, `.wmv` |
-| Picture | `.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`, `.tiff`, `.heic`, `.heif`, `.avif` |
+| Picture | `.png`, `.jpg`, `.jpeg`, `.webp`, `.bmp`, `.gif`, `.tif`, `.tiff`, `.heic`, `.heif`, `.avif`, `.jxr` |
 | Scene file | `.alscene` |
 | Theme package | `.altheme` |
 
@@ -39,10 +39,11 @@ You can import any video or picture that Windows can decode. Some formats need a
 
 ## How videos are processed [#video]
 
-The lock screen plays only H.264 video. When you import, AnimeLogon checks each video:
+Except for [HDR videos](#hdr), the lock screen plays only H.264 video. When you import, AnimeLogon checks each video:
 
 - **An H.264 video that the lock screen can play directly** is copied as it is, without re-encoding. There is no quality loss, and the import is fast.
 - **Any other video** is re-encoded as H.264. The conversion runs in a low-priority process, so it does not disturb the other programs you are using. The window shows the progress, and you can cancel. A video whose width or height is over 3840 pixels is scaled down in proportion.
+- A video up to about 2560 × 1440 keeps up to 120 frames a second, and a larger one, such as 4K, up to 60. How many the lock screen shows depends on the [frame rate](../lock-screen/performance.mdx#frame-rate) setting.
 - The audio track of the video is kept, and you can use it as the background music of the theme. See [Background music and greeting](./sound.mdx).
 - Full-range (0–255) video is shown with the colors of the original.
 
@@ -53,6 +54,27 @@ These videos cannot be imported:
 - Videos whose audio is longer than the 4 GB limit of a WAV file.
 
 On Windows N and KN editions, install the Media Feature Pack first. Otherwise videos cannot be converted.
+
+## HDR videos and pictures [#hdr]
+
+HDR videos and pictures are imported in HDR, and shown in HDR on displays that have HDR turned on. On SDR displays and in the settings app, the picture is brought within SDR. A theme with an HDR wallpaper needs AnimeLogon 1.5 or later.
+
+What happens to an HDR video (PQ or HLG) depends on its codec:
+
+| Codec | What happens |
+|---|---|
+| AV1, VP9 | Kept as it is, without re-encoding. |
+| HEVC | Converted to AV1 with the graphics card's AV1 encoder. If the graphics card has none, the video cannot be imported. |
+
+An HDR video must meet these requirements. Otherwise it cannot be imported, and AnimeLogon says what to convert:
+
+- 10-bit 4:2:0, with BT.2020 colors.
+- An even width and height, each at most 8192 pixels.
+- At most 120 frames a second.
+
+If the graphics card of this computer cannot play the video, the import also makes an SDR copy. This needs the AV1 Video Extension or VP9 Video Extensions from the Microsoft Store.
+
+HDR pictures can be JPEG XR (`.jxr`), such as HDR screenshots from the Xbox Game Bar. HDR AVIF and HEIF pictures need the AV1 Video Extension and HEIF Image Extensions from the Microsoft Store. If Windows decodes a picture only in SDR, it is imported in SDR, with a notice that says so.
 
 ## Import from Wallpaper Engine [#wallpaper-engine]
 

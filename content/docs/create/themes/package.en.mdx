@@ -78,7 +78,7 @@ The check does not decode the wallpaper and the audio files. They are decoded on
 
 ### Format version [#format]
 
-`format` states the lowest version needed to read the theme. When you write a theme by hand, use `2`, `3` if it has layers, or `4` if it has a theme material.
+`format` states the lowest version needed to read the theme. When you write a theme by hand, use `2`, `3` if it has layers, `4` if it has a theme material, or `5` if its wallpaper is an HDR picture or an HDR video.
 
 | `format` | For | Supported by |
 |---|---|---|
@@ -86,17 +86,25 @@ The check does not decode the wallpaper and the audio files. They are decoded on
 | `2` | Background music, a greeting, a credit, a focal point, a crossfade other than the default, more than 8 components, a web wallpaper, format 2 components, built-in components other than `clock`, `battery`, `media`, `countdown` and `spectrum`, and settings that AnimeLogon 1.0 does not support | Depends on the features used. See [Version compatibility](../../guide/themes/sharing.mdx#compatibility) |
 | `3` | Layers | AnimeLogon 1.3 and later |
 | `4` | A theme material | AnimeLogon 1.4 and later |
+| `5` | An HDR picture or an HDR video | AnimeLogon 1.5 and later |
 
 ### `<wallpaper>` [#wallpaper]
 
 | Attribute | Default | Description |
 |---|---|---|
-| `ref` | Required | The wallpaper file: `wallpaper.mp4`, `wallpaper.png`, `wallpaper.jpg`, `wallpaper.webp`, `wallpaper.alweb` for a [web wallpaper](./web-wallpaper.mdx#sharing), or `wallpaper.alscene` for a scene wallpaper (AnimeLogon 1.3 and later). `default` is AnimeLogon's built-in wallpaper, and `none` a black background. |
+| `ref` | Required | The wallpaper file: `wallpaper.mp4`, `wallpaper.png`, `wallpaper.jpg`, `wallpaper.webp`, `wallpaper.alweb` for a [web wallpaper](./web-wallpaper.mdx#sharing), or `wallpaper.alscene` for a scene wallpaper (AnimeLogon 1.3 and later). Format `5` can also use an HDR picture, `wallpaper.jxr`, and an HDR video, `wallpaper.hdr.mp4`; see [HDR wallpapers](#hdr). `default` is AnimeLogon's built-in wallpaper, and `none` a black background. |
 | `fit` | Required | `fill` (cover the screen), `fit` (show the whole wallpaper) or `stretch`. |
 | `focus` | `0.5,0.5` | The focal point as `x,y`, each from 0 to 1 from the top-left corner of the wallpaper, without spaces. With `fit="fill"`, the cropped picture keeps this point in view. |
 | `brightness` | `1` | 0.1 to 1. |
 | `blur` | `0` | 0 to 5, as a percentage of the screen's height. |
 | `crossfade` | `1` | Seconds over which the end of a video fades into its start as it loops, 0 to 5 and at most a third of the video. Use `0` for a video whose end already meets its start. |
+
+#### HDR wallpapers [#hdr]
+
+- `wallpaper.jxr`: a JPEG XR picture in linear scRGB. A JPEG XR picture no brighter than SDR white goes in as `wallpaper.png` or a similar format instead.
+- `wallpaper.hdr.mp4`: an MP4 file whose video is AV1 or VP9, 10-bit 4:2:0, in BT.2020 colors with PQ or HLG, and whose sound is AAC or absent. For the other requirements, see [HDR videos and pictures](../../guide/themes/import.mdx#hdr). An SDR video goes in as `wallpaper.mp4`.
+
+The package holds only the HDR video itself. The picture shown where it cannot be played and the SDR copy are made by the computer that imports it.
 
 ### `<credit>` [#credit]
 

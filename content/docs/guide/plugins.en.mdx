@@ -6,13 +6,15 @@ description: Install, manage and uninstall plug-ins. A plug-in's program runs wi
 A plug-in draws the whole lock screen with its own program. After you wake the lock screen, it can also draw content on the sign-in screen, such as a character you can interact with. Plug-in files have the extension `.alplugin`.
 
 <Callout type="warn" title="A plug-in can control the whole computer">
-A plug-in's program runs as SYSTEM on the sign-in screen. It can access and change everything on this computer, and it can read the passwords and PINs you type on the sign-in screen. The name, version and author of a plug-in are stated by the plug-in itself. AnimeLogon can't verify them and can't limit what the plug-in does. Install only plug-ins from sources you fully trust.
+A plug-in's program runs as SYSTEM on the sign-in screen. It can access and change everything on this computer, and it can read the passwords and PINs you type on the sign-in screen. AnimeLogon can't limit what a plug-in does, and a signature only shows where it comes from. Install only plug-ins from sources you fully trust.
 </Callout>
 
 ## Install [#install]
 
+From AnimeLogon 1.5 on, released versions install and start only plug-ins signed by AnimeLogon's maintainer, and those the maintainer released before 1.5. Any other plug-in can't be installed; one already installed shows only its still picture.
+
 1. In **Settings** › **Plug-ins**, select **Choose a file…** next to **Install a plug-in**, or double-click a `.alplugin` file.
-2. AnimeLogon shows the **Install plug-in** warning, which lists what the plug-in's program can do: run with full privileges, read input on the sign-in screen, and come from an unverified source.
+2. AnimeLogon shows the **Install plug-in** warning, which lists what the plug-in's program can do: run with full privileges and read input on the sign-in screen. A signed plug-in shows **Verified publisher**, and any other **Unverified source**.
 3. Select **I trust where this plug-in comes from**, then **Install**, and then confirm the User Account Control prompt.
 
 ![The Install plug-in warning](/static/img/docs/plugins/plugin-warning.en.webp)

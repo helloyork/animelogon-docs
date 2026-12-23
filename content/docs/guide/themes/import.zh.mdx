@@ -31,7 +31,7 @@ description: 使用视频、图片、动态画面、网页或 Wallpaper Engine �
 | 类型 | 扩展名 |
 |---|---|
 | 视频 | `.mp4`、`.mkv`、`.mov`、`.webm`、`.avi`、`.m4v`、`.wmv` |
-| 图片 | `.png`、`.jpg`、`.jpeg`、`.webp`、`.bmp`、`.gif`、`.tif`、`.tiff`、`.heic`、`.heif`、`.avif` |
+| 图片 | `.png`、`.jpg`、`.jpeg`、`.webp`、`.bmp`、`.gif`、`.tif`、`.tiff`、`.heic`、`.heif`、`.avif`、`.jxr` |
 | 场景文件 | `.alscene` |
 | 主题包 | `.altheme` |
 
@@ -39,10 +39,11 @@ Windows 可解码的视频和图片均可导入。部分格式需要 Windows 的
 
 ## 视频的处理 [#video]
 
-锁屏仅播放 H.264 视频。导入时，AnimeLogon 逐项检查视频：
+除 [HDR 视频](#hdr)外，锁屏播放的均为 H.264 视频。导入时，AnimeLogon 逐项检查视频：
 
 - **锁屏可以直接播放的 H.264 视频**原样复制，不重新编码，画质无损，导入速度快。
 - **其他视频**重新编码为 H.264。转码在低优先级的进程中进行，不影响其他程序的使用；窗口显示进度，可以取消。宽度或高度超过 3840 像素的视频等比缩小。
+- 约 2560 × 1440 及以下的视频最高保留 120 帧/秒，更大的视频（例如 4K）最高保留 60 帧/秒。锁屏实际显示的帧数由[帧率](../lock-screen/performance.mdx#frame-rate)设置决定。
 - 视频的音轨一并保留，可用作主题的背景音乐，见[背景音乐与问候](./sound.mdx)。
 - 全范围（0–255）的视频按原始颜色显示。
 
@@ -53,6 +54,27 @@ Windows 可解码的视频和图片均可导入。部分格式需要 Windows 的
 - 音频超过 WAV 文件 4 GB 上限的视频。
 
 Windows N 和 KN 版本需要先安装「媒体功能包」，否则无法转码。
+
+## HDR 视频和图片 [#hdr]
+
+HDR 视频和图片以 HDR 导入，在开启 HDR 的显示器上以 HDR 显示。在 SDR 显示器上和设置程序中，画面映射到 SDR 范围内显示。包含 HDR 壁纸的主题需要 AnimeLogon 1.5 或更高版本。
+
+HDR 视频（PQ 或 HLG）根据编码处理：
+
+| 编码 | 处理方式 |
+|---|---|
+| AV1、VP9 | 原样保留，不重新编码。 |
+| HEVC | 使用显卡的 AV1 编码器转换为 AV1。显卡不具备该编码器时，不能导入。 |
+
+HDR 视频必须满足以下条件，否则不能导入，AnimeLogon 将说明需要如何转换：
+
+- 10 位 4:2:0，使用 BT.2020 色彩。
+- 宽度和高度均为偶数，且不超过 8192 像素。
+- 不超过 120 帧/秒。
+
+此电脑的显卡无法播放该视频时，导入时另外生成一份 SDR 副本。生成副本需要 Microsoft Store 中的「AV1 视频扩展」或「VP9 视频扩展」。
+
+HDR 图片支持 JPEG XR（`.jxr`），例如 Xbox Game Bar 截取的 HDR 截图。HDR 的 AVIF 和 HEIF 图片需要 Microsoft Store 中的「AV1 视频扩展」和「HEIF 图像扩展」；Windows 仅能以 SDR 解码时，图片按 SDR 导入，并显示提示。
 
 ## 从 Wallpaper Engine 导入 [#wallpaper-engine]
 
