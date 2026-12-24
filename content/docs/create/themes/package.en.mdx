@@ -221,6 +221,7 @@ An `.altheme` file is a zip file without compression (stored), at most 1 GB, tha
 - `<name>` is 1 to 32 lowercase letters, digits, `_` and `-`, starting with a letter or digit. It must not be a [device name reserved by Windows](../components/packaging.mdx#alcomp).
 - Every file but `preview.png` must be named by `theme.xml`, and every file `theme.xml` names must be present.
 - To pack without `alc`, choose the "store" compression method, and do not add entries for folders. A file with compressed, encrypted or zip64 entries cannot be imported.
+- Once its pictures and sounds are decoded, one format 2 component can come to at most 512 MB, and from AnimeLogon 1.5.1 all the format 2 components in one theme package to at most 1 GB together. A package with more cannot be imported. The decoded size does not follow the file size: a picture of 2048 × 2048 is 16 MB once decoded.
 
 ### Font files [#fonts]
 
