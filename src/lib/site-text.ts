@@ -8,8 +8,9 @@ import type { Locale } from './i18n';
  * (its `res/locales` and the `<meta>` of its components).
  */
 const zh = {
+  fullName: 'AnimeLogon：锁屏引擎',
   description:
-    'Windows 10 和 Windows 11 的动态锁屏，支持视频、网页和图片壁纸，并可在壁纸上放置时钟、日历、媒体控制、音频频谱等组件。',
+    '适用于 Windows 10 和 Windows 11 的锁屏引擎，用于显示动态锁屏，支持视频、网页和图片壁纸，并可在壁纸上放置时钟、日历、媒体控制、音频频谱等组件。',
   docs: '文档',
   guide: '使用指南',
   create: '创作指南',
@@ -82,8 +83,9 @@ const zh = {
 };
 
 const en: typeof zh = {
+  fullName: 'AnimeLogon: Lock Screen Engine',
   description:
-    'A live lock screen for Windows 10 and Windows 11, with video, web page and picture wallpapers, and clocks, calendars, media controls, audio spectrums and other components over them.',
+    'A lock screen engine for Windows 10 and Windows 11. It shows live lock screens with video, web page and picture wallpapers, and clocks, calendars, media controls, audio spectrums and other components over them.',
   docs: 'Documentation',
   guide: 'User guide',
   create: 'Creator guide',

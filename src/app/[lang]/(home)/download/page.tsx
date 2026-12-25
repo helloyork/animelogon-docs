@@ -34,6 +34,7 @@ export default async function DownloadPage(props: PageProps<'/[lang]/download'>)
             '@context': 'https://schema.org',
             '@type': 'SoftwareApplication',
             name: appName,
+            alternateName: text.fullName,
             description: text.description,
             url: siteUrl + localizedPath(downloadRoute, locale),
             applicationCategory: 'DesktopEnhancementApplication',

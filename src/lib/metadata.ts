@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { i18n, htmlLang, type Locale, localizedPath } from './i18n';
 import { appName } from './shared';
+import { siteText } from './site-text';
 
 /** A page's address in each language, for `<link rel="alternate" hreflang>` and the sitemap. */
 export function languageAlternates(path: string): Record<string, string> {
@@ -27,7 +28,7 @@ export function pageMetadata(path: string, locale: Locale, words: { title?: stri
       siteName: appName,
       locale: locale === 'zh' ? 'zh_CN' : 'en_US',
       url,
-      title: words.title ?? appName,
+      title: words.title ?? siteText[locale].fullName,
       description: words.description,
       images: [image],
     },

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
   return {
     metadataBase: new URL(siteUrl),
     title: {
-      default: appName,
+      default: siteText[locale].fullName,
       template: `%s | ${appName}`,
     },
     description: siteText[locale].description,
