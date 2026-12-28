@@ -78,7 +78,7 @@ The check does not decode the wallpaper and the audio files. They are decoded on
 
 ### Format version [#format]
 
-`format` states the lowest version needed to read the theme. When you write a theme by hand, use `2`, `3` if it has layers, `4` if it has a theme material, or `5` if its wallpaper is an HDR picture or an HDR video.
+`format` states the lowest version needed to read the theme. When you write a theme by hand, use `2`, `3` if it has layers, `4` if it has a theme material, `5` if its wallpaper is an HDR picture or an HDR video, or `6` if a component is pinned to its anchor (`p1.pin`).
 
 | `format` | For | Supported by |
 |---|---|---|
@@ -87,6 +87,7 @@ The check does not decode the wallpaper and the audio files. They are decoded on
 | `3` | Layers | AnimeLogon 1.3 and later |
 | `4` | A theme material | AnimeLogon 1.4 and later |
 | `5` | An HDR picture or an HDR video | AnimeLogon 1.5 and later |
+| `6` | A component pinned to its anchor | AnimeLogon 1.5.2 and later |
 
 ### `<wallpaper>` [#wallpaper]
 

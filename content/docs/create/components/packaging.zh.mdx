@@ -140,7 +140,7 @@ parser pack my-component my-component.alcomp
   - `visible`：`true`（默认）或 `false`。
 - `<set key value>`：每个组件最多 128 个。`key` 可为以下之一：
   - 设置的键：顶层设置为 `<id>`，组中的设置为 `<组>.<id>`；
-  - 面板的位置、大小、旋转、倾斜和入场延迟：`p1.anchor`、`p1.offset-x`、`p1.offset-y`、`p1.margin`、`p1.size`、`p1.rotate`、`p1.rotate-y`、`p1.rotate-x`、`p1.perspective`、`p1.plane`、`p1.reflection-plane`、`p1.delay`（`p1` 为第一个面板，依此类推；`resize="none"` 的面板没有 `size`），以及 `resize="free"` 的面板的 `p1.width`、`p1.height`。
+  - 面板的位置、大小、旋转、倾斜、入场延迟，以及是否固定到锚点：`p1.anchor`、`p1.offset-x`、`p1.offset-y`、`p1.margin`、`p1.size`、`p1.rotate`、`p1.rotate-y`、`p1.rotate-x`、`p1.perspective`、`p1.plane`、`p1.reflection-plane`、`p1.delay`、`p1.pin`（`p1` 为第一个面板，依此类推；`resize="none"` 的面板没有 `size`），以及 `resize="free"` 的面板的 `p1.width`、`p1.height`。
 
   显示主题时，组件不接受的值被忽略。要查看内置组件的设置键，请使用 `parser builtin clock` 输出其 `component.alc`。主题使用 `<set>` 指定格式 2 特有的键（组中的设置 `<组>.<id>`，或包含 `_` 的 id）时，也请写 `format="2"`：AnimeLogon 1.0 无法识别这些键。
 - 在包中，每个格式 2 组件以独立的 `.alcomp` 文件保存在 `components/` 中，按原样存储，每个最大 256 MB，图片和声音解码后合计最大 1 GB。
