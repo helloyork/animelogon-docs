@@ -8,6 +8,8 @@ import { createFromSource } from 'fumadocs-core/search/server';
  * characters matches anywhere in a word; runs of Latin letters and digits stay
  * whole words, so `settings.ini` and `WebView2` are found as written.
  */
+// What a query is made of is anyone's to send, so the tokens remembered are not left to grow without end.
+const MAX_REMEMBERED_TOKENS = 20000;
 const zhNormalizationCache = new Map<string, string>();
 const hanText = /^\p{Script=Han}+$/u;
 const searchSegments = /[\p{Script=Han}]+|[\p{Letter}\p{Number}_'-]+/gu;
@@ -24,6 +26,7 @@ function normalizeSearchToken(token: string, prop = ''): string {
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '');
 
+  if (zhNormalizationCache.size >= MAX_REMEMBERED_TOKENS) zhNormalizationCache.clear();
   zhNormalizationCache.set(cacheKey, normalized);
   return normalized;
 }
